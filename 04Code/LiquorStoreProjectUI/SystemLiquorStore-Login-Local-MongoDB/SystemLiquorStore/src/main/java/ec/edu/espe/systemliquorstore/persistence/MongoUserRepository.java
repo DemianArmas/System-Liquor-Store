@@ -1,0 +1,73 @@
+package ec.edu.espe.systemliquorstore.persistence;
+
+import com.mongodb.client.MongoClient;
+import com.mongodb.client.MongoClients;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.MongoDatabase;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.IndexOptions;
+import com.mongodb.client.model.Indexes;
+import java.security.GeneralSecurityException;
+import java.security.MessageDigest;
+import java.util.Base64;
+import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
+import org.bson.Document;
+
+/** Stores salted, one-way password hashes in the users collection. */
+public final class MongoUserRepository implements AutoCloseable {
+    private static final String INITIAL_USERNAME = "emayala3";
+    private static final String INITIAL_SALT = "3MwVA4MX/MtMcLO9fmsivA==";
+    private static final String INITIAL_HASH = "2EI91cqHlLpHpmRlgAjzmSr/KmP0hpixOhXY6hN2wag=";
+    private static final int ITERATIONS = 120_000;
+    private final MongoClient client;
+    private final MongoCollection<Document> users;
+
+    public MongoUserRepository(String connectionString, String databaseName) {
+        if (connectionString == null || connectionString.isBlank()) {
+            throw new IllegalArgumentException("Configure la variable de entorno MONGODB_URI.");
+        }
+        client = MongoClients.create(connectionString);
+        MongoDatabase database = client.getDatabase(databaseName);
+        users = database.getCollection("users");
+        users.createIndex(Indexes.ascending("username"),
+                new IndexOptions().unique(true).name("uq_user_username"));
+        seedInitialAccountIfMissing();
+    }
+
+    private void seedInitialAccountIfMissing() {
+        if (users.find(Filters.eq("username", INITIAL_USERNAME)).first() == null) {
+            users.insertOne(new Document("username", INITIAL_USERNAME)
+                    .append("passwordAlgorithm", "PBKDF2WithHmacSHA256")
+                    .append("passwordSalt", INITIAL_SALT)
+                    .append("passwordHash", INITIAL_HASH)
+                    .append("iterations", ITERATIONS));
+        }
+    }
+
+    public boolean authenticate(String username, char[] password) {
+        if (username == null || password == null || password.length == 0) return false;
+        Document account = users.find(Filters.eq("username", username.trim())).first();
+        if (account == null) return false;
+        String algorithm = account.getString("passwordAlgorithm");
+        String salt = account.getString("passwordSalt");
+        String hash = account.getString("passwordHash");
+        Number rounds = account.get("iterations", Number.class);
+        if (!"PBKDF2WithHmacSHA256".equals(algorithm) || salt == null || hash == null
+                || rounds == null || rounds.intValue() < 100_000) return false;
+        PBEKeySpec keySpec = new PBEKeySpec(password, Base64.getDecoder().decode(salt),
+                rounds.intValue(), 256);
+        try {
+            byte[] candidate = SecretKeyFactory.getInstance(algorithm)
+                    .generateSecret(keySpec).getEncoded();
+            return MessageDigest.isEqual(Base64.getDecoder().decode(hash), candidate);
+        } catch (GeneralSecurityException | IllegalArgumentException exception) {
+            throw new IllegalStateException("No se pudo validar el acceso de usuario en MongoDB.", exception);
+        } finally {
+            keySpec.clearPassword();
+        }
+    }
+
+    @Override
+    public void close() { client.close(); }
+}

@@ -4,34 +4,39 @@ import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.time.LocalDate;
 
 public class Sale {
-    @SerializedName("idVenta")
+    @SerializedName(value = "idVenta", alternate = {"saleId"})
     private int saleId;
-    @SerializedName("fecha")
+    @SerializedName(value = "fecha", alternate = {"date", "saleDate"})
     private String date;
-    @SerializedName("vendedor")
+    @SerializedName(value = "vendedor", alternate = {"seller"})
     private String seller;
-    @SerializedName("tipoPago")
+    @SerializedName(value = "tipoPago", alternate = {"paymentType"})
     private String paymentType;
-    @SerializedName("idCliente")
+    @SerializedName(value = "idCliente", alternate = {"customerId"})
     private int customerId;
-    @SerializedName("detalles")
+    @SerializedName(value = "detalles", alternate = {"items", "saleItems"})
     private ArrayList<SaleItem> items;
     @SerializedName("subtotal")
     private double subtotal;
-    @SerializedName("porcentajeDescuento")
+    @SerializedName(value = "porcentajeDescuento", alternate = {"discountPercentage"})
     private double discountPercentage;
-    @SerializedName("valorDescuento")
+    @SerializedName(value = "valorDescuento", alternate = {"discountAmount"})
     private double discountAmount;
-    @SerializedName("total")
+    @SerializedName(value = "total", alternate = {"totalAmount"})
     private double totalAmount;
-    @SerializedName("edadVerificada")
+    @SerializedName(value = "edadVerificada", alternate = {"ageVerified"})
     private boolean ageVerified;
-    @SerializedName("completada")
+    @SerializedName(value = "completada", alternate = {"completed"})
     private boolean completed;
+
+    private Sale() {
+        this.items = new ArrayList<>();
+    }
 
     public Sale(int saleId, String date, String seller, String paymentType) {
         if (saleId <= 0 || !Validation.isValidDate(date)
@@ -56,6 +61,29 @@ public class Sale {
         this.totalAmount = 0;
         this.ageVerified = false;
         this.completed = false;
+    }
+
+    /** Rehydrates a completed sale whose header and detail rows are stored separately. */
+    public static Sale restoreCompleted(int saleId, String date, String seller, String paymentType,
+            int customerId, List<SaleItem> items, double subtotal, double discountPercentage,
+            double discountAmount, double totalAmount, boolean ageVerified) {
+        Sale sale = new Sale();
+        sale.saleId = saleId;
+        sale.date = date;
+        sale.seller = seller == null ? null : seller.trim().toUpperCase(Locale.ROOT);
+        sale.paymentType = paymentType == null ? null : paymentType.trim().toUpperCase(Locale.ROOT);
+        sale.customerId = customerId;
+        sale.items = items == null ? new ArrayList<>() : new ArrayList<>(items);
+        sale.subtotal = subtotal;
+        sale.discountPercentage = discountPercentage;
+        sale.discountAmount = discountAmount;
+        sale.totalAmount = totalAmount;
+        sale.ageVerified = ageVerified;
+        sale.completed = true;
+        if (!sale.isValid()) {
+            throw new IllegalArgumentException("La venta recuperada de MongoDB no cumple las reglas del modelo.");
+        }
+        return sale;
     }
 
     public SaleItem addProduct(Product product, int quantity) {
@@ -256,7 +284,7 @@ public class Sale {
     }
 
     public boolean isValid() {
-        if (saleId <= 0 || !Validation.isValidDate(date)
+        if (saleId <= 0 || !Validation.isValidDate(date) || seller == null || paymentType == null || items == null
                 || (!seller.equals("OWNER") && !seller.equals("EMPLOYEE"))
                 || (!paymentType.equals("CASH") && !paymentType.equals("CREDIT"))
                 || customerId < 0 || (paymentType.equals("CREDIT") && customerId == 0)
@@ -282,6 +310,14 @@ public class Sale {
         } catch (IllegalArgumentException exception) {
             return false;
         }
+    }
+
+    /** Restores a completed sale to a draft after its database transaction fails. */
+    public void rollbackCompletion() {
+        if (!completed) {
+            throw new BusinessRuleException("La venta no est? completada y no requiere reversi?n.");
+        }
+        completed = false;
     }
 
     private void requireDraft() {
