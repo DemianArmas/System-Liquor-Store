@@ -2,6 +2,7 @@ package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.view.LoginFrame;
+import ec.edu.espe.systemliquorstore.view.MainMenuFrame;
 import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
 import java.util.Arrays;
 import javax.swing.JOptionPane;
@@ -51,6 +52,7 @@ public final class LoginController {
             return;
         }
 
+        new MainMenuFrame(services).setVisible(true);
         view.dispose();
     }
 
