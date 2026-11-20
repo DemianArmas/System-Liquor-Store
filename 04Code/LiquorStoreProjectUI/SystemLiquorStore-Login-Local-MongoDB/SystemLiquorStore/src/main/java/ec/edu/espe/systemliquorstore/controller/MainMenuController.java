@@ -9,6 +9,7 @@ import javax.swing.JOptionPane;
 public final class MainMenuController {
     private final ApplicationServices services;
     public MainMenuController(ApplicationServices services) { this.services = services; }
+    public void openProducts(JFrame current) { open(current, new ProductFrame(services)); }
     public void logout(JFrame current) { open(current, new LoginFrame(services)); }
     public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }
     public void showAbout(JFrame current) {

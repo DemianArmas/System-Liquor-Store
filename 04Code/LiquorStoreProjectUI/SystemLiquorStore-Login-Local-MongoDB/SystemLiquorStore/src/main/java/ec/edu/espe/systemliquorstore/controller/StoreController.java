@@ -1,0 +1,75 @@
+package ec.edu.espe.systemliquorstore.controller;
+
+import ec.edu.espe.systemliquorstore.model.*;
+import ec.edu.espe.systemliquorstore.service.*;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+
+/** Coordinates use cases between Swing views and the domain services. */
+public final class StoreController {
+    private final ApplicationServices services;
+    private final InvoiceService invoiceService = new InvoiceService();
+    public StoreController(ApplicationServices services) { this.services = services; }
+
+    public List<Product> getProducts() { return services.store().getProducts(); }
+    public Product findProduct(String code) { return services.store().findProduct(code); }
+    public void registerProduct(Product product, String date) { services.inventory().registerProduct(product, date); }
+    public void updateProduct(String code, String name, double cost, double price, int minStock) { services.store().updateProduct(code, name, cost, price, minStock); }
+    public void deleteProduct(String code) { services.store().deleteProduct(code); }
+
+    public Supplier registerSupplier(String name, String contact) { return services.suppliers().registerSupplier(name, contact); }
+    public List<Supplier> getSuppliers() { return services.store().getSuppliers(); }
+    public Supplier findSupplier(int id) { return services.store().findSupplier(id); }
+    public void updateSupplier(int id, String name, String contact) { services.store().updateSupplier(id, name, contact); }
+    public void deleteSupplier(int id) { services.store().deleteSupplier(id); }
+
+    public Customer registerCustomer(String name) { return services.customers().registerCustomer(name); }
+    public void updateCustomer(int id, String name) { services.customers().updateCustomer(id, name); }
+    public void deleteCustomer(int id) { services.customers().deleteCustomer(id); }
+    public List<Customer> getCustomers() { return services.customers().getCustomers(); }
+    public Customer findCustomer(int id) { return services.customers().findCustomer(id); }
+    public double getOutstandingBalance(int id) { return services.customers().getOutstandingBalance(id); }
+    public CustomerPayment registerPayment(int id, String date, double amount) { return services.customers().registerPayment(id, date, amount); }
+    public List<CustomerPayment> getPayments() { return services.customers().getPayments(); }
+
+    public Product registerEntry(String code, int quantity, String date) { return services.inventory().registerEntry(code, quantity, date); }
+    public Product registerExit(String code, int quantity, String date) { return services.inventory().registerExit(code, quantity, date); }
+    public List<StockMovement> getMovements() { return services.inventory().getMovements(); }
+    public List<Product> getLowStockProducts() { return services.inventory().getLowStockProducts(); }
+
+    public PurchaseOrder registerOrder(int supplierId, String date, List<PurchaseOrderItem> items) { return services.purchaseOrders().registerOrder(supplierId, date, items); }
+    public void receiveOrder(int id, String date) { services.purchaseOrders().receiveOrder(id, date); }
+    public List<PurchaseOrder> getOrders() { return services.purchaseOrders().getOrders(); }
+
+    public Sale createDraftSale(String date, String seller, String paymentType, Integer customerId) { return services.sales().createDraftSale(date, seller, paymentType, customerId); }
+    public void addProductToSale(Sale sale, String code, int quantity) { services.sales().addProductToSale(sale, code, quantity); }
+    public void completeSale(Sale sale) { services.sales().completeSale(sale); }
+    public List<Sale> getCompletedSales() { return services.sales().getCompletedSales(); }
+    public List<Sale> getCompletedSalesByDate(String date) { return services.sales().getCompletedSalesByDate(date); }
+    public void deleteSale(int saleId) { services.sales().deleteSale(saleId); }
+    public Path generateInvoice(Sale sale, String customerName) throws IOException {
+        return invoiceService.generate(sale, customerName, Path.of("reports", "invoices"));
+    }
+
+    public DailyCashRecord openCash(String date, double amount) { return services.dailyCash().openCash(date, amount); }
+    public DailyCashRecord findCashByDate(String date) { return services.dailyCash().findByDate(date); }
+    public CashExpense addExpense(String date, String description, double amount) { return services.dailyCash().addExpense(date, description, amount); }
+    public void recordCashCount(String date, double amount) { services.dailyCash().recordCount(date, amount); }
+    public double expectedCash(String date) { return services.dailyCash().calculateExpectedCash(date); }
+    public double cashDifference(String date) { return services.dailyCash().calculateDifference(date); }
+    public double cashSales(String date) { return services.dailyCash().getCashSalesTotalForDate(date); }
+    public double customerPayments(String date) { return services.dailyCash().getCustomerPaymentsTotalForDate(date); }
+
+    public ReportService.PeriodSummary summarizePeriod(String start, String end) { return services.reports().summarizePeriod(start, end); }
+    public List<ReportService.BestSellerRow> getBestSellers(String start, String end) { return services.reports().getBestSellers(start, end); }
+    public Path exportPdf(ec.edu.espe.systemliquorstore.service.ReportService.PdfType type,
+            String dir, String start, String end) throws IOException {
+        return services.reports().exportPdf(type, dir, start, end);
+    }
+
+    public Path exportInventoryCsv(String dir) throws IOException { return services.reports().exportInventoryCsv(dir); }
+    public Path exportSalesCsv(String dir, String start, String end) throws IOException { return services.reports().exportSalesCsv(dir, start, end); }
+    public Path exportCustomerBalancesCsv(String dir) throws IOException { return services.reports().exportCustomerBalancesCsv(dir); }
+}
+

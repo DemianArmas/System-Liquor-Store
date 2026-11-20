@@ -23,6 +23,7 @@ public final class MainMenuFrame extends JFrame {
     public MainMenuFrame(ApplicationServices services) {
         controller = new MainMenuController(services);
         initComponents();
+        configureMenuActions();
         configureHome();
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
@@ -197,6 +198,13 @@ public final class MainMenuFrame extends JFrame {
         JPanel content = new JPanel(new java.awt.BorderLayout());
         content.add(hero, java.awt.BorderLayout.CENTER);
         setContentPane(content);
+    }
+
+    private void configureMenuActions() {
+        mniLogout.addActionListener(event -> controller.logout(this));
+        mniExit.addActionListener(event -> dispose());
+        mniProducts.addActionListener(event -> controller.openProducts(this));
+        mniAbout.addActionListener(event -> controller.showAbout(this));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel lblSubtitle;

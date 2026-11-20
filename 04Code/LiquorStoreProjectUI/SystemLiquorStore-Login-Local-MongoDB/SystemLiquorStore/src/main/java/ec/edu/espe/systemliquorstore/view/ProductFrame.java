@@ -1,20 +1,13 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
-import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.util.Validation;
-import java.util.Locale;
-import javax.swing.ListSelectionModel;
+import ec.edu.espe.systemliquorstore.controller.ProductFrameController;
 import javax.swing.SwingUtilities;
-import javax.swing.table.DefaultTableModel;
 
 public class ProductFrame extends javax.swing.JFrame {
 
-    private static final int CODE_COLUMN_INDEX = 0;
-
     private final ApplicationServices services;
-    private DefaultTableModel tableModel;
+    private final ProductFrameController actionController;
 
     public ProductFrame() {
         this(ApplicationServices.inMemory());
@@ -23,332 +16,177 @@ public class ProductFrame extends javax.swing.JFrame {
     public ProductFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
-        configureTable();
         configureWindow();
-        dateField.setText(ViewDialogs.today());
-        refreshProductTable();
+        actionController = new ProductFrameController(services, this, txtCode, txtName, txtCost,
+                txtPrice, txtStock, txtMinStock, txtDate, tblProduct);
+        actionController.initialize();
     }
 
     private void configureWindow() {
         setLocationRelativeTo(null);
-        getRootPane().setDefaultButton(registerButton);
-    }
-
-    private void configureTable() {
-        tableModel = (DefaultTableModel) productTable.getModel();
-        productTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        productTable.getTableHeader().setReorderingAllowed(false);
-        productTable.getSelectionModel().addListSelectionListener(event -> {
-            if (!event.getValueIsAdjusting() && productTable.getSelectedRow() >= 0) {
-                populateFormFromSelectedRow();
-            }
-        });
-    }
-
-    private void registerProduct() {
-        String code = codeField.getText();
-        String name = nameField.getText();
-        String date = dateField.getText().trim();
-
-        if (!Validation.isText(code) || !Validation.isText(name)) {
-            ViewDialogs.warn(this, "El código y el nombre del producto son obligatorios.");
-            return;
-        }
-        if (!Validation.isValidDate(date)) {
-            ViewDialogs.warn(this, "Ingrese una fecha válida con formato YYYY-MM-DD.");
-            return;
-        }
-
-        try {
-            double cost = Double.parseDouble(costField.getText().trim());
-            double price = Double.parseDouble(priceField.getText().trim());
-            int stock = Integer.parseInt(stockField.getText().trim());
-            int minimumStock = Integer.parseInt(minStockField.getText().trim());
-
-            Product product = new Product(code, name, cost, price, stock, minimumStock);
-            if (!ViewDialogs.confirm(this, "¿Desea registrar el producto " + product.getProductCode() + "?")) {
-                return;
-            }
-            services.inventory().registerProduct(product, date);
-            clearInputFields();
-            refreshProductTable();
-            ViewDialogs.info(this, "Producto registrado correctamente (stock inicial: " + product.getStock() + ").");
-        } catch (NumberFormatException exception) {
-            ViewDialogs.warn(this, "Revise los valores numéricos de costo, precio, stock y mínimo.");
-        } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(this, exception.getMessage());
-        }
-    }
-
-    private void updateProduct() {
-        String code = getSelectedProductCode();
-        if (code == null) {
-            return;
-        }
-        String name = nameField.getText();
-        if (!Validation.isText(name)) {
-            ViewDialogs.warn(this, "El nombre del producto es obligatorio.");
-            return;
-        }
-        try {
-            double cost = Double.parseDouble(costField.getText().trim());
-            double price = Double.parseDouble(priceField.getText().trim());
-            int minimumStock = Integer.parseInt(minStockField.getText().trim());
-
-            if (!ViewDialogs.confirm(this, "¿Desea actualizar el producto " + code + "?")) {
-                return;
-            }
-            services.store().updateProduct(code, name, cost, price, minimumStock);
-            clearInputFields();
-            refreshProductTable();
-            ViewDialogs.info(this, "Producto actualizado correctamente.");
-        } catch (NumberFormatException exception) {
-            ViewDialogs.warn(this, "Revise los valores numéricos de costo, precio y stock mínimo.");
-        } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(this, exception.getMessage());
-        }
-    }
-
-    private void deleteProduct() {
-        String code = getSelectedProductCode();
-        if (code == null) {
-            return;
-        }
-        if (!ViewDialogs.confirm(this, "¿Desea eliminar el producto " + code + "?")) {
-            return;
-        }
-        try {
-            services.store().deleteProduct(code);
-            clearInputFields();
-            refreshProductTable();
-            ViewDialogs.info(this, "Producto eliminado correctamente.");
-        } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(this, exception.getMessage());
-        }
-    }
-
-    private String getSelectedProductCode() {
-        int selectedRow = productTable.getSelectedRow();
-        if (selectedRow < 0) {
-            ViewDialogs.warn(this, "Seleccione un producto de la tabla.");
-            return null;
-        }
-        return String.valueOf(tableModel.getValueAt(selectedRow, CODE_COLUMN_INDEX));
-    }
-
-    private void populateFormFromSelectedRow() {
-        int selectedRow = productTable.getSelectedRow();
-        if (selectedRow < 0) {
-            return;
-        }
-        String code = String.valueOf(tableModel.getValueAt(selectedRow, CODE_COLUMN_INDEX));
-        Product product = services.store().findProduct(code);
-        if (product != null) {
-            codeField.setText(product.getProductCode());
-            codeField.setEnabled(false);
-            nameField.setText(product.getName());
-            costField.setText(String.format(Locale.US, "%.2f", product.getPurchaseCost()));
-            priceField.setText(String.format(Locale.US, "%.2f", product.getSellingPrice()));
-            stockField.setText(String.valueOf(product.getStock()));
-            stockField.setEnabled(false);
-            minStockField.setText(String.valueOf(product.getMinimumStock()));
-        }
-    }
-
-    private void clearInputFields() {
-        codeField.setText("");
-        codeField.setEnabled(true);
-        nameField.setText("");
-        costField.setText("");
-        priceField.setText("");
-        stockField.setText("");
-        stockField.setEnabled(true);
-        minStockField.setText("");
-        dateField.setText(ViewDialogs.today());
-        productTable.clearSelection();
-        codeField.requestFocus();
-    }
-
-    private void refreshProductTable() {
-        tableModel.setRowCount(0);
-        for (Product product : services.store().getProducts()) {
-            tableModel.addRow(new Object[]{
-                product.getProductCode(),
-                product.getName(),
-                String.format(Locale.US, "%.2f", product.getPurchaseCost()),
-                String.format(Locale.US, "%.2f", product.getSellingPrice()),
-                product.getStock(),
-                product.getMinimumStock(),
-                product.isLowStock() ? "STOCK BAJO" : "Normal"
-            });
-        }
-    }
-
-    private void returnToMainMenu() {
-        new MainMenuFrame(services).setVisible(true);
-        dispose();
+        getRootPane().setDefaultButton(btnRegisterButton);
     }
 
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
-        mainPanel = new javax.swing.JPanel();
-        headerLabel = new javax.swing.JLabel();
-        formPanel = new javax.swing.JPanel();
-        codeLabel = new javax.swing.JLabel();
-        codeField = new javax.swing.JTextField();
-        nameLabel = new javax.swing.JLabel();
-        nameField = new javax.swing.JTextField();
-        costLabel = new javax.swing.JLabel();
-        costField = new javax.swing.JTextField();
-        priceLabel = new javax.swing.JLabel();
-        priceField = new javax.swing.JTextField();
-        stockLabel = new javax.swing.JLabel();
-        stockField = new javax.swing.JTextField();
-        minStockLabel = new javax.swing.JLabel();
-        minStockField = new javax.swing.JTextField();
-        dateLabel = new javax.swing.JLabel();
-        dateField = new javax.swing.JTextField();
-        registerButton = new javax.swing.JButton();
-        updateButton = new javax.swing.JButton();
-        deleteButton = new javax.swing.JButton();
-        clearButton = new javax.swing.JButton();
-        tableScrollPane = new javax.swing.JScrollPane();
-        productTable = new javax.swing.JTable();
-        noticeLabel = new javax.swing.JLabel();
-        backButton = new javax.swing.JButton();
+        pnlMainPanel = new javax.swing.JPanel();
+        lblHeader = new javax.swing.JLabel();
+        pnlForm = new javax.swing.JPanel();
+        lblCode = new javax.swing.JLabel();
+        txtCode = new javax.swing.JTextField();
+        lblName = new javax.swing.JLabel();
+        txtName = new javax.swing.JTextField();
+        lblCost = new javax.swing.JLabel();
+        txtCost = new javax.swing.JTextField();
+        lblPrice = new javax.swing.JLabel();
+        txtPrice = new javax.swing.JTextField();
+        lblStock = new javax.swing.JLabel();
+        txtStock = new javax.swing.JTextField();
+        lblMinStock = new javax.swing.JLabel();
+        txtMinStock = new javax.swing.JTextField();
+        lblDate = new javax.swing.JLabel();
+        txtDate = new javax.swing.JTextField();
+        btnRegisterButton = new javax.swing.JButton();
+        btnUpdateButton = new javax.swing.JButton();
+        btnDeleteButton = new javax.swing.JButton();
+        btnClearButton = new javax.swing.JButton();
+        scrTableScrollPane = new javax.swing.JScrollPane();
+        tblProduct = new javax.swing.JTable();
+        lblNotice = new javax.swing.JLabel();
+        btnBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Licorería El Gato - Productos");
         setResizable(false);
 
-        mainPanel.setBackground(new java.awt.Color(255, 255, 255));
+        pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        headerLabel.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
-        headerLabel.setForeground(new java.awt.Color(33, 37, 41));
-        headerLabel.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        headerLabel.setText("Gestión de Productos (US-001)");
+        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblHeader.setForeground(new java.awt.Color(33, 37, 41));
+        lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+        lblHeader.setText("Gestión de Productos");
 
-        formPanel.setBackground(new java.awt.Color(255, 255, 255));
-        formPanel.setBorder(javax.swing.BorderFactory.createTitledBorder("Catálogo y Precios del Producto"));
+        pnlForm.setBackground(new java.awt.Color(255, 255, 255));
+        pnlForm.setBorder(javax.swing.BorderFactory.createTitledBorder("Catálogo y Precios del Producto"));
 
-        codeLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        codeLabel.setText("Código:");
+        lblCode.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCode.setText("Código:");
 
-        codeField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtCode.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        nameLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        nameLabel.setText("Nombre:");
+        lblName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblName.setText("Nombre:");
 
-        nameField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        costLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        costLabel.setText("Costo Compra (USD):");
+        lblCost.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCost.setText("Costo Compra (USD):");
 
-        costField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtCost.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        priceLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        priceLabel.setText("Precio Venta (USD):");
+        lblPrice.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPrice.setText("Precio Venta (USD):");
 
-        priceField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtPrice.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        stockLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        stockLabel.setText("Stock Inicial:");
+        lblStock.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblStock.setText("Stock Inicial:");
 
-        stockField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtStock.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        minStockLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        minStockLabel.setText("Stock Mínimo:");
+        lblMinStock.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblMinStock.setText("Stock Mínimo:");
 
-        minStockField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtMinStock.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        dateLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        dateLabel.setText("Fecha Registro:");
+        lblDate.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblDate.setText("Fecha Registro:");
 
-        dateField.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtDate.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
-        registerButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
-        registerButton.setText("Registrar");
-        registerButton.setFocusPainted(false);
-        registerButton.addActionListener(new java.awt.event.ActionListener() {
+        btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRegisterButton.setText("Registrar");
+        btnRegisterButton.setFocusPainted(false);
+        btnRegisterButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 registerButtonActionPerformed(evt);
             }
         });
 
-        updateButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        updateButton.setText("Actualizar");
-        updateButton.setFocusPainted(false);
-        updateButton.addActionListener(new java.awt.event.ActionListener() {
+        btnUpdateButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnUpdateButton.setText("Actualizar");
+        btnUpdateButton.setFocusPainted(false);
+        btnUpdateButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 updateButtonActionPerformed(evt);
             }
         });
 
-        deleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        deleteButton.setText("Eliminar");
-        deleteButton.setFocusPainted(false);
-        deleteButton.addActionListener(new java.awt.event.ActionListener() {
+        btnDeleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnDeleteButton.setText("Eliminar");
+        btnDeleteButton.setFocusPainted(false);
+        btnDeleteButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 deleteButtonActionPerformed(evt);
             }
         });
 
-        clearButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
-        clearButton.setText("Limpiar");
-        clearButton.setFocusPainted(false);
-        clearButton.addActionListener(new java.awt.event.ActionListener() {
+        btnClearButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnClearButton.setText("Limpiar");
+        btnClearButton.setFocusPainted(false);
+        btnClearButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 clearButtonActionPerformed(evt);
             }
         });
 
-        javax.swing.GroupLayout formPanelLayout = new javax.swing.GroupLayout(formPanel);
-        formPanel.setLayout(formPanelLayout);
+        javax.swing.GroupLayout formPanelLayout = new javax.swing.GroupLayout(pnlForm);
+        pnlForm.setLayout(formPanelLayout);
         formPanelLayout.setHorizontalGroup(
             formPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(formPanelLayout.createSequentialGroup()
                 .addGap(14, 14, 14)
                 .addGroup(formPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(formPanelLayout.createSequentialGroup()
-                        .addComponent(codeLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblCode, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(codeField, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtCode, javax.swing.GroupLayout.PREFERRED_SIZE, 130, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(nameLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblName, javax.swing.GroupLayout.PREFERRED_SIZE, 75, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(nameField))
+                        .addComponent(txtName))
                     .addGroup(formPanelLayout.createSequentialGroup()
-                        .addComponent(costLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblCost, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(costField, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtCost, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(priceLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 125, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(priceField, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(stockLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblStock, javax.swing.GroupLayout.PREFERRED_SIZE, 85, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(stockField, javax.swing.GroupLayout.DEFAULT_SIZE, 93, Short.MAX_VALUE))
+                        .addComponent(txtStock, javax.swing.GroupLayout.DEFAULT_SIZE, 93, Short.MAX_VALUE))
                     .addGroup(formPanelLayout.createSequentialGroup()
-                        .addComponent(minStockLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblMinStock, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(minStockField, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtMinStock, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(18, 18, 18)
-                        .addComponent(dateLabel, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(lblDate, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(dateField, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(txtDate, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, formPanelLayout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(registerButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnRegisterButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(10, 10, 10)
-                        .addComponent(updateButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnUpdateButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(10, 10, 10)
-                        .addComponent(deleteButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(btnDeleteButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(10, 10, 10)
-                        .addComponent(clearButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnClearButton, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(14, 14, 14))
         );
         formPanelLayout.setVerticalGroup(
@@ -356,34 +194,34 @@ public class ProductFrame extends javax.swing.JFrame {
             .addGroup(formPanelLayout.createSequentialGroup()
                 .addGap(10, 10, 10)
                 .addGroup(formPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(codeLabel)
-                    .addComponent(codeField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(nameLabel)
-                    .addComponent(nameField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblCode)
+                    .addComponent(txtCode, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblName)
+                    .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(10, 10, 10)
                 .addGroup(formPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(costLabel)
-                    .addComponent(costField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(priceLabel)
-                    .addComponent(priceField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(stockLabel)
-                    .addComponent(stockField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblCost)
+                    .addComponent(txtCost, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblPrice)
+                    .addComponent(txtPrice, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblStock)
+                    .addComponent(txtStock, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(10, 10, 10)
                 .addGroup(formPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(minStockLabel)
-                    .addComponent(minStockField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(dateLabel)
-                    .addComponent(dateField, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblMinStock)
+                    .addComponent(txtMinStock, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblDate)
+                    .addComponent(txtDate, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(12, 12, 12)
                 .addGroup(formPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(registerButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(updateButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(deleteButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(clearButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(btnRegisterButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnUpdateButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnDeleteButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnClearButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(10, Short.MAX_VALUE))
         );
 
-        productTable.setModel(new javax.swing.table.DefaultTableModel(
+        tblProduct.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
@@ -399,50 +237,50 @@ public class ProductFrame extends javax.swing.JFrame {
                 return canEdit [columnIndex];
             }
         });
-        tableScrollPane.setViewportView(productTable);
+        scrTableScrollPane.setViewportView(tblProduct);
 
-        noticeLabel.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
-        noticeLabel.setForeground(new java.awt.Color(108, 117, 125));
-        noticeLabel.setText("Nota: El stock se modifica mediante Inventario, Pedidos o Ventas.");
+        lblNotice.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
+        lblNotice.setForeground(new java.awt.Color(108, 117, 125));
+        lblNotice.setText("Nota: El stock se modifica mediante Inventario, Pedidos o Ventas.");
 
-        backButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
-        backButton.setText("Volver al Menú");
-        backButton.setFocusPainted(false);
-        backButton.addActionListener(new java.awt.event.ActionListener() {
+        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setFocusPainted(false);
+        btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 backButtonActionPerformed(evt);
             }
         });
 
-        javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(mainPanel);
-        mainPanel.setLayout(mainPanelLayout);
+        javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(pnlMainPanel);
+        pnlMainPanel.setLayout(mainPanelLayout);
         mainPanelLayout.setHorizontalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addGap(20, 20, 20)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(headerLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(formPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(tableScrollPane)
+                    .addComponent(lblHeader, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(pnlForm, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(scrTableScrollPane)
                     .addGroup(mainPanelLayout.createSequentialGroup()
-                        .addComponent(noticeLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(lblNotice, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addGap(12, 12, 12)
-                        .addComponent(backButton, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(btnBackButton, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(20, 20, 20))
         );
         mainPanelLayout.setVerticalGroup(
             mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(mainPanelLayout.createSequentialGroup()
                 .addGap(16, 16, 16)
-                .addComponent(headerLabel)
+                .addComponent(lblHeader)
                 .addGap(12, 12, 12)
-                .addComponent(formPanel, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(pnlForm, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
-                .addComponent(tableScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(scrTableScrollPane, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
                 .addGroup(mainPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(noticeLabel)
-                    .addComponent(backButton, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(lblNotice)
+                    .addComponent(btnBackButton, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(16, 16, 16))
         );
 
@@ -450,11 +288,11 @@ public class ProductFrame extends javax.swing.JFrame {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(pnlMainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(mainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(pnlMainPanel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
         pack();
@@ -462,23 +300,23 @@ public class ProductFrame extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void registerButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerButtonActionPerformed
-        registerProduct();
+        actionController.registerProduct();
     }//GEN-LAST:event_registerButtonActionPerformed
 
     private void updateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateButtonActionPerformed
-        updateProduct();
+        actionController.updateProduct();
     }//GEN-LAST:event_updateButtonActionPerformed
 
     private void deleteButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteButtonActionPerformed
-        deleteProduct();
+        actionController.deleteProduct();
     }//GEN-LAST:event_deleteButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
-        clearInputFields();
+        actionController.clearInputFields();
     }//GEN-LAST:event_clearButtonActionPerformed
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
-        returnToMainMenu();
+        new ec.edu.espe.systemliquorstore.controller.MainMenuController(services).returnToMenu(this);
     }//GEN-LAST:event_backButtonActionPerformed
 
     public static void main(String[] args) {
@@ -486,30 +324,30 @@ public class ProductFrame extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton backButton;
-    private javax.swing.JButton clearButton;
-    private javax.swing.JTextField codeField;
-    private javax.swing.JLabel codeLabel;
-    private javax.swing.JTextField costField;
-    private javax.swing.JLabel costLabel;
-    private javax.swing.JTextField dateField;
-    private javax.swing.JLabel dateLabel;
-    private javax.swing.JButton deleteButton;
-    private javax.swing.JPanel formPanel;
-    private javax.swing.JLabel headerLabel;
-    private javax.swing.JPanel mainPanel;
-    private javax.swing.JTextField minStockField;
-    private javax.swing.JLabel minStockLabel;
-    private javax.swing.JTextField nameField;
-    private javax.swing.JLabel nameLabel;
-    private javax.swing.JLabel noticeLabel;
-    private javax.swing.JTextField priceField;
-    private javax.swing.JLabel priceLabel;
-    private javax.swing.JTable productTable;
-    private javax.swing.JButton registerButton;
-    private javax.swing.JTextField stockField;
-    private javax.swing.JLabel stockLabel;
-    private javax.swing.JScrollPane tableScrollPane;
-    private javax.swing.JButton updateButton;
+    private javax.swing.JButton btnBackButton;
+    private javax.swing.JButton btnClearButton;
+    private javax.swing.JTextField txtCode;
+    private javax.swing.JLabel lblCode;
+    private javax.swing.JTextField txtCost;
+    private javax.swing.JLabel lblCost;
+    private javax.swing.JTextField txtDate;
+    private javax.swing.JLabel lblDate;
+    private javax.swing.JButton btnDeleteButton;
+    private javax.swing.JPanel pnlForm;
+    private javax.swing.JLabel lblHeader;
+    private javax.swing.JPanel pnlMainPanel;
+    private javax.swing.JTextField txtMinStock;
+    private javax.swing.JLabel lblMinStock;
+    private javax.swing.JTextField txtName;
+    private javax.swing.JLabel lblName;
+    private javax.swing.JLabel lblNotice;
+    private javax.swing.JTextField txtPrice;
+    private javax.swing.JLabel lblPrice;
+    private javax.swing.JTable tblProduct;
+    private javax.swing.JButton btnRegisterButton;
+    private javax.swing.JTextField txtStock;
+    private javax.swing.JLabel lblStock;
+    private javax.swing.JScrollPane scrTableScrollPane;
+    private javax.swing.JButton btnUpdateButton;
     // End of variables declaration//GEN-END:variables
 }
