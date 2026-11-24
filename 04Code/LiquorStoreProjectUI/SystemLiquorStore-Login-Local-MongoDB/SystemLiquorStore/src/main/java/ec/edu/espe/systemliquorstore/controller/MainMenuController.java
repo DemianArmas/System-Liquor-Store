@@ -10,6 +10,7 @@ public final class MainMenuController {
     private final ApplicationServices services;
     public MainMenuController(ApplicationServices services) { this.services = services; }
     public void openProducts(JFrame current) { open(current, new ProductFrame(services)); }
+    public void openSuppliers(JFrame current) { open(current, new SupplierFrame(services)); }
     public void openInventory(JFrame current) { open(current, new InventoryFrame(services)); }
     public void logout(JFrame current) { open(current, new LoginFrame(services)); }
     public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }

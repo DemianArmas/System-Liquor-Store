@@ -204,6 +204,7 @@ public final class MainMenuFrame extends JFrame {
         mniLogout.addActionListener(event -> controller.logout(this));
         mniExit.addActionListener(event -> dispose());
         mniProducts.addActionListener(event -> controller.openProducts(this));
+        mniSuppliers.addActionListener(event -> controller.openSuppliers(this));
         mniInventory.addActionListener(event -> controller.openInventory(this));
         mniAbout.addActionListener(event -> controller.showAbout(this));
     }
