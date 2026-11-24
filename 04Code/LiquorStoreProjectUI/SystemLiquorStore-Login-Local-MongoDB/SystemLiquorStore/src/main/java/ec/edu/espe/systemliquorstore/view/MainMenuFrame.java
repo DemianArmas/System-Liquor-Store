@@ -137,7 +137,7 @@ public final class MainMenuFrame extends JFrame {
 
         mnuCompras.setText("Compras");
 
-        mniPurchaseOrders.setText("?rdenes a proveedores");
+        mniPurchaseOrders.setText("Ordenes a proveedores");
         mnuCompras.add(mniPurchaseOrders);
 
         mnuOperaciones.add(mnuCompras);
@@ -210,6 +210,7 @@ public final class MainMenuFrame extends JFrame {
         mniSales.addActionListener(event -> controller.openSales(this));
         mniPurchaseOrders.addActionListener(event -> controller.openPurchaseOrders(this));
         mniDailyCash.addActionListener(event -> controller.openDailyCash(this));
+        mniReports.addActionListener(event -> controller.openReports(this));
         mniAbout.addActionListener(event -> controller.showAbout(this));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
