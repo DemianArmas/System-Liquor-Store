@@ -206,6 +206,7 @@ public final class MainMenuFrame extends JFrame {
         mniProducts.addActionListener(event -> controller.openProducts(this));
         mniSuppliers.addActionListener(event -> controller.openSuppliers(this));
         mniInventory.addActionListener(event -> controller.openInventory(this));
+        mniPurchaseOrders.addActionListener(event -> controller.openPurchaseOrders(this));
         mniAbout.addActionListener(event -> controller.showAbout(this));
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
