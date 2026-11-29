@@ -1,46 +1,493 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-
+<?xml version='1.0' encoding='UTF-8'?>
 <Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <Properties>
-    <Property name="defaultCloseOperation" type="int" value="3"/>
-    <Property name="title" type="java.lang.String" value="Licorería El Gato - Caja Diaria"/>
-    <Property name="resizable" type="boolean" value="false"/>
+    <Property name="defaultCloseOperation" type="int" value="3" />
+    <Property name="title" type="java.lang.String" value="Licorería El Gato - Caja Diaria" />
+    <Property name="resizable" type="boolean" value="false" />
   </Properties>
   <SyntheticProperties>
-    <SyntheticProperty name="formSizePolicy" type="int" value="1"/>
-    <SyntheticProperty name="generateCenter" type="boolean" value="true"/>
+    <SyntheticProperty name="formSizePolicy" type="int" value="1" />
+    <SyntheticProperty name="generateCenter" type="boolean" value="true" />
   </SyntheticProperties>
   <AuxValues>
-    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
-    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/>
-    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/>
-    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="0"/>
-    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0" />
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true" />
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1" />
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="int" value="0" />
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_variablesModifier" type="int" value="2" />
   </AuxValues>
-
   <Layout>
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Component id="mainPanel" alignment="0" pref="880" max="32767" attributes="0"/>
+        <Component id="pnlMainPanel" min="-1" pref="-1" max="32767" attributes="0" />
       </Group>
     </DimensionLayout>
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Component id="mainPanel" alignment="0" pref="560" max="32767" attributes="0"/>
+        <Component id="pnlMainPanel" min="-1" pref="-1" max="32767" attributes="0" />
       </Group>
     </DimensionLayout>
   </Layout>
   <SubComponents>
-    <Container class="javax.swing.JPanel" name="mainPanel">
+    <Container class="javax.swing.JPanel" name="pnlMainPanel">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
+          <Color red="ff" green="ff" blue="ff" type="rgb" />
         </Property>
       </Properties>
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+            <Group type="102" alignment="0" attributes="0">
+              <EmptySpace attributes="0" min="20" pref="20" max="20" />
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Component id="lblHeader" min="-1" pref="-1" max="32767" attributes="0" />
+                <Component id="pnlOpen" min="-1" pref="-1" max="32767" attributes="0" />
+                <Component id="pnlOperations" min="-1" pref="-1" max="32767" attributes="0" />
+                <Component id="pnlSummary" min="-1" pref="-1" max="32767" attributes="0" />
+                <Group type="102" alignment="2" attributes="0">
+                  <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+                  <Component id="btnBackButton" min="-2" pref="140" max="-2" attributes="0" />
+                </Group>
+              </Group>
+              <EmptySpace attributes="0" min="20" pref="20" max="20" />
+            </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+            <Group type="102" alignment="0" attributes="0">
+              <EmptySpace attributes="0" min="14" pref="14" max="14" />
+              <Component id="lblHeader" min="-2" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="10" pref="10" max="10" />
+              <Component id="pnlOpen" min="-2" pref="-1" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="10" pref="10" max="10" />
+              <Component id="pnlOperations" min="-2" pref="-1" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="10" pref="10" max="10" />
+              <Component id="pnlSummary" min="-2" pref="-1" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="10" pref="10" max="10" />
+              <Component id="btnBackButton" min="-2" pref="32" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="14" pref="14" max="14" />
+            </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblHeader">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Cierre y Arqueo de Caja Diaria" />
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="20" style="1" />
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color red="21" green="25" blue="29" type="rgb" />
+            </Property>
+            <Property name="horizontalAlignment" type="int" value="0" />
+          </Properties>
+        </Component>
+        <Container class="javax.swing.JPanel" name="pnlOpen">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color red="ff" green="ff" blue="ff" type="rgb" />
+            </Property>
+            <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+              <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+                <TitledBorder title="Apertura y Consulta de Caja por Fecha" />
+              </Border>
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblStatus" min="-1" pref="-1" max="32767" attributes="0" />
+                    <Group type="102" alignment="0" attributes="0">
+                      <Component id="lblDate" min="-2" pref="48" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="-2" max="-2" />
+                      <Component id="txtDate" min="-2" pref="115" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="8" pref="8" max="8" />
+                      <Component id="btnLoadDateButton" min="-2" pref="95" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="22" pref="22" max="22" />
+                      <Component id="lblOpeningCash" min="-2" pref="135" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="-2" max="-2" />
+                      <Component id="txtOpeningCash" min="-2" pref="105" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="10" pref="10" max="10" />
+                      <Component id="btnOpenCashButton" min="-2" pref="115" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+                    </Group>
+                  </Group>
+                  <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="8" pref="8" max="8" />
+                  <Group type="103" groupAlignment="3" attributes="0">
+                    <Component id="lblDate" min="-2" max="-2" attributes="0" />
+                    <Component id="txtDate" min="-2" pref="28" max="-2" attributes="0" />
+                    <Component id="btnLoadDateButton" min="-2" pref="28" max="-2" attributes="0" />
+                    <Component id="lblOpeningCash" min="-2" max="-2" attributes="0" />
+                    <Component id="txtOpeningCash" min="-2" pref="28" max="-2" attributes="0" />
+                    <Component id="btnOpenCashButton" min="-2" pref="30" max="-2" attributes="0" />
+                  </Group>
+                  <EmptySpace attributes="0" min="8" pref="8" max="8" />
+                  <Component id="lblStatus" min="-2" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="-2" pref="8" max="32767" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Component class="javax.swing.JLabel" name="lblDate">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Fecha:" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtDate">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnLoadDateButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Consultar" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="0" />
+                </Property>
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="loadDateButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblOpeningCash">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Efectivo Inicial (USD):" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtOpeningCash">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnOpenCashButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Abrir Caja" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1" />
+                </Property>
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="openCashButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblStatus">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Estado de caja" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1" />
+                </Property>
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlOperations">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color red="ff" green="ff" blue="ff" type="rgb" />
+            </Property>
+            <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+              <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+                <TitledBorder title="Gastos Menores y Conteo Físico" />
+              </Border>
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Group type="102" alignment="0" attributes="0">
+                      <Component id="lblExpenseDescription" min="-2" pref="125" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="-2" max="-2" />
+                      <Component id="txtExpenseDescription" min="-2" pref="280" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="14" pref="14" max="14" />
+                      <Component id="lblExpenseAmount" min="-2" pref="90" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="-2" max="-2" />
+                      <Component id="txtExpenseAmount" min="-2" pref="95" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                      <Component id="btnAddExpenseButton" min="-1" pref="174" max="32767" attributes="0" />
+                    </Group>
+                    <Group type="102" alignment="0" attributes="0">
+                      <Component id="lblCountedCash" min="-2" pref="230" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="-2" max="-2" />
+                      <Component id="txtCountedCash" min="-2" pref="130" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="14" pref="14" max="14" />
+                      <Component id="btnRecordCountButton" min="-2" pref="200" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+                    </Group>
+                  </Group>
+                  <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="8" pref="8" max="8" />
+                  <Group type="103" groupAlignment="3" attributes="0">
+                    <Component id="lblExpenseDescription" min="-2" max="-2" attributes="0" />
+                    <Component id="txtExpenseDescription" min="-2" pref="28" max="-2" attributes="0" />
+                    <Component id="lblExpenseAmount" min="-2" max="-2" attributes="0" />
+                    <Component id="txtExpenseAmount" min="-2" pref="28" max="-2" attributes="0" />
+                    <Component id="btnAddExpenseButton" min="-2" pref="30" max="-2" attributes="0" />
+                  </Group>
+                  <EmptySpace attributes="0" min="10" pref="10" max="10" />
+                  <Group type="103" groupAlignment="3" attributes="0">
+                    <Component id="lblCountedCash" min="-2" max="-2" attributes="0" />
+                    <Component id="txtCountedCash" min="-2" pref="28" max="-2" attributes="0" />
+                    <Component id="btnRecordCountButton" min="-2" pref="30" max="-2" attributes="0" />
+                  </Group>
+                  <EmptySpace attributes="0" min="-2" pref="10" max="32767" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Component class="javax.swing.JLabel" name="lblExpenseDescription">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Descripción Gasto:" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtExpenseDescription">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblExpenseAmount">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Monto (USD):" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtExpenseAmount">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnAddExpenseButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Registrar Gasto" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="0" />
+                </Property>
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addExpenseButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblCountedCash">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Efectivo Contado Físicamente (USD):" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtCountedCash">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnRecordCountButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Registrar Conteo Físico" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1" />
+                </Property>
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="recordCountButtonActionPerformed" />
+              </Events>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlSummary">
+          <Properties>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color red="ff" green="ff" blue="ff" type="rgb" />
+            </Property>
+            <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+              <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+                <TitledBorder title="Resumen de Movimientos y Cuadre de Caja" />
+              </Border>
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblOpeningSummary" min="-1" pref="330" max="32767" attributes="0" />
+                    <Component id="lblCashSalesSummary" min="-1" pref="330" max="32767" attributes="0" />
+                    <Component id="lblPaymentsSummary" min="-1" pref="330" max="32767" attributes="0" />
+                    <Component id="lblExpensesSummary" min="-1" pref="330" max="32767" attributes="0" />
+                    <Component id="lblExpectedCashSummary" min="-1" pref="330" max="32767" attributes="0" />
+                    <Component id="lblCountedCashSummary" min="-1" pref="330" max="32767" attributes="0" />
+                    <Component id="lblDifferenceSummary" min="-1" pref="330" max="32767" attributes="0" />
+                  </Group>
+                  <EmptySpace attributes="0" min="14" pref="14" max="14" />
+                  <Component id="scrExpenses" min="-2" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="12" pref="12" max="12" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="8" pref="8" max="8" />
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="scrExpenses" min="-2" pref="0" max="32767" attributes="0" />
+                    <Group type="102" alignment="0" attributes="0">
+                      <Component id="lblOpeningSummary" min="-2" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="lblCashSalesSummary" min="-2" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="lblPaymentsSummary" min="-2" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="lblExpensesSummary" min="-2" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="lblExpectedCashSummary" min="-2" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="lblCountedCashSummary" min="-2" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="lblDifferenceSummary" min="-2" max="-2" attributes="0" />
+                    </Group>
+                  </Group>
+                  <EmptySpace attributes="0" min="-2" pref="12" max="32767" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Container class="javax.swing.JScrollPane" name="scrExpenses">
+              <SubComponents>
+                <Component class="javax.swing.JTable" name="tblExpenses" />
+              </SubComponents>
+              <AuxValues>
+                <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true" />
+              </AuxValues>
+              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+            </Container>
+            <Component class="javax.swing.JLabel" name="lblOpeningSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Efectivo Inicial: USD 0.00" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblCashSalesSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Ventas Contado del Día: USD 0.00" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblPaymentsSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Abonos Clientes del Día: USD 0.00" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblExpensesSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Total Gastos: USD 0.00" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblExpectedCashSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Efectivo Esperado: USD 0.00" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="1" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblCountedCashSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Efectivo Contado: No registrado" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="0" />
+                </Property>
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblDifferenceSummary">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Diferencia de Arqueo: Pendiente" />
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="1" />
+                </Property>
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Component class="javax.swing.JButton" name="btnBackButton">
+          <Properties>
+            <Property name="text" type="java.lang.String" value="Volver al Menú" />
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="13" style="0" />
+            </Property>
+            <Property name="focusPainted" type="boolean" value="false" />
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="backButtonActionPerformed" />
+          </Events>
+        </Component>
+      </SubComponents>
     </Container>
   </SubComponents>
 </Form>
