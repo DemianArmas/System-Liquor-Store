@@ -1,46 +1,598 @@
-<?xml version="1.0" encoding="UTF-8" ?>
-
+<?xml version='1.0' encoding='UTF-8'?>
 <Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <Properties>
-    <Property name="defaultCloseOperation" type="int" value="3"/>
-    <Property name="title" type="java.lang.String" value="Licorería El Gato - Ventas"/>
-    <Property name="resizable" type="boolean" value="false"/>
+    <Property name="defaultCloseOperation" type="int" value="3" />
+    <Property name="title" type="java.lang.String" value="Licorería El Gato - Ventas" />
+    <Property name="resizable" type="boolean" value="true" />
   </Properties>
   <SyntheticProperties>
-    <SyntheticProperty name="formSizePolicy" type="int" value="1"/>
-    <SyntheticProperty name="generateCenter" type="boolean" value="true"/>
+    <SyntheticProperty name="formSizePolicy" type="int" value="1" />
+    <SyntheticProperty name="generateCenter" type="boolean" value="true" />
   </SyntheticProperties>
   <AuxValues>
-    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0"/>
-    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true"/>
-    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1"/>
-    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="0"/>
-    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false"/>
-    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2"/>
+    <AuxValue name="FormSettings_autoResourcing" type="java.lang.Integer" value="0" />
+    <AuxValue name="FormSettings_autoSetComponentName" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_generateFQN" type="java.lang.Boolean" value="true" />
+    <AuxValue name="FormSettings_generateMnemonicsCode" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_i18nAutoMode" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_layoutCodeTarget" type="java.lang.Integer" value="1" />
+    <AuxValue name="FormSettings_listenerGenerationStyle" type="java.lang.Integer" value="0" />
+    <AuxValue name="FormSettings_variablesLocal" type="java.lang.Boolean" value="false" />
+    <AuxValue name="FormSettings_variablesModifier" type="java.lang.Integer" value="2" />
   </AuxValues>
-
   <Layout>
     <DimensionLayout dim="0">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Component id="mainPanel" alignment="0" pref="980" max="32767" attributes="0"/>
+        <Component id="pnlMainPanel" min="-1" pref="-1" max="32767" attributes="0" />
       </Group>
     </DimensionLayout>
     <DimensionLayout dim="1">
       <Group type="103" groupAlignment="0" attributes="0">
-          <Component id="mainPanel" alignment="0" pref="610" max="32767" attributes="0"/>
+        <Component id="pnlMainPanel" min="-2" pref="960" max="32767" attributes="0" />
       </Group>
     </DimensionLayout>
   </Layout>
   <SubComponents>
-    <Container class="javax.swing.JPanel" name="mainPanel">
+    <Container class="javax.swing.JPanel" name="pnlMainPanel">
       <Properties>
         <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
-          <Color blue="ff" green="ff" red="ff" type="rgb"/>
+          <Color blue="ff" green="ff" red="ff" type="rgb" />
         </Property>
       </Properties>
+      <Layout>
+        <DimensionLayout dim="0">
+          <Group type="103" groupAlignment="0" attributes="0">
+            <Component id="lblHeader" min="-2" pref="-1" max="-2" attributes="0" />
+            <Component id="pnlSaleHeader" min="-2" pref="-1" max="-2" attributes="0" />
+            <Group type="102" alignment="0" attributes="0">
+              <Component id="pnlCart" min="620" pref="700" max="32767" attributes="0" />
+              <EmptySpace attributes="0" min="12" pref="12" max="12" />
+              <Component id="pnlHistory" min="340" pref="400" max="480" attributes="0" />
+            </Group>
+            <Group type="102" alignment="0" attributes="0">
+              <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+              <Component id="btnBackButton" min="-2" pref="-1" max="-2" attributes="0" />
+            </Group>
+          </Group>
+        </DimensionLayout>
+        <DimensionLayout dim="1">
+          <Group type="103" groupAlignment="0" attributes="0">
+            <Group type="102" alignment="0" attributes="0">
+              <Component id="lblHeader" min="-2" pref="-1" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="12" pref="12" max="12" />
+              <Component id="pnlSaleHeader" min="-2" pref="140" max="-2" attributes="0" />
+              <EmptySpace attributes="0" min="12" pref="12" max="12" />
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Component id="pnlCart" min="420" pref="500" max="32767" attributes="0" />
+                <Component id="pnlHistory" min="420" pref="500" max="32767" attributes="0" />
+              </Group>
+              <EmptySpace attributes="0" min="8" pref="8" max="8" />
+              <Component id="btnBackButton" min="-2" pref="-1" max="-2" attributes="0" />
+            </Group>
+          </Group>
+        </DimensionLayout>
+      </Layout>
+      <SubComponents>
+        <Component class="javax.swing.JLabel" name="lblHeader">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="20" style="1" />
+            </Property>
+            <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="29" green="25" red="21" type="rgb" />
+            </Property>
+            <Property name="horizontalAlignment" type="int" value="0" />
+            <Property name="text" type="java.lang.String" value="Registro de Ventas, Descuentos y Verificación de Edad" />
+          </Properties>
+        </Component>
+        <Container class="javax.swing.JPanel" name="pnlSaleHeader">
+          <Properties>
+            <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+              <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+                <TitledBorder title="Datos de la venta" />
+              </Border>
+            </Property>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb" />
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblSeller" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="cmbSeller" min="130" pref="150" max="180" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblPaymentType" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="cmbPaymentType" min="130" pref="150" max="180" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblCustomer" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="cmbCustomer" min="180" pref="250" max="32767" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblDate" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="txtDate" min="110" pref="130" max="160" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblBirthDate" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Group type="102" alignment="0" attributes="0">
+                      <Component id="txtBirthDate" min="130" pref="150" max="180" attributes="0" />
+                      <EmptySpace attributes="0" min="5" pref="5" max="5" />
+                      <Component id="btnVerifyAgeButton" min="-2" pref="-1" max="-2" attributes="0" />
+                    </Group>
+                  </Group>
+                </Group>
+                <Group type="102" alignment="0" attributes="0">
+                  <Component id="lblAgeStatus" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblSeller" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="lblPaymentType" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="lblCustomer" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="lblDate" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="lblBirthDate" min="-2" pref="-1" max="-2" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="cmbSeller" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="cmbPaymentType" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="cmbCustomer" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="txtDate" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="txtBirthDate" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="btnVerifyAgeButton" min="32" pref="34" max="36" attributes="0" />
+                  </Group>
+                  <Component id="lblAgeStatus" min="-2" pref="-1" max="-2" attributes="0" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Component class="javax.swing.JLabel" name="lblSeller">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Vendedor:" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JComboBox" name="cmbSeller">
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblPaymentType">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Forma Pago:" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JComboBox" name="cmbPaymentType">
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblCustomer">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Cliente:" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JComboBox" name="cmbCustomer">
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblDate">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Fecha:" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtDate">
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblBirthDate">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Nacimiento Cliente (YYYY-MM-DD):" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtBirthDate">
+            </Component>
+            <Component class="javax.swing.JButton" name="btnVerifyAgeButton">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1" />
+                </Property>
+                <Property name="text" type="java.lang.String" value="Verificar Edad (18+)" />
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="verifyAgeButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblAgeStatus">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1" />
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="18" green="23" red="b4" type="rgb" />
+                </Property>
+                <Property name="text" type="java.lang.String" value="Edad no verificada (Requerido 18+)" />
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlCart">
+          <Properties>
+            <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+              <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+                <TitledBorder title="Detalle y cobro" />
+              </Border>
+            </Property>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb" />
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblProduct" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="cmbProduct" min="250" pref="390" max="32767" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblQuantity" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="txtQuantity" min="70" pref="80" max="100" attributes="0" />
+                  </Group>
+                  <Component id="btnAddProductButton" min="-2" pref="-1" max="-2" attributes="0" />
+                  <Component id="btnRemoveProductButton" min="-2" pref="-1" max="-2" attributes="0" />
+                </Group>
+                <Component id="scrCart" min="400" pref="650" max="32767" attributes="0" />
+                <Group type="103" groupAlignment="0" attributes="0">
+                  <Group type="102" alignment="0" attributes="0">
+                    <Component id="lblDiscountTitle" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="txtDiscount" min="55" pref="65" max="80" attributes="0" />
+                    <Component id="btnApplyDiscountButton" min="-2" pref="-1" max="-2" attributes="0" />
+                  </Group>
+                  <Component id="lblSubtotal" min="-2" pref="-1" max="-2" attributes="0" />
+                  <Component id="lblDiscount" min="-2" pref="-1" max="-2" attributes="0" />
+                  <Component id="lblTotal" min="-2" pref="-1" max="-2" attributes="0" />
+                  <Component id="lblProfit" min="-2" pref="-1" max="-2" attributes="0" />
+                </Group>
+                <Group type="102" alignment="0" attributes="0">
+                  <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+                  <Component id="btnNewSaleButton" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnCompleteSaleButton" min="-2" pref="-1" max="-2" attributes="0" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="lblProduct" min="-2" pref="-1" max="-2" attributes="0" />
+                    <Component id="lblQuantity" min="-2" pref="-1" max="-2" attributes="0" />
+                  </Group>
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Component id="cmbProduct" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="txtQuantity" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="btnAddProductButton" min="32" pref="34" max="36" attributes="0" />
+                    <Component id="btnRemoveProductButton" min="32" pref="34" max="36" attributes="0" />
+                  </Group>
+                  <Component id="scrCart" min="180" pref="260" max="32767" attributes="0" />
+                  <Group type="103" groupAlignment="0" attributes="0">
+                    <Group type="102" alignment="0" attributes="0">
+                      <Group type="102" alignment="0" attributes="0">
+                        <Component id="lblDiscountTitle" min="-2" pref="-1" max="-2" attributes="0" />
+                        <Component id="txtDiscount" min="55" pref="65" max="80" attributes="0" />
+                        <Component id="btnApplyDiscountButton" min="-2" pref="-1" max="-2" attributes="0" />
+                      </Group>
+                      <EmptySpace attributes="0" min="4" pref="4" max="4" />
+                      <Component id="lblSubtotal" min="-2" pref="-1" max="-2" attributes="0" />
+                      <Component id="lblDiscount" min="-2" pref="-1" max="-2" attributes="0" />
+                      <Component id="lblTotal" min="-2" pref="-1" max="-2" attributes="0" />
+                      <Component id="lblProfit" min="-2" pref="-1" max="-2" attributes="0" />
+                    </Group>
+                    <Group type="102" alignment="0" attributes="0">
+                      <EmptySpace attributes="0" min="0" pref="0" max="32767" />
+                      <Component id="btnNewSaleButton" min="-2" pref="-1" max="-2" attributes="0" />
+                      <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                      <Component id="btnCompleteSaleButton" min="-2" pref="-1" max="-2" attributes="0" />
+                    </Group>
+                  </Group>
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Component class="javax.swing.JLabel" name="lblProduct">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Producto:" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JComboBox" name="cmbProduct">
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblQuantity">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Cantidad:" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtQuantity">
+            </Component>
+            <Component class="javax.swing.JButton" name="btnAddProductButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Agregar Producto" />
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="addProductButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnRemoveProductButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Quitar Línea" />
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="removeProductButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Container class="javax.swing.JScrollPane" name="scrCart">
+              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+              <SubComponents>
+                <Component class="javax.swing.JTable" name="tblCart">
+                  <Properties>
+                    <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                      <Table columnCount="5" rowCount="0">
+                        <Column title="Código" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Producto" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Cantidad" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="P. unitario" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Importe" type="java.lang.Object" editable="false">
+                          </Column>
+                      </Table>
+                    </Property>
+                  </Properties>
+                </Component>
+              </SubComponents>
+              <AuxValues>
+                <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true" />
+              </AuxValues>
+            </Container>
+            <Component class="javax.swing.JLabel" name="lblDiscountTitle">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Descuento (%):" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtDiscount">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="0" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnApplyDiscountButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Aplicar" />
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="applyDiscountButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblSubtotal">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Subtotal: USD 0.00" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblDiscount">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Descuento (0.0%): USD 0.00" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblTotal">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="14" style="1" />
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="29" green="25" red="21" type="rgb" />
+                </Property>
+                <Property name="text" type="java.lang.String" value="TOTAL A PAGAR: USD 0.00" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JLabel" name="lblProfit">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="12" style="1" />
+                </Property>
+                <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+                  <Color blue="54" green="87" red="19" type="rgb" />
+                </Property>
+                <Property name="text" type="java.lang.String" value="Ganancia Bruta: USD 0.00 (0.00%)" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnNewSaleButton">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Limpiar Venta" />
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="newSaleButtonActionPerformed" />
+              </Events>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnCompleteSaleButton">
+              <Properties>
+                <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                  <Font name="Segoe UI" size="13" style="1" />
+                </Property>
+                <Property name="text" type="java.lang.String" value="Completar Venta" />
+                <Property name="focusPainted" type="boolean" value="false" />
+              </Properties>
+              <Events>
+                <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="completeSaleButtonActionPerformed" />
+              </Events>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Container class="javax.swing.JPanel" name="pnlHistory">
+          <Properties>
+            <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
+              <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
+                <TitledBorder title="Ventas registradas" />
+              </Border>
+            </Property>
+            <Property name="background" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
+              <Color blue="ff" green="ff" red="ff" type="rgb" />
+            </Property>
+          </Properties>
+          <Layout>
+            <DimensionLayout dim="0">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <Component id="lblSearchDate" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="txtSearchDate" min="90" pref="105" max="130" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnSearchDate" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnClearSearch" min="-2" pref="-1" max="-2" attributes="0" />
+                </Group>
+                <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                <Component id="scrSales" min="390" pref="460" max="32767" attributes="0" />
+                <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                <Component id="scrSaleSummary" min="390" pref="460" max="32767" attributes="0" />
+                <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                <Component id="scrSaleDetails" min="390" pref="460" max="32767" attributes="0" />
+                <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                <Group type="102" alignment="0" attributes="0">
+                  <Component id="btnInvoiceSelected" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="8" pref="8" max="8" />
+                  <Component id="btnDeleteSelectedSale" min="-2" pref="-1" max="-2" attributes="0" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+            <DimensionLayout dim="1">
+              <Group type="103" groupAlignment="0" attributes="0">
+                <Group type="102" alignment="0" attributes="0">
+                  <Component id="lblSearchDate" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="txtSearchDate" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnSearchDate" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnClearSearch" min="-2" pref="-1" max="-2" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="scrSales" min="110" pref="145" max="190" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="scrSaleSummary" min="82" pref="98" max="120" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="scrSaleDetails" min="120" pref="150" max="32767" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnInvoiceSelected" min="36" pref="40" max="44" attributes="0" />
+                  <EmptySpace attributes="0" min="6" pref="6" max="6" />
+                  <Component id="btnDeleteSelectedSale" min="36" pref="40" max="44" attributes="0" />
+                </Group>
+              </Group>
+            </DimensionLayout>
+          </Layout>
+          <SubComponents>
+            <Component class="javax.swing.JLabel" name="lblSearchDate">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Fecha (YYYY-MM-DD):" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JTextField" name="txtSearchDate" />
+            <Component class="javax.swing.JButton" name="btnSearchDate">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Buscar" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnClearSearch">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Todas" />
+              </Properties>
+            </Component>
+            <Container class="javax.swing.JScrollPane" name="scrSales">
+              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+              <SubComponents>
+                <Component class="javax.swing.JTable" name="tblSales">
+                  <Properties>
+                    <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                      <Table columnCount="8" rowCount="0">
+                        <Column title="N.º" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Fecha" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Vendedor" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Pago" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Cliente" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Desc. %" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Total" type="java.lang.Object" editable="false">
+                          </Column>
+                        <Column title="Ganancia" type="java.lang.Object" editable="false">
+                          </Column>
+                      </Table>
+                    </Property>
+                  </Properties>
+                </Component>
+              </SubComponents>
+            </Container>
+            <Container class="javax.swing.JScrollPane" name="scrSaleSummary">
+              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+              <SubComponents>
+                <Component class="javax.swing.JTextArea" name="txaSaleSummary">
+                  <Properties>
+                    <Property name="editable" type="boolean" value="false" />
+                    <Property name="text" type="java.lang.String" value="Seleccione una venta para ver sus datos completos." />
+                  </Properties>
+                </Component>
+              </SubComponents>
+            </Container>
+            <Container class="javax.swing.JScrollPane" name="scrSaleDetails">
+              <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+              <SubComponents>
+                <Component class="javax.swing.JTable" name="tblSaleDetails">
+                  <Properties>
+                    <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                      <Table columnCount="5" rowCount="0">
+                        <Column title="Código" type="java.lang.Object" editable="false" />
+                        <Column title="Producto" type="java.lang.Object" editable="false" />
+                        <Column title="Cantidad" type="java.lang.Object" editable="false" />
+                        <Column title="P. unitario" type="java.lang.Object" editable="false" />
+                        <Column title="Importe" type="java.lang.Object" editable="false" />
+                      </Table>
+                    </Property>
+                  </Properties>
+                </Component>
+              </SubComponents>
+            </Container>
+            <Component class="javax.swing.JButton" name="btnInvoiceSelected">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Generar factura PDF" />
+              </Properties>
+            </Component>
+            <Component class="javax.swing.JButton" name="btnDeleteSelectedSale">
+              <Properties>
+                <Property name="text" type="java.lang.String" value="Eliminar venta seleccionada" />
+              </Properties>
+            </Component>
+          </SubComponents>
+        </Container>
+        <Component class="javax.swing.JButton" name="btnBackButton">
+          <Properties>
+            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+              <Font name="Segoe UI" size="13" style="0" />
+            </Property>
+            <Property name="text" type="java.lang.String" value="Volver al Menú" />
+            <Property name="focusPainted" type="boolean" value="false" />
+          </Properties>
+          <Events>
+            <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="backButtonActionPerformed" />
+          </Events>
+        </Component>
+      </SubComponents>
     </Container>
   </SubComponents>
 </Form>

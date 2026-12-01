@@ -13,6 +13,7 @@ public final class MainMenuController {
     public void openSuppliers(JFrame current) { open(current, new SupplierFrame(services)); }
     public void openCustomers(JFrame current) { open(current, new CustomerFrame(services)); }
     public void openInventory(JFrame current) { open(current, new InventoryFrame(services)); }
+    public void openSales(JFrame current) { open(current, new SaleFrame(services)); }
     public void openPurchaseOrders(JFrame current) { open(current, new PurchaseOrderFrame(services)); }
     public void logout(JFrame current) { open(current, new LoginFrame(services)); }
     public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }
