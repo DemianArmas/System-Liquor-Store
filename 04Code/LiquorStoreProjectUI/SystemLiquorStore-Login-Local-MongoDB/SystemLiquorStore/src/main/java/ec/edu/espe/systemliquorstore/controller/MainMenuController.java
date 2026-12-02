@@ -16,6 +16,7 @@ public final class MainMenuController {
     public void openSales(JFrame current) { open(current, new SaleFrame(services)); }
     public void openPurchaseOrders(JFrame current) { open(current, new PurchaseOrderFrame(services)); }
     public void openDailyCash(JFrame current) { open(current, new DailyCashFrame(services)); }
+    public void openReports(JFrame current) { open(current, new ReportFrame(services)); }
     public void logout(JFrame current) { open(current, new LoginFrame(services)); }
     public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }
     public void showAbout(JFrame current) {

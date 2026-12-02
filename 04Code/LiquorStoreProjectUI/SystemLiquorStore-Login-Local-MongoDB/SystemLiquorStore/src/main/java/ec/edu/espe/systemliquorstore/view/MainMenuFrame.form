@@ -65,7 +65,7 @@
               <SubComponents>
                 <MenuItem class="javax.swing.JMenuItem" name="mniPurchaseOrders">
                   <Properties>
-                    <Property name="text" type="java.lang.String" value="?rdenes a proveedores"/>
+                    <Property name="text" type="java.lang.String" value="Ordenes a proveedores"/>
                   </Properties>
                 </MenuItem>
               </SubComponents>
