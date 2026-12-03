@@ -1,0 +1,79 @@
+package ec.edu.espe.systemliquorstore.service;
+
+import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
+import ec.edu.espe.systemliquorstore.model.Customer;
+import ec.edu.espe.systemliquorstore.model.CustomerPayment;
+import ec.edu.espe.systemliquorstore.model.StoreData;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+public class CustomerService {
+    private final StoreData data;
+    private final StoreService storeService;
+    private int lastAssignedCustomerId;
+    private int lastAssignedPaymentId;
+
+    public CustomerService(StoreData data, StoreService storeService) {
+        this.data = data;
+        this.storeService = storeService;
+    }
+
+    public Customer registerCustomer(String name) {
+        IntStream storedIds = storeService.getCustomers().stream().mapToInt(Customer::getCustomerId);
+        int customerId = Identifiers.nextAfter(IntStream.concat(storedIds, IntStream.of(lastAssignedCustomerId)));
+        Customer customer = new Customer(customerId, name);
+        storeService.addCustomer(customer);
+        lastAssignedCustomerId = customerId;
+        return customer;
+    }
+
+    public void updateCustomer(int customerId, String name) {
+        storeService.updateCustomer(customerId, name);
+    }
+
+    public void deleteCustomer(int customerId) {
+        storeService.deleteCustomer(customerId);
+    }
+
+    public List<Customer> getCustomers() {
+        return List.copyOf(storeService.getCustomers());
+    }
+
+    public Customer findCustomer(int customerId) {
+        return storeService.findCustomer(customerId);
+    }
+
+    public double getOutstandingBalance(int customerId) {
+        Customer customer = requireCustomer(customerId);
+        return customer.getOutstandingBalance(data.getSales(), data.getPayments());
+    }
+
+    public CustomerPayment registerPayment(int customerId, String date, double amount) {
+        Customer customer = requireCustomer(customerId);
+        IntStream storedPaymentIds = data.getPayments().stream().mapToInt(CustomerPayment::getPaymentId);
+        int paymentId = Identifiers.nextAfter(IntStream.concat(storedPaymentIds, IntStream.of(lastAssignedPaymentId)));
+        CustomerPayment payment = customer.createPayment(paymentId, date, amount);
+        customer.registerPayment(payment, data.getSales(), data.getPayments());
+        lastAssignedPaymentId = paymentId;
+        return payment;
+    }
+
+    public List<CustomerPayment> getPayments() {
+        return List.copyOf(data.getPayments());
+    }
+
+    public List<CustomerPayment> getPaymentsByCustomer(int customerId) {
+        return data.getPayments().stream()
+                .filter(payment -> payment.getCustomerId() == customerId)
+                .collect(Collectors.toList());
+    }
+
+    private Customer requireCustomer(int customerId) {
+        Customer customer = storeService.findCustomer(customerId);
+        if (customer == null) {
+            throw new BusinessRuleException("El cliente no existe.");
+        }
+        return customer;
+    }
+}
