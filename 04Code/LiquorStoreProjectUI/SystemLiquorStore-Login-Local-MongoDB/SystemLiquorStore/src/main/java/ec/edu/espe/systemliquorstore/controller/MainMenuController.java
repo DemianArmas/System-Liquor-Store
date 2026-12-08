@@ -1,0 +1,19 @@
+package ec.edu.espe.systemliquorstore.controller;
+
+import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.view.*;
+import javax.swing.JFrame;
+import javax.swing.JOptionPane;
+
+/** Handles main-menu navigation and creates the requested module views. */
+public final class MainMenuController {
+    private final ApplicationServices services;
+    public MainMenuController(ApplicationServices services) { this.services = services; }
+    public void logout(JFrame current) { open(current, new LoginFrame(services)); }
+    public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }
+    public void showAbout(JFrame current) {
+        JOptionPane.showMessageDialog(current, "Sistema de gestión de Licorería El Gato",
+                "Acerca de", JOptionPane.INFORMATION_MESSAGE);
+    }
+    private void open(JFrame current, JFrame next) { next.setLocationRelativeTo(current); next.setVisible(true); current.dispose(); }
+}
