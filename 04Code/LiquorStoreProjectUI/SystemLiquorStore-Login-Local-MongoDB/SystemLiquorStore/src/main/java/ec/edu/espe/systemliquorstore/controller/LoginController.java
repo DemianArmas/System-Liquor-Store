@@ -1,0 +1,61 @@
+package ec.edu.espe.systemliquorstore.controller;
+
+import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.view.LoginFrame;
+import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
+import java.util.Arrays;
+import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+
+/** Coordinates authentication requests from the login view. */
+public final class LoginController {
+    private final ApplicationServices services;
+
+    public LoginController(ApplicationServices services) { this.services = services; }
+
+    public LoginController() { this(ApplicationServices.inMemory()); }
+
+    public boolean authenticate(String username, char[] password) {
+        if (services.authentication() != null) {
+            return services.authentication().authenticate(username, password);
+        }
+        return false;
+    }
+
+    public void attemptLogin(LoginFrame view, JTextField usernameField, JPasswordField passwordField) {
+        String username = usernameField.getText();
+        char[] password = passwordField.getPassword();
+        String normalizedUsername = username.trim();
+        if (normalizedUsername.isEmpty() || password.length == 0) {
+            Arrays.fill(password, '\0');
+            JOptionPane.showMessageDialog(view,
+                    "Por favor, ingrese su usuario y contraseña.",
+                    "Campos incompletos", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        boolean authenticated;
+        try {
+            authenticated = authenticate(normalizedUsername, password);
+        } finally {
+            Arrays.fill(password, '\0');
+            passwordField.setText("");
+        }
+
+        if (!authenticated) {
+            JOptionPane.showMessageDialog(view,
+                    "El usuario o la contraseña son incorrectos.",
+                    "Acceso denegado", JOptionPane.ERROR_MESSAGE);
+            usernameField.requestFocusInWindow();
+            return;
+        }
+
+        view.dispose();
+    }
+
+    public void returnToWelcome(LoginFrame view) {
+        new WelcomeFrame(services).setVisible(true);
+        view.dispose();
+    }
+}

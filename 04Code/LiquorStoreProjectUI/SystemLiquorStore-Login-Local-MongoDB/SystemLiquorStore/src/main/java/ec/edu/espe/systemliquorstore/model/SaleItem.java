@@ -5,16 +5,18 @@ import ec.edu.espe.systemliquorstore.util.Validation;
 import java.util.Locale;
 
 public class SaleItem {
-    @SerializedName("codigoProducto")
+    @SerializedName(value = "codigoProducto", alternate = {"productCode"})
     private String productCode;
-    @SerializedName("nombreProducto")
+    @SerializedName(value = "nombreProducto", alternate = {"productName"})
     private String productName;
-    @SerializedName("cantidad")
+    @SerializedName(value = "cantidad", alternate = {"quantity"})
     private int quantity;
-    @SerializedName("costoUnitario")
+    @SerializedName(value = "costoUnitario", alternate = {"unitPurchaseCost"})
     private double unitPurchaseCost;
-    @SerializedName("precioUnitario")
+    @SerializedName(value = "precioUnitario", alternate = {"unitSellingPrice"})
     private double unitSellingPrice;
+
+    private SaleItem() { }
 
     public SaleItem(String productCode, String productName, int quantity,
             double unitPurchaseCost, double unitSellingPrice) {

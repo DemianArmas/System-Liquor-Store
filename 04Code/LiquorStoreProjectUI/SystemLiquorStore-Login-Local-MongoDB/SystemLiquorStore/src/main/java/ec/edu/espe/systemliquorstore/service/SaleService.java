@@ -5,20 +5,31 @@ import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.StoreData;
+import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.persistence.MongoSalesRepository;
+import ec.edu.espe.systemliquorstore.util.Validation;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public class SaleService {
     private final StoreData data;
     private final StoreService storeService;
+    private final MongoSalesRepository salesRepository;
 
     public SaleService(StoreData data, StoreService storeService) {
+        this(data, storeService, null);
+    }
+
+    public SaleService(StoreData data, StoreService storeService, MongoSalesRepository salesRepository) {
         this.data = data;
         this.storeService = storeService;
+        this.salesRepository = salesRepository;
     }
 
     public Sale createDraftSale(String date, String seller, String paymentType, Integer customerId) {
-        int nextId = Identifiers.nextAfter(data.getSales().stream().mapToInt(Sale::getSaleId));
+        int highestId = data.getSales().stream().mapToInt(Sale::getSaleId).max().orElse(0);
+        if (salesRepository != null) highestId = Math.max(highestId, salesRepository.highestSaleId());
+        int nextId = Identifiers.nextAfter(java.util.stream.IntStream.of(highestId));
         if ("CREDIT".equalsIgnoreCase(paymentType != null ? paymentType.trim() : "")) {
             if (customerId == null || customerId <= 0) {
                 throw new BusinessRuleException("Debe seleccionar un cliente registrado para una venta a crédito.");
@@ -48,8 +59,32 @@ public class SaleService {
         if (draft == null) {
             throw new BusinessRuleException("No hay una venta activa.");
         }
+        int originalMovementCount = data.getMovements().size();
         draft.complete(data.getProducts(), data.getMovements());
-        data.getSales().add(draft);
+        try {
+            if (salesRepository != null) {
+                salesRepository.insertCompleted(draft, data.getProducts());
+            } else {
+                for (Product product : data.getProducts()) {
+                    if (draft.getProductQuantity(product.getProductCode()) > 0) {
+                        storeService.persistProduct(product);
+                    }
+                }
+            }
+            data.getSales().add(draft);
+        } catch (RuntimeException exception) {
+            for (Product product : data.getProducts()) {
+                int soldQuantity = draft.getProductQuantity(product.getProductCode());
+                if (soldQuantity > 0) {
+                    product.increaseStock(soldQuantity);
+                }
+            }
+            while (data.getMovements().size() > originalMovementCount) {
+                data.getMovements().remove(data.getMovements().size() - 1);
+            }
+            draft.rollbackCompletion();
+            throw exception;
+        }
     }
 
     public List<Sale> getSales() {
@@ -60,6 +95,56 @@ public class SaleService {
         return data.getSales().stream()
                 .filter(Sale::isCompleted)
                 .collect(Collectors.toList());
+    }
+
+    public List<Sale> getCompletedSalesByDate(String date) {
+        if (!Validation.isValidDate(date)) {
+            throw new BusinessRuleException("Ingrese una fecha válida con formato YYYY-MM-DD.");
+        }
+        return data.getSales().stream()
+                .filter(sale -> sale.isCompleted() && sale.getDate().equals(date.trim()))
+                .collect(Collectors.toList());
+    }
+
+    /** Removes a completed sale and returns its sold units to stock. */
+    public void deleteSale(int saleId) {
+        Sale sale = findSale(saleId);
+        if (sale == null || !sale.isCompleted()) {
+            throw new BusinessRuleException("No se encontró la venta seleccionada.");
+        }
+        if ("CREDIT".equals(sale.getPaymentType()) && data.getPayments().stream()
+                .anyMatch(payment -> payment != null && payment.getCustomerId() == sale.getCustomerId())) {
+            throw new BusinessRuleException("No se puede eliminar esta venta a crédito porque el cliente ya tiene abonos. "
+                    + "Revise primero el saldo y los pagos registrados.");
+        }
+
+        List<SaleItem> applied = new java.util.ArrayList<>();
+        try {
+            for (SaleItem item : sale.getItems()) {
+                Product product = storeService.findProduct(item.getProductCode());
+                if (product == null) {
+                    throw new BusinessRuleException("No se puede eliminar la venta porque falta el producto "
+                            + item.getProductCode() + " en el inventario.");
+                }
+                product.increaseStock(item.getQuantity());
+                applied.add(item);
+            }
+            if (salesRepository != null) {
+                salesRepository.deleteCompleted(sale, data.getProducts());
+            } else {
+                for (SaleItem item : sale.getItems()) {
+                    storeService.persistProduct(storeService.findProduct(item.getProductCode()));
+                }
+            }
+            data.getSales().remove(sale);
+        } catch (RuntimeException exception) {
+            for (int i = applied.size() - 1; i >= 0; i--) {
+                SaleItem item = applied.get(i);
+                Product product = storeService.findProduct(item.getProductCode());
+                if (product != null) product.decreaseStock(item.getQuantity());
+            }
+            throw exception;
+        }
     }
 
     public Sale findSale(int saleId) {
