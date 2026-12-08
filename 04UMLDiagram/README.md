@@ -6,11 +6,6 @@ ESPE 26 09 - Object Oriented Programming SW 36862
 
 The UML class diagram defines the static structure of the "Liquor Store" system. 
 
-\* It shows core entities such as `Sale`, `Product`, `Customer`, `PurchaseOrder`, `Supplier`, and `DailyCashRecord` along with their respective attributes and methods (e.g., `calculateTotal()` in sales or `increaseStock()` in products). 
-
-\* It illustrates multiplicity relationships, composition, and structural dependencies using stereotypes like `<<use>>` and `<<create>>` to connect sales, inventory, and financial operations.
-
-
 
 \### Use Case Diagram
 
