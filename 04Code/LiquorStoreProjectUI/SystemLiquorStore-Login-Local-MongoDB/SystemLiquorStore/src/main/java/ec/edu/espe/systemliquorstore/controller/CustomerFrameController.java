@@ -1,11 +1,13 @@
 package ec.edu.espe.systemliquorstore.controller;
 
+import com.mongodb.MongoException;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.CustomerPayment;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.CustomerFrame;
+import ec.edu.espe.systemliquorstore.view.TableSorting;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.util.Locale;
 import javax.swing.JLabel;
@@ -17,15 +19,16 @@ import javax.swing.table.DefaultTableModel;
 public final class CustomerFrameController {
     private final CustomerFrame view;
     private final StoreController store;
-    private final JTextField txtName, txtPaymentAmount, txtPaymentDate;
+    private final JTextField txtName, txtCedula, txtPaymentAmount, txtPaymentDate;
     private final JLabel lblSelectedCustomer;
     private final JTable tblCustomer, tblPayments;
     private final DefaultTableModel customerModel, paymentModel;
 
     public CustomerFrameController(ApplicationServices services, CustomerFrame view,
-            JTextField txtName, JTextField txtPaymentAmount, JTextField txtPaymentDate,
+            JTextField txtName, JTextField txtCedula, JTextField txtPaymentAmount, JTextField txtPaymentDate,
             JLabel lblSelectedCustomer, JTable tblCustomer, JTable tblPayments) {
         this.view = view; this.store = new StoreController(services); this.txtName = txtName;
+        this.txtCedula = txtCedula;
         this.txtPaymentAmount = txtPaymentAmount; this.txtPaymentDate = txtPaymentDate;
         this.lblSelectedCustomer = lblSelectedCustomer; this.tblCustomer = tblCustomer; this.tblPayments = tblPayments;
         this.customerModel = (DefaultTableModel) tblCustomer.getModel();
@@ -43,7 +46,7 @@ public final class CustomerFrameController {
     }
 
     private int selectedId() {
-        int row = tblCustomer.getSelectedRow();
+        int row = TableSorting.selectedModelRow(tblCustomer);
         return row < 0 ? -1 : Integer.parseInt(String.valueOf(customerModel.getValueAt(row, 0)));
     }
     private void populateSelectedCustomer() {
@@ -51,19 +54,20 @@ public final class CustomerFrameController {
         Customer customer = store.findCustomer(id);
         if (customer != null) {
             txtName.setText(customer.getName());
+            txtCedula.setText(customer.getCedula());
             lblSelectedCustomer.setText("Cliente seleccionado: #" + id + " - " + customer.getName()
                     + " | Saldo pendiente: " + ViewDialogs.money(store.getOutstandingBalance(id)));
         }
     }
     private void clearFields() {
-        txtName.setText(""); txtPaymentAmount.setText(""); tblCustomer.clearSelection();
+        txtName.setText(""); txtCedula.setText(""); txtPaymentAmount.setText(""); tblCustomer.clearSelection();
         lblSelectedCustomer.setText("Cliente seleccionado: Ninguno"); txtName.requestFocus();
     }
     private void refreshAll() { refreshCustomers(); refreshPayments(); }
     private void refreshCustomers() {
         customerModel.setRowCount(0);
         for (Customer c : store.getCustomers()) customerModel.addRow(new Object[]{c.getCustomerId(), c.getName(),
-                String.format(Locale.US, "%.2f", store.getOutstandingBalance(c.getCustomerId()))});
+                c.getCedula(), String.format(Locale.US, "%.2f", store.getOutstandingBalance(c.getCustomerId()))});
     }
     private void refreshPayments() {
         paymentModel.setRowCount(0);
@@ -74,8 +78,18 @@ public final class CustomerFrameController {
         }
     }
 
-    public void register() { if (register(view, txtName.getText())) { clearFields(); refreshAll(); } }
-    public void update() { if (update(view, selectedId(), txtName.getText())) { clearFields(); refreshAll(); } }
+    public void register() {
+        if (register(view, txtName.getText(), txtCedula.getText().trim())) {
+            clearFields();
+            refreshAll();
+        }
+    }
+    public void update() {
+        if (update(view, selectedId(), txtName.getText(), txtCedula.getText().trim())) {
+            clearFields();
+            refreshAll();
+        }
+    }
     public void delete() { if (delete(view, selectedId())) { clearFields(); refreshAll(); } }
     public void registerPayment() {
         if (registerPayment(view, selectedId(), txtPaymentDate.getText().trim(), txtPaymentAmount.getText())) {
@@ -84,23 +98,38 @@ public final class CustomerFrameController {
     }
     public void clear() { clearFields(); }
 
-    private boolean register(CustomerFrame parent, String name) {
-        if (!Validation.isText(name)) { ViewDialogs.warn(parent, "El nombre del cliente es obligatorio."); return false; }
+    private boolean register(CustomerFrame parent, String name, String cedula) {
+        if (!validCustomerFields(parent, name, cedula)) return false;
         if (!ViewDialogs.confirm(parent, "¿Registrar cliente " + name.trim() + "?")) return false;
-        try { Customer c = store.registerCustomer(name); ViewDialogs.info(parent, "Cliente registrado con ID " + c.getCustomerId() + "."); return true; }
+        try { Customer c = store.registerCustomer(name, cedula); ViewDialogs.info(parent, "Cliente registrado con ID " + c.getCustomerId() + "."); return true; }
         catch (IllegalArgumentException | BusinessRuleException ex) { ViewDialogs.warn(parent, ex.getMessage()); return false; }
+        catch (MongoException ex) { ViewDialogs.warn(parent, "No se pudo registrar el cliente en MongoDB."); return false; }
     }
-    private boolean update(CustomerFrame parent, int id, String name) {
+    private boolean update(CustomerFrame parent, int id, String name, String cedula) {
         if (!hasCustomer(id)) return false;
-        if (!Validation.isText(name)) { ViewDialogs.warn(parent, "El nombre del cliente es obligatorio."); return false; }
+        if (!validCustomerFields(parent, name, cedula)) return false;
         if (!ViewDialogs.confirm(parent, "¿Actualizar datos del cliente #" + id + "?")) return false;
-        try { store.updateCustomer(id, name); ViewDialogs.info(parent, "Cliente actualizado correctamente."); return true; }
+        try { store.updateCustomer(id, name, cedula); ViewDialogs.info(parent, "Cliente actualizado correctamente."); return true; }
         catch (IllegalArgumentException | BusinessRuleException ex) { ViewDialogs.warn(parent, ex.getMessage()); return false; }
+        catch (MongoException ex) { ViewDialogs.warn(parent, "No se pudo actualizar el cliente en MongoDB."); return false; }
+    }
+    private boolean validCustomerFields(CustomerFrame parent, String name, String cedula) {
+        if (!Validation.isText(name)) {
+            ViewDialogs.warn(parent, "El nombre del cliente es obligatorio.");
+            return false;
+        }
+        if (!cedula.isEmpty() && !Validation.isValidCedula(cedula)) {
+            ViewDialogs.warn(parent, "La cédula debe tener 10 dígitos.");
+            txtCedula.requestFocusInWindow();
+            return false;
+        }
+        return true;
     }
     private boolean delete(CustomerFrame parent, int id) {
         if (!hasCustomer(id) || !ViewDialogs.confirm(parent, "¿Eliminar cliente #" + id + "?")) return false;
         try { store.deleteCustomer(id); ViewDialogs.info(parent, "Cliente eliminado correctamente."); return true; }
         catch (IllegalArgumentException | BusinessRuleException ex) { ViewDialogs.warn(parent, ex.getMessage()); return false; }
+        catch (MongoException ex) { ViewDialogs.warn(parent, "No se pudo eliminar el cliente en MongoDB."); return false; }
     }
     private boolean registerPayment(CustomerFrame parent, int id, String date, String amountText) {
         if (!hasCustomer(id)) return false;

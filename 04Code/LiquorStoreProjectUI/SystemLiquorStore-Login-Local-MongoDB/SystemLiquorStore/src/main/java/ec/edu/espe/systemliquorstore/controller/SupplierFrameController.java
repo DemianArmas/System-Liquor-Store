@@ -1,10 +1,12 @@
 package ec.edu.espe.systemliquorstore.controller;
 
+import com.mongodb.MongoException;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Supplier;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.SupplierFrame;
+import ec.edu.espe.systemliquorstore.view.TableSorting;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -36,7 +38,7 @@ public final class SupplierFrameController {
     }
 
     private int getSelectedSupplierId() {
-        int row = tblSupplier.getSelectedRow();
+        int row = TableSorting.selectedModelRow(tblSupplier);
         return row < 0 ? -1 : Integer.parseInt(String.valueOf(tableModel.getValueAt(row, 0)));
     }
 
@@ -57,12 +59,13 @@ public final class SupplierFrameController {
 
     public void register() {
         String name = txtName.getText(), contact = txtContact.getText();
-        if (!valid(name, contact) || !ViewDialogs.confirm(view, "¿Desea registrar este proveedor en memoria?")) return;
+        if (!valid(name, contact) || !ViewDialogs.confirm(view, "¿Desea registrar este proveedor?")) return;
         try {
             Supplier supplier = store.registerSupplier(name, contact);
             clearInputFields(); refreshSupplierTable();
-            ViewDialogs.info(view, "Proveedor registrado con ID " + supplier.getSupplierId() + " (pendiente conexión a MongoDB).");
+            ViewDialogs.info(view, "Proveedor registrado con ID " + supplier.getSupplierId() + ".");
         } catch (IllegalArgumentException | BusinessRuleException exception) { ViewDialogs.warn(view, exception.getMessage()); }
+        catch (MongoException exception) { ViewDialogs.warn(view, "No se pudo registrar el proveedor en MongoDB."); }
     }
 
     public void update() {
@@ -72,8 +75,9 @@ public final class SupplierFrameController {
                 || !ViewDialogs.confirm(view, "¿Desea actualizar los datos del proveedor seleccionado?")) return;
         try {
             store.updateSupplier(id, txtName.getText(), txtContact.getText()); clearInputFields(); refreshSupplierTable();
-            ViewDialogs.info(view, "Proveedor actualizado correctamente en memoria.");
+            ViewDialogs.info(view, "Proveedor actualizado correctamente.");
         } catch (IllegalArgumentException | BusinessRuleException exception) { ViewDialogs.warn(view, exception.getMessage()); }
+        catch (MongoException | IllegalStateException exception) { ViewDialogs.warn(view, "No se pudo actualizar el proveedor en MongoDB."); }
     }
 
     public void delete() {
@@ -82,8 +86,9 @@ public final class SupplierFrameController {
         if (!ViewDialogs.confirm(view, "¿Desea eliminar el proveedor seleccionado?")) return;
         try {
             store.deleteSupplier(id); clearInputFields(); refreshSupplierTable();
-            ViewDialogs.info(view, "Proveedor eliminado correctamente de la sesión.");
+            ViewDialogs.info(view, "Proveedor eliminado correctamente.");
         } catch (IllegalArgumentException | BusinessRuleException exception) { ViewDialogs.warn(view, exception.getMessage()); }
+        catch (MongoException | IllegalStateException exception) { ViewDialogs.warn(view, "No se pudo eliminar el proveedor en MongoDB."); }
     }
 
     public void clear() { clearInputFields(); }

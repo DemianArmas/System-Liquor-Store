@@ -1,8 +1,10 @@
 package ec.edu.espe.systemliquorstore.service;
 
 import ec.edu.espe.systemliquorstore.model.StoreData;
+import ec.edu.espe.systemliquorstore.persistence.MongoCustomerRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoProductRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoSalesRepository;
+import ec.edu.espe.systemliquorstore.persistence.MongoSupplierRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoUserRepository;
 import java.util.List;
 
@@ -18,7 +20,7 @@ public record ApplicationServices(
         MongoUserRepository authentication) {
 
     public static ApplicationServices inMemory() {
-        return create(new StoreData(), null, null, null);
+        return create(new StoreData(), null, null, null, null, null);
     }
 
     public static ApplicationServices mongoBacked(String connectionString) {
@@ -26,15 +28,20 @@ public record ApplicationServices(
         StoreData data = new StoreData();
         MongoSalesRepository salesRepository = new MongoSalesRepository(connectionString, "LiquorStoreDB");
         MongoUserRepository userRepository = new MongoUserRepository(connectionString, "LiquorStoreDB");
+        MongoSupplierRepository supplierRepository = new MongoSupplierRepository(connectionString, "LiquorStoreDB");
+        MongoCustomerRepository customerRepository = new MongoCustomerRepository(connectionString, "LiquorStoreDB");
         List<ec.edu.espe.systemliquorstore.model.Product> products = repository.findAll();
         data.getProducts().addAll(products);
         data.getSales().addAll(salesRepository.findAll());
-        return create(data, repository, salesRepository, userRepository);
+        data.getSuppliers().addAll(supplierRepository.findAll());
+        data.getCustomers().addAll(customerRepository.findAll());
+        return create(data, repository, salesRepository, userRepository, supplierRepository, customerRepository);
     }
 
     private static ApplicationServices create(StoreData data, MongoProductRepository repository,
-            MongoSalesRepository salesRepository, MongoUserRepository userRepository) {
-        StoreService store = new StoreService(data, repository);
+            MongoSalesRepository salesRepository, MongoUserRepository userRepository,
+            MongoSupplierRepository supplierRepository, MongoCustomerRepository customerRepository) {
+        StoreService store = new StoreService(data, repository, supplierRepository, customerRepository);
         return new ApplicationServices(
                 store,
                 new InventoryService(data, store),

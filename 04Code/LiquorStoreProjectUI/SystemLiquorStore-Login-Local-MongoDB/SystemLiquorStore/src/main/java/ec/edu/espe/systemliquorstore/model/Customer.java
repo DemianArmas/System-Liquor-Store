@@ -9,13 +9,20 @@ public class Customer {
     private int customerId;
     @SerializedName("nombre")
     private String name;
+    @SerializedName("cedula")
+    private String cedula;
 
     public Customer(int customerId, String name) {
+        this(customerId, name, null);
+    }
+
+    public Customer(int customerId, String name, String cedula) {
         if (customerId <= 0 || !Validation.isText(name)) {
             throw new IllegalArgumentException("El cliente debe tener un identificador positivo y un nombre.");
         }
         this.customerId = customerId;
         this.name = name.trim();
+        setCedula(cedula);
     }
 
     public Sale createCreditSale(int id, String date, String seller) {
@@ -92,7 +99,8 @@ public class Customer {
     }
 
     public boolean isValid() {
-        return customerId > 0 && Validation.isText(name);
+        return customerId > 0 && Validation.isText(name)
+                && (getCedula().isEmpty() || Validation.isValidCedula(getCedula()));
     }
 
     public int getCustomerId() {
@@ -108,5 +116,17 @@ public class Customer {
             throw new IllegalArgumentException("El nombre del cliente no puede estar vacio.");
         }
         this.name = name.trim();
+    }
+
+    public String getCedula() {
+        return cedula == null ? "" : cedula;
+    }
+
+    public void setCedula(String cedula) {
+        String value = cedula == null ? "" : cedula.trim();
+        if (!value.isEmpty() && !Validation.isValidCedula(value)) {
+            throw new IllegalArgumentException("La cédula debe tener 10 dígitos.");
+        }
+        this.cedula = value.isEmpty() ? null : value;
     }
 }

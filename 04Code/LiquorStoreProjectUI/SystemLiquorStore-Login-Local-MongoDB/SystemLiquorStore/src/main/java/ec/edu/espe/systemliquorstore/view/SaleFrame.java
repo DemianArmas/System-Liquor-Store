@@ -31,7 +31,29 @@ public class SaleFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtDate, () -> actionController.clearAgeVerification());
+        CalendarInput.install(txtBirthDate, () -> actionController.clearAgeVerification());
+        CalendarInput.install(txtSearchDate);
+        lblBirthDate.setText("Nacimiento del cliente");
+        lblSearchDate.setText("Fecha de venta");
+        InputHints.install(txtQuantity, "Ej. 2", "Cantidad de unidades del producto seleccionado.");
+        InputHints.install(txtDiscount, "Ej. 10", "Porcentaje de descuento. Ejemplo 10 para un 10 %.");
+        TableSorting.install(tblCart, 2, 3, 4);
+        TableSorting.install(tblSales, 0, 5, 6, 7);
+        TableSorting.install(tblSaleDetails, 2, 3, 4);
+        InputHints.describe(btnVerifyAgeButton, "Comprueba que el cliente tenga al menos 18 años.");
+        InputHints.describe(btnAddProductButton, "Agrega la cantidad indicada del producto seleccionado al carrito.");
+        InputHints.describe(btnRemoveProductButton, "Quita del carrito la fila seleccionada.");
+        InputHints.describe(btnApplyDiscountButton, "Aplica el porcentaje al total del carrito.");
+        InputHints.describe(btnNewSaleButton, "Limpia el carrito y los datos de la venta actual.");
+        InputHints.describe(btnCompleteSaleButton, "Guarda la venta y actualiza el inventario.");
+        InputHints.describe(btnSearchDate, "Muestra las ventas registradas en la fecha elegida.");
+        InputHints.describe(btnClearSearch, "Muestra todas las ventas registradas.");
+        InputHints.describe(btnInvoiceSelected, "Genera la factura PDF de la venta seleccionada.");
+        InputHints.describe(btnDeleteSelectedSale, "Elimina la venta seleccionada y devuelve sus unidades al inventario.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnCompleteSaleButton);
     }
 
@@ -100,7 +122,7 @@ public class SaleFrame extends javax.swing.JFrame {
         history.setAutoCreateContainerGaps(true);
         history.setHorizontalGroup(history.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                 .addGroup(history.createSequentialGroup().addComponent(lblSearchDate)
-                        .addComponent(txtSearchDate, 90, 105, 130).addComponent(btnSearchDate).addComponent(btnClearSearch))
+                        .addComponent(txtSearchDate, 110, 120, 150).addComponent(btnSearchDate).addComponent(btnClearSearch))
                 .addComponent(scrSales, 390, 460, Short.MAX_VALUE)
                 .addComponent(scrSaleSummary, 390, 460, Short.MAX_VALUE)
                 .addComponent(scrSaleDetails, 390, 460, Short.MAX_VALUE)
@@ -134,10 +156,11 @@ public class SaleFrame extends javax.swing.JFrame {
                         .addComponent(pnlCart, 500, 560, Short.MAX_VALUE)
                         .addComponent(pnlHistory, 500, 560, Short.MAX_VALUE))
                 .addComponent(btnBackButton));
+        javax.swing.JScrollPane workspace = new javax.swing.JScrollPane(pnlMainPanel);
+        workspace.setBorder(javax.swing.BorderFactory.createEmptyBorder());
+        workspace.getVerticalScrollBar().setUnitIncrement(16);
+        setContentPane(workspace);
         pack();
-        setMinimumSize(new java.awt.Dimension(1260, 850));
-        setSize(new java.awt.Dimension(1400, 960));
-        setLocationRelativeTo(null);
     }
 
     private void configureTables() {

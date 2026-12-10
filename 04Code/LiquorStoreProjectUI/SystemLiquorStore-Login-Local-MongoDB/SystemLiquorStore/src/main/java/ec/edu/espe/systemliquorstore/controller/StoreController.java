@@ -25,7 +25,9 @@ public final class StoreController {
     public void deleteSupplier(int id) { services.store().deleteSupplier(id); }
 
     public Customer registerCustomer(String name) { return services.customers().registerCustomer(name); }
+    public Customer registerCustomer(String name, String cedula) { return services.customers().registerCustomer(name, cedula); }
     public void updateCustomer(int id, String name) { services.customers().updateCustomer(id, name); }
+    public void updateCustomer(int id, String name, String cedula) { services.customers().updateCustomer(id, name, cedula); }
     public void deleteCustomer(int id) { services.customers().deleteCustomer(id); }
     public List<Customer> getCustomers() { return services.customers().getCustomers(); }
     public Customer findCustomer(int id) { return services.customers().findCustomer(id); }

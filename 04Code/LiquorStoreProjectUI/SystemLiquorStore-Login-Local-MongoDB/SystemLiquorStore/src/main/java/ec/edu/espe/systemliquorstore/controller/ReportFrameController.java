@@ -7,6 +7,7 @@ import ec.edu.espe.systemliquorstore.service.ReportService.PdfType;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import ec.edu.espe.systemliquorstore.view.ReportFrame;
 import java.awt.Component;
+import java.awt.Desktop;
 import java.util.Locale;
 import java.time.LocalDate;
 import javax.swing.JLabel;
@@ -72,38 +73,55 @@ public final class ReportFrameController {
     }
 
     public void exportPdf(Component parent, PdfType type, String directory, String start, String end) {
-        try {
-            Path file = store.exportPdf(type, directory, start, end);
-            ViewDialogs.info(parent, "PDF guardado en:\n" + file);
-        } catch (IOException | IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, "No se pudo exportar el PDF: " + exception.getMessage());
-        }
+        exportAndOpen(parent, "No se pudo exportar el PDF",
+                () -> store.exportPdf(type, directory, start, end));
     }
 
     public void exportInventory(Component parent, String directory) {
-        try {
-            Path file = store.exportInventoryCsv(directory);
-            ViewDialogs.info(parent, "Inventario exportado en:\n" + file);
-        } catch (IOException | IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, "No se pudo exportar el inventario: " + exception.getMessage());
-        }
+        exportAndOpen(parent, "No se pudo exportar el inventario",
+                () -> store.exportInventoryCsv(directory));
     }
 
     public void exportSales(Component parent, String directory, String start, String end) {
-        try {
-            Path file = store.exportSalesCsv(directory, start, end);
-            ViewDialogs.info(parent, "Ventas exportadas en:\n" + file);
-        } catch (IOException | IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, "No se pudo exportar las ventas: " + exception.getMessage());
-        }
+        exportAndOpen(parent, "No se pudo exportar las ventas",
+                () -> store.exportSalesCsv(directory, start, end));
     }
 
     public void exportBalances(Component parent, String directory) {
+        exportAndOpen(parent, "No se pudo exportar los saldos",
+                () -> store.exportCustomerBalancesCsv(directory));
+    }
+
+    private void exportAndOpen(Component parent, String failureMessage, ReportExport exporter) {
+        Path file;
         try {
-            Path file = store.exportCustomerBalancesCsv(directory);
-            ViewDialogs.info(parent, "Saldos de clientes exportados en:\n" + file);
+            file = exporter.save().toAbsolutePath().normalize();
         } catch (IOException | IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, "No se pudo exportar los saldos: " + exception.getMessage());
+            ViewDialogs.warn(parent, failureMessage + ": " + exception.getMessage());
+            return;
         }
+
+        try {
+            openReport(file);
+        } catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException exception) {
+            ViewDialogs.warn(parent, "El reporte se guardó, pero no se pudo abrir automáticamente.\n"
+                    + "Puedes abrirlo desde esta ubicación:\n" + file);
+        }
+    }
+
+    private static void openReport(Path file) throws IOException {
+        if (!Desktop.isDesktopSupported()) {
+            throw new UnsupportedOperationException();
+        }
+        Desktop desktop = Desktop.getDesktop();
+        if (!desktop.isSupported(Desktop.Action.OPEN)) {
+            throw new UnsupportedOperationException();
+        }
+        desktop.open(file.toFile());
+    }
+
+    @FunctionalInterface
+    private interface ReportExport {
+        Path save() throws IOException;
     }
 }

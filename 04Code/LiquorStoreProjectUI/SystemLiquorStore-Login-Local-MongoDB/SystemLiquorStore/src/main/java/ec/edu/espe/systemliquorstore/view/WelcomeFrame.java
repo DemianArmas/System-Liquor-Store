@@ -20,6 +20,7 @@ public class WelcomeFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        InputHints.describe(btnContinueButton, "Abre el inicio de sesión.");
         setLocationRelativeTo(null);
         getRootPane().setDefaultButton(btnContinueButton);
     }

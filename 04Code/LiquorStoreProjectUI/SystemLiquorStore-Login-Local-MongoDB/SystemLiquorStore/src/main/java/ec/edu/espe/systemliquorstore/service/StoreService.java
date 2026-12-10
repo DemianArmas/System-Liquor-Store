@@ -2,24 +2,40 @@ package ec.edu.espe.systemliquorstore.service;
 
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.*;
+import ec.edu.espe.systemliquorstore.persistence.MongoCustomerRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoProductRepository;
+import ec.edu.espe.systemliquorstore.persistence.MongoSupplierRepository;
 import java.util.ArrayList;
 
 public class StoreService {
     // Aggregation: these lists belong to the store and can exist without this service.
     private final StoreData data;
     private final MongoProductRepository productRepository;
+    private final MongoSupplierRepository supplierRepository;
+    private final MongoCustomerRepository customerRepository;
 
     public StoreService(StoreData data) {
         this(data, null);
     }
 
     public StoreService(StoreData data, MongoProductRepository productRepository) {
+        this(data, productRepository, null, null);
+    }
+
+    public StoreService(StoreData data, MongoProductRepository productRepository,
+            MongoSupplierRepository supplierRepository) {
+        this(data, productRepository, supplierRepository, null);
+    }
+
+    public StoreService(StoreData data, MongoProductRepository productRepository,
+            MongoSupplierRepository supplierRepository, MongoCustomerRepository customerRepository) {
         if (data == null) {
             throw new IllegalArgumentException("Los datos de la tienda son necesarios.");
         }
         this.data = data;
         this.productRepository = productRepository;
+        this.supplierRepository = supplierRepository;
+        this.customerRepository = customerRepository;
     }
 
     public void persistProduct(Product product) {
@@ -115,6 +131,9 @@ public class StoreService {
         if (findSupplier(supplier.getSupplierId()) != null) {
             throw new BusinessRuleException("El identificador del proveedor ya existe.");
         }
+        if (supplierRepository != null) {
+            supplierRepository.insert(supplier);
+        }
         data.getSuppliers().add(supplier);
     }
 
@@ -124,6 +143,9 @@ public class StoreService {
             throw new BusinessRuleException("El proveedor no existe.");
         }
         Supplier checked = new Supplier(id, name, contact);
+        if (supplierRepository != null) {
+            supplierRepository.update(checked);
+        }
         supplier.setName(checked.getName());
         supplier.setContact(checked.getContact());
     }
@@ -138,11 +160,19 @@ public class StoreService {
                 throw new BusinessRuleException("El proveedor tiene pedidos registrados y no se puede eliminar.");
             }
         }
+        if (supplierRepository != null) {
+            supplierRepository.delete(id);
+        }
         data.getSuppliers().remove(supplier);
     }
 
     public ArrayList<Customer> getCustomers() {
         return new ArrayList<>(data.getCustomers());
+    }
+
+    int highestCustomerId() {
+        int stored = data.getCustomers().stream().mapToInt(Customer::getCustomerId).max().orElse(0);
+        return customerRepository == null ? stored : Math.max(stored, customerRepository.highestCustomerId());
     }
 
     public Customer findCustomer(int id) {
@@ -161,15 +191,37 @@ public class StoreService {
         if (findCustomer(customer.getCustomerId()) != null) {
             throw new BusinessRuleException("El identificador del cliente ya existe.");
         }
+        checkUniqueCedula(customer);
+        if (customerRepository != null) {
+            customerRepository.insert(customer);
+        }
         data.getCustomers().add(customer);
     }
 
     public void updateCustomer(int id, String name) {
+        updateCustomer(id, name, null);
+    }
+
+    public void updateCustomer(int id, String name, String cedula) {
         Customer customer = findCustomer(id);
         if (customer == null) {
             throw new BusinessRuleException("El cliente no existe.");
         }
-        customer.setName(name);
+        Customer updated = new Customer(id, name, cedula == null ? customer.getCedula() : cedula);
+        checkUniqueCedula(updated);
+        if (customerRepository != null) {
+            customerRepository.update(updated);
+        }
+        customer.setName(updated.getName());
+        customer.setCedula(updated.getCedula());
+    }
+
+    private void checkUniqueCedula(Customer customer) {
+        String cedula = customer.getCedula();
+        if (!cedula.isEmpty() && data.getCustomers().stream().anyMatch(existing ->
+                existing.getCustomerId() != customer.getCustomerId() && cedula.equals(existing.getCedula()))) {
+            throw new BusinessRuleException("Ya existe un cliente con esa cédula.");
+        }
     }
 
     public void deleteCustomer(int id) {
@@ -186,6 +238,9 @@ public class StoreService {
             if (payment.getCustomerId() == id) {
                 throw new BusinessRuleException("El cliente tiene pagos registrados y no se puede eliminar.");
             }
+        }
+        if (customerRepository != null) {
+            customerRepository.delete(id);
         }
         data.getCustomers().remove(customer);
     }

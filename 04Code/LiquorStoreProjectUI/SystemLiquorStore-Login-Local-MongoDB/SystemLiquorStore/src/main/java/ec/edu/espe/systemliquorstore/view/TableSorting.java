@@ -1,0 +1,54 @@
+package ec.edu.espe.systemliquorstore.view;
+
+import java.math.BigInteger;
+import java.util.Comparator;
+import java.util.List;
+import javax.swing.JTable;
+import javax.swing.RowSorter;
+import javax.swing.SortOrder;
+import javax.swing.table.TableModel;
+import javax.swing.table.TableRowSorter;
+
+public final class TableSorting {
+    private TableSorting() {
+    }
+
+    public static TableRowSorter<TableModel> install(JTable table, int... numericColumns) {
+        TableRowSorter<TableModel> sorter = new TableRowSorter<>(table.getModel()) {
+            @Override
+            public void toggleSortOrder(int column) {
+                if (!isSortable(column)) return;
+                var keys = getSortKeys();
+                boolean reverse = !keys.isEmpty() && keys.get(0).getColumn() == column
+                        && keys.get(0).getSortOrder() == SortOrder.DESCENDING;
+                setSortKeys(List.of(new RowSorter.SortKey(column,
+                        reverse ? SortOrder.ASCENDING : SortOrder.DESCENDING)));
+            }
+        };
+        for (int column : numericColumns) {
+            sorter.setComparator(column, Comparator.comparingDouble(TableSorting::numericValue));
+        }
+        table.setRowSorter(sorter);
+        table.getTableHeader().setToolTipText("Haz clic para ordenar. Vuelve a hacer clic para invertir el orden.");
+        return sorter;
+    }
+
+    static int compareProductCodes(String left, String right) {
+        boolean leftNumeric = left.matches("[0-9]+");
+        boolean rightNumeric = right.matches("[0-9]+");
+        if (leftNumeric != rightNumeric) return leftNumeric ? -1 : 1;
+        if (leftNumeric) return new BigInteger(left).compareTo(new BigInteger(right));
+        return left.compareToIgnoreCase(right);
+    }
+
+    public static int selectedModelRow(JTable table) {
+        int row = table.getSelectedRow();
+        return row < 0 ? -1 : table.convertRowIndexToModel(row);
+    }
+
+    private static double numericValue(Object value) {
+        if (value instanceof Number number) return number.doubleValue();
+        // These columns display decimal values formatted with Locale.US.
+        return Double.parseDouble(value.toString().replace("%", ""));
+    }
+}

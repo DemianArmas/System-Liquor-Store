@@ -23,7 +23,20 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtOrderDate);
+        CalendarInput.install(txtReceiveDate);
+        InputHints.install(txtQuantity, "Ej. 6", "Ingresa cuántas unidades quieres pedir de este producto.");
+        TableSorting.install(tblDraftItems, 2, 3, 4);
+        TableSorting.install(tblOrders, 0, 3, 4);
+        InputHints.describe(btnAddItemButton, "Agrega el producto y la cantidad al borrador del pedido.");
+        InputHints.describe(btnRemoveItemButton, "Quita del borrador el ítem seleccionado.");
+        InputHints.describe(btnRegisterOrderButton, "Registra el pedido del proveedor seleccionado.");
+        InputHints.describe(btnClearDraftButton, "Vacía el borrador del pedido.");
+        InputHints.describe(btnReceiveOrderButton, "Marca el pedido seleccionado como recibido y actualiza el stock.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setResizable(true);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnRegisterOrderButton);
     }
 

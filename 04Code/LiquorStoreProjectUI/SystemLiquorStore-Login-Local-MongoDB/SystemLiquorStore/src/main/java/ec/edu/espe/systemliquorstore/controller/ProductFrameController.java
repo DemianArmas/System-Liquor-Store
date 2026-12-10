@@ -5,7 +5,9 @@ import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.ProductFrame;
+import ec.edu.espe.systemliquorstore.view.TableSorting;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
+import java.math.BigInteger;
 import java.util.Locale;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -42,7 +44,7 @@ public final class ProductFrameController {
     }
 
     private String getSelectedProductCode() {
-        int row = tblProduct.getSelectedRow();
+        int row = TableSorting.selectedModelRow(tblProduct);
         return row < 0 ? null : String.valueOf(tableModel.getValueAt(row, CODE_COLUMN_INDEX));
     }
 
@@ -66,10 +68,15 @@ public final class ProductFrameController {
 
     private void refreshProductTable() {
         tableModel.setRowCount(0);
-        for (Product product : store.getProducts()) tableModel.addRow(new Object[]{product.getProductCode(),
+        var products = store.getProducts();
+        for (Product product : products) tableModel.addRow(new Object[]{product.getProductCode(),
             product.getName(), String.format(Locale.US, "%.2f", product.getPurchaseCost()),
             String.format(Locale.US, "%.2f", product.getSellingPrice()), product.getStock(), product.getMinimumStock(),
             product.isLowStock() ? "STOCK BAJO" : "Normal"});
+        BigInteger lastCode = products.stream().map(Product::getProductCode)
+                .filter(code -> code.matches("[0-9]+")).map(BigInteger::new)
+                .max(BigInteger::compareTo).orElse(BigInteger.ZERO);
+        view.showNextProductCode(lastCode.add(BigInteger.ONE).toString());
     }
 
     public void registerProduct() {

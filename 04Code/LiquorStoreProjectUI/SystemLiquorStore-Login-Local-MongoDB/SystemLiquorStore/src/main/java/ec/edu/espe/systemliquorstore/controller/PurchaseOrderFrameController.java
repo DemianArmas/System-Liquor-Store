@@ -8,6 +8,7 @@ import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import ec.edu.espe.systemliquorstore.view.PurchaseOrderFrame;
+import ec.edu.espe.systemliquorstore.view.TableSorting;
 import java.awt.Component;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,10 +42,16 @@ public final class PurchaseOrderFrameController {
     private void refreshDraftTable(){draftModel.setRowCount(0);for(PurchaseOrderItem item:draftItems){Product p=store.findProduct(item.getProductCode());String n=p==null?item.getProductCode():p.getName();double cost=p==null?0:p.getPurchaseCost();draftModel.addRow(new Object[]{item.getProductCode(),n,item.getQuantity(),String.format(Locale.US,"%.2f",cost),String.format(Locale.US,"%.2f",cost*item.getQuantity())});}totalLabel.setText("Total estimado del pedido: "+ViewDialogs.money(calculateDraftTotal()));}
     private void refreshOrdersTable(){ordersModel.setRowCount(0);for(PurchaseOrder o:store.getOrders()){var s=store.findSupplier(o.getSupplierId());ordersModel.addRow(new Object[]{o.getOrderId(),o.getOrderDate(),s==null?String.valueOf(o.getSupplierId()):s.getName(),o.getItems().size(),String.format(Locale.US,"%.2f",calculateOrderTotal(o)),o.isPending()?"PENDIENTE":"RECIBIDO"});}}
     public void addItem(){if(addDraftItem(view,selectedCode(productCombo),quantity.getText())){quantity.setText("");refreshDraftTable();}}
-    public void removeItem(){if(removeDraftItem(view,draftTable.getSelectedRow()))refreshDraftTable();}
+    public void removeItem() {
+        if (removeDraftItem(view, TableSorting.selectedModelRow(draftTable))) refreshDraftTable();
+    }
     public void clearDraftForm(){clearDraft();quantity.setText("");orderDate.setText(ViewDialogs.today());refreshDraftTable();}
     public void registerOrderForm(){if(registerOrder(view,selectedId(supplierCombo),orderDate.getText().trim())){quantity.setText("");orderDate.setText(ViewDialogs.today());refreshDraftTable();refreshOrdersTable();}}
-    public void receiveOrderForm(){int row=ordersTable.getSelectedRow();Integer id=row<0?null:Integer.valueOf(String.valueOf(ordersModel.getValueAt(row,0)));if(receiveOrder(view,id,receiveDate.getText().trim()))refreshOrdersTable();}
+    public void receiveOrderForm() {
+        int row = TableSorting.selectedModelRow(ordersTable);
+        Integer id = row < 0 ? null : Integer.valueOf(String.valueOf(ordersModel.getValueAt(row, 0)));
+        if (receiveOrder(view, id, receiveDate.getText().trim())) refreshOrdersTable();
+    }
 
     public List<PurchaseOrderItem> getDraftItems() { return List.copyOf(draftItems); }
 

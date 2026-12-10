@@ -22,7 +22,17 @@ public class SupplierFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        InputHints.install(txtName, "Nombre del proveedor", "Escribe el nombre de la distribuidora o del proveedor.");
+        InputHints.install(txtContact, "Teléfono o correo", "Incluye un teléfono o correo de contacto.");
+        TableSorting.install(tblSupplier, 0);
+        InputHints.describe(btnRegisterButton, "Guarda el proveedor con los datos del formulario.");
+        InputHints.describe(btnUpdateButton, "Actualiza el registro de la fila seleccionada.");
+        InputHints.describe(btnDeleteButton, "Elimina el registro seleccionado después de confirmar.");
+        InputHints.describe(btnClearButton, "Limpia el formulario y la selección.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setResizable(true);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnRegisterButton);
     }
 
@@ -179,7 +189,7 @@ public class SupplierFrame extends javax.swing.JFrame {
 
         lblNotice.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
         lblNotice.setForeground(new java.awt.Color(108, 117, 125));
-        lblNotice.setText("Modo sin persistencia: datos solo en memoria (pendiente conexión a MongoDB).");
+        lblNotice.setText("Seleccione un proveedor de la tabla para actualizar sus datos.");
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
         btnBackButton.setText("Volver al Menú");

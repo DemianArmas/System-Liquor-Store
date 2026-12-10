@@ -115,7 +115,7 @@
                   <EmptySpace attributes="0" min="12" pref="12" max="12" />
                   <Component id="lblDate" min="-2" pref="45" max="-2" attributes="0" />
                   <EmptySpace attributes="0" min="-2" max="-2" />
-                  <Component id="txtDate" min="-2" pref="95" max="-2" attributes="0" />
+                  <Component id="txtDate" min="-2" pref="115" max="-2" attributes="0" />
                   <EmptySpace attributes="0" min="12" pref="12" max="12" />
                   <Component id="btnEntryButton" min="-2" pref="135" max="-2" attributes="0" />
                   <EmptySpace attributes="0" min="8" pref="8" max="8" />

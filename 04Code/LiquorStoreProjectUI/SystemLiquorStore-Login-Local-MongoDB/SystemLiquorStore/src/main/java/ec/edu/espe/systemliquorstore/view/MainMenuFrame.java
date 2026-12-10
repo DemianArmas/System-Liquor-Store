@@ -27,6 +27,7 @@ public final class MainMenuFrame extends JFrame {
         configureHome();
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
+        setExtendedState(MAXIMIZED_BOTH);
     }
 
     @SuppressWarnings("unchecked")

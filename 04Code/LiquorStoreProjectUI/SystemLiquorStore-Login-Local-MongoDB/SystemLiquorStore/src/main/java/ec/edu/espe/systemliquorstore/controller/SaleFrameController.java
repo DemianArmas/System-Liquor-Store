@@ -8,6 +8,7 @@ import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import ec.edu.espe.systemliquorstore.view.SaleFrame;
+import ec.edu.espe.systemliquorstore.view.TableSorting;
 import java.awt.Component;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -51,15 +52,41 @@ public final class SaleFrameController {
     private Integer selectedId(JComboBox<String> c){String s=selectedCode(c);try{return s==null?0:Integer.valueOf(s);}catch(NumberFormatException e){return 0;}}
     private Sale selectedSale(){int row=salesTable.getSelectedRow();if(row<0)return null;int modelRow=salesTable.convertRowIndexToModel(row);return modelRow>=0&&modelRow<displayedSales.size()?displayedSales.get(modelRow):null;}
     private String customerName(Sale s){if(s.getCustomerId()<=0)return "Consumidor Final";var c=store.findCustomer(s.getCustomerId());return c==null?"Cliente #"+s.getCustomerId():c.getName();}
-    public void resetForm(){resetSale();quantity.setText("");birthDate.setText("");discount.setText("0");date.setText(ViewDialogs.today());ageStatus.setForeground(new java.awt.Color(180,35,24));ageStatus.setText("Edad no verificada (Requerido 18+)");refreshCartAndTotals();}
+    public void resetForm(){resetSale();quantity.setText("");birthDate.setText("");discount.setText("0");date.setText(ViewDialogs.today());clearAgeVerification();refreshCartAndTotals();}
+    public void clearAgeVerification() {
+        verifiedBirthDate = null;
+        ageStatus.setForeground(new java.awt.Color(180, 35, 24));
+        ageStatus.setText("Edad no verificada (Requerido 18+)");
+    }
     private void refreshCartAndTotals(){cartModel.setRowCount(0);for(SaleItem i:getCartItems())cartModel.addRow(new Object[]{i.getProductCode(),i.getProductName(),i.getQuantity(),String.format(Locale.US,"%.2f",i.getUnitSellingPrice()),String.format(Locale.US,"%.2f",i.calculateSubtotal())});CartSummary s=getCartSummary();subtotalLabel.setText("Subtotal: "+ViewDialogs.money(s.subtotal()));discountLabel.setText("Descuento ("+String.format(Locale.US,"%.1f",discountPercentage)+"%): "+ViewDialogs.money(s.discount()));totalLabel.setText("TOTAL A PAGAR: "+ViewDialogs.money(s.total()));profitLabel.setText("Ganancia Bruta: "+ViewDialogs.money(s.profit())+" ("+String.format(Locale.US,"%.2f",s.margin())+"%)");}
-    private void refreshCombos(){sellerCombo.removeAllItems();sellerCombo.addItem("OWNER - Propietario");sellerCombo.addItem("EMPLOYEE - Empleado");paymentCombo.removeAllItems();paymentCombo.addItem("CASH - Contado");paymentCombo.addItem("CREDIT - Crédito");customerCombo.removeAllItems();customerCombo.addItem("0 - Consumidor Final");for(var c:store.getCustomers())customerCombo.addItem(c.getCustomerId()+" - "+c.getName());productCombo.removeAllItems();for(Product p:store.getProducts())productCombo.addItem(p.getProductCode()+" - "+p.getName()+" (Stock: "+p.getStock()+" | "+ViewDialogs.money(p.getSellingPrice())+")");}
+    private void refreshCombos() {
+        sellerCombo.removeAllItems();
+        sellerCombo.addItem("OWNER - Propietario");
+        sellerCombo.addItem("EMPLOYEE - Empleado");
+        paymentCombo.removeAllItems();
+        paymentCombo.addItem("CASH - Contado");
+        paymentCombo.addItem("CREDIT - Crédito");
+        customerCombo.removeAllItems();
+        customerCombo.addItem("0 - Consumidor Final");
+        for (var customer : store.getCustomers()) {
+            String cedula = customer.getCedula();
+            String label = customer.getCustomerId() + " - " + customer.getName();
+            customerCombo.addItem(cedula.isEmpty() ? label : label + " (" + cedula + ")");
+        }
+        productCombo.removeAllItems();
+        for (Product product : store.getProducts()) {
+            productCombo.addItem(product.getProductCode() + " - " + product.getName()
+                    + " (Stock: " + product.getStock() + " | " + ViewDialogs.money(product.getSellingPrice()) + ")");
+        }
+    }
     private void refreshSalesTable(){salesModel.setRowCount(0);displayedSales=activeSalesDate.isBlank()?store.getCompletedSales():store.getCompletedSalesByDate(activeSalesDate);for(Sale s:displayedSales)salesModel.addRow(new Object[]{s.getSaleId(),s.getDate(),"OWNER".equals(s.getSeller())?"Propietario":"Empleado","CASH".equals(s.getPaymentType())?"Contado":"Crédito",customerName(s),String.format(Locale.US,"%.1f%%",s.getDiscountPercentage()),String.format(Locale.US,"%.2f",s.getTotalAmount()),String.format(Locale.US,"%.2f",s.calculateGrossProfit())});if(displayedSales.isEmpty())clearSelectedSaleDetails("No hay ventas para la fecha indicada.");}
     private void clearSelectedSaleDetails(String message){saleSummary.setText(message);detailsModel.setRowCount(0);invoiceButton.setEnabled(false);deleteButton.setEnabled(false);}
     private void showSelectedSaleDetails(){Sale s=selectedSale();if(s==null){clearSelectedSaleDetails("Seleccione una venta para ver sus datos completos.");return;}saleSummary.setText("Venta #"+s.getSaleId()+"    Fecha: "+s.getDate()+"\nVendedor: "+s.getSeller()+"    Pago: "+s.getPaymentType()+"\nCliente: "+customerName(s)+"    Edad verificada: "+(s.isAgeVerified()?"Sí":"No")+"\nSubtotal: "+ViewDialogs.money(s.getSubtotal())+"    Descuento: "+String.format(Locale.US,"%.1f%%",s.getDiscountPercentage())+" ("+ViewDialogs.money(s.getDiscountAmount())+")    Total: "+ViewDialogs.money(s.getTotalAmount())+"    Ganancia bruta: "+ViewDialogs.money(s.calculateGrossProfit()));detailsModel.setRowCount(0);for(SaleItem i:s.getItems())detailsModel.addRow(new Object[]{i.getProductCode(),i.getProductName(),i.getQuantity(),String.format(Locale.US,"%.2f",i.getUnitSellingPrice()),String.format(Locale.US,"%.2f",i.calculateSubtotal())});invoiceButton.setEnabled(true);deleteButton.setEnabled(true);}
     public void verifyAgeForm(){String status=verifyAge(view,date.getText().trim(),birthDate.getText().trim());ageStatus.setForeground(status.startsWith("Edad verificada:")?new java.awt.Color(25,135,84):new java.awt.Color(180,35,24));ageStatus.setText(status);}
     public void addProductForm(){if(addProduct(view,selectedCode(productCombo),quantity.getText())){quantity.setText("");refreshCartAndTotals();}}
-    public void removeProductForm(){if(removeProduct(view,cartTable.getSelectedRow()))refreshCartAndTotals();}
+    public void removeProductForm() {
+        if (removeProduct(view, TableSorting.selectedModelRow(cartTable))) refreshCartAndTotals();
+    }
     public void applyDiscountForm(){if(applyDiscount(view,discount.getText()))refreshCartAndTotals();}
     public void completeSaleForm(){Sale s=completeSale(view,date.getText().trim(),selectedCode(sellerCombo),selectedCode(paymentCombo),selectedId(customerCombo));if(s!=null){resetForm();refreshCombos();refreshSalesTable();}}
     public void searchByDate(){String d=searchDate.getText().trim();if(!validateSearchDate(view,d))return;refreshSalesTable();if(!displayedSales.isEmpty())salesTable.setRowSelectionInterval(0,0);}

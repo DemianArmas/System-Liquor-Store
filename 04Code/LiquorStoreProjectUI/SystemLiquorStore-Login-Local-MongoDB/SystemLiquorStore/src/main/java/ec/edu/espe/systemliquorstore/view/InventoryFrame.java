@@ -23,7 +23,16 @@ public class InventoryFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtDate);
+        InputHints.install(txtQuantity, "Ej. 6", "Ingresa el número de unidades del movimiento. Ejemplo 6.");
+        TableSorting.install(tblLowStock, 2, 3);
+        TableSorting.install(tblMovements, 0, 5);
+        InputHints.describe(btnEntryButton, "Suma al stock las unidades indicadas.");
+        InputHints.describe(btnExitButton, "Resta del stock las unidades indicadas.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setResizable(true);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnEntryButton);
     }
 
@@ -114,7 +123,7 @@ public class InventoryFrame extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(lblDate, javax.swing.GroupLayout.PREFERRED_SIZE, 45, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtDate, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(txtDate, javax.swing.GroupLayout.PREFERRED_SIZE, 115, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
                 .addComponent(btnEntryButton, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(8, 8, 8)

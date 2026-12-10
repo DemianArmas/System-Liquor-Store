@@ -17,13 +17,28 @@ public class CustomerFrame extends javax.swing.JFrame {
         this.services = services;
         initComponents();
         configureWindow();
-        actionController = new CustomerFrameController(services, this, txtName, txtPaymentAmount, txtPaymentDate,
+        actionController = new CustomerFrameController(services, this, txtName, txtCedula, txtPaymentAmount, txtPaymentDate,
                 lblSelectedCustomer, tblCustomer, tblPayments);
         actionController.initialize();
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtPaymentDate);
+        InputHints.install(txtName, "Ej. Ana Pérez", "Escribe el nombre completo del cliente.");
+        InputHints.install(txtCedula, "10 dígitos", "Opcional. Ingresa los 10 dígitos de la cédula.");
+        lblCedula.setLabelFor(txtCedula);
+        InputHints.install(txtPaymentAmount, "Ej. 12.50", "Ingresa el abono en dólares. Ejemplo 12.50.");
+        TableSorting.install(tblCustomer, 0, 3);
+        TableSorting.install(tblPayments, 0, 1, 4);
+        InputHints.describe(btnRegisterButton, "Guarda el cliente con los datos del formulario.");
+        InputHints.describe(btnUpdateButton, "Actualiza el registro de la fila seleccionada.");
+        InputHints.describe(btnDeleteButton, "Elimina el registro seleccionado después de confirmar.");
+        InputHints.describe(btnClearButton, "Limpia el formulario y la selección.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
+        InputHints.describe(btnRegisterPaymentButton, "Registra un abono para el cliente seleccionado.");
         setLocationRelativeTo(null);
+        setResizable(true);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnRegisterButton);
     }
 
@@ -36,6 +51,8 @@ public class CustomerFrame extends javax.swing.JFrame {
         pnlCustomer = new javax.swing.JPanel();
         lblName = new javax.swing.JLabel();
         txtName = new javax.swing.JTextField();
+        lblCedula = new javax.swing.JLabel();
+        txtCedula = new javax.swing.JTextField();
         btnRegisterButton = new javax.swing.JButton();
         btnUpdateButton = new javax.swing.JButton();
         btnDeleteButton = new javax.swing.JButton();
@@ -71,6 +88,10 @@ public class CustomerFrame extends javax.swing.JFrame {
         lblName.setText("Nombre del Cliente:");
 
         txtName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+
+        lblCedula.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCedula.setText("Cédula");
+        txtCedula.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
 
         btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
         btnRegisterButton.setText("Registrar");
@@ -113,11 +134,11 @@ public class CustomerFrame extends javax.swing.JFrame {
 
             },
             new String [] {
-                "ID", "Nombre del Cliente", "Saldo Pendiente (USD)"
+                "ID", "Nombre del Cliente", "Cédula", "Saldo Pendiente (USD)"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false
+                false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -138,6 +159,10 @@ public class CustomerFrame extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(12, 12, 12)
+                        .addComponent(lblCedula)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(12, 12, 12)
                         .addComponent(btnRegisterButton, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(8, 8, 8)
                         .addComponent(btnUpdateButton, javax.swing.GroupLayout.PREFERRED_SIZE, 95, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -155,6 +180,8 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addGroup(customerPanelLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblName)
                     .addComponent(txtName, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(lblCedula)
+                    .addComponent(txtCedula, javax.swing.GroupLayout.PREFERRED_SIZE, 28, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnRegisterButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnUpdateButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnDeleteButton, javax.swing.GroupLayout.PREFERRED_SIZE, 30, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -339,6 +366,8 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JPanel pnlMainPanel;
     private javax.swing.JTextField txtName;
     private javax.swing.JLabel lblName;
+    private javax.swing.JTextField txtCedula;
+    private javax.swing.JLabel lblCedula;
     private javax.swing.JTextField txtPaymentAmount;
     private javax.swing.JLabel lblPaymentAmount;
     private javax.swing.JTextField txtPaymentDate;

@@ -20,9 +20,12 @@ public class CustomerService {
     }
 
     public Customer registerCustomer(String name) {
-        IntStream storedIds = storeService.getCustomers().stream().mapToInt(Customer::getCustomerId);
-        int customerId = Identifiers.nextAfter(IntStream.concat(storedIds, IntStream.of(lastAssignedCustomerId)));
-        Customer customer = new Customer(customerId, name);
+        return registerCustomer(name, null);
+    }
+
+    public Customer registerCustomer(String name, String cedula) {
+        int customerId = Identifiers.nextAfter(IntStream.of(storeService.highestCustomerId(), lastAssignedCustomerId));
+        Customer customer = new Customer(customerId, name, cedula);
         storeService.addCustomer(customer);
         lastAssignedCustomerId = customerId;
         return customer;
@@ -30,6 +33,10 @@ public class CustomerService {
 
     public void updateCustomer(int customerId, String name) {
         storeService.updateCustomer(customerId, name);
+    }
+
+    public void updateCustomer(int customerId, String name, String cedula) {
+        storeService.updateCustomer(customerId, name, cedula);
     }
 
     public void deleteCustomer(int customerId) {

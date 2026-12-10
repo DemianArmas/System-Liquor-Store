@@ -24,7 +24,20 @@ public class DailyCashFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtDate);
+        InputHints.install(txtOpeningCash, "Ej. 25.00", "Monto inicial en dólares. Ejemplo 25.00.");
+        InputHints.install(txtExpenseDescription, "Ej. Transporte", "Indica el motivo del gasto. Ejemplo Transporte.");
+        InputHints.install(txtExpenseAmount, "Ej. 3.50", "Monto del gasto en dólares. Ejemplo 3.50.");
+        InputHints.install(txtCountedCash, "Ej. 40.00", "Efectivo contado al hacer el arqueo.");
+        TableSorting.install(tblExpenses, 0, 2);
+        InputHints.describe(btnLoadDateButton, "Consulta la caja de la fecha seleccionada.");
+        InputHints.describe(btnOpenCashButton, "Abre la caja con el monto inicial.");
+        InputHints.describe(btnAddExpenseButton, "Registra el gasto en la caja de la fecha seleccionada.");
+        InputHints.describe(btnRecordCountButton, "Guarda el efectivo contado para el arqueo.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setResizable(true);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnOpenCashButton);
     }
 

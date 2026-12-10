@@ -38,5 +38,9 @@ public final class Validation {
     public static boolean isText(String text) {
         return text != null && !text.trim().isEmpty();
     }
+
+    public static boolean isValidCedula(String cedula) {
+        return cedula != null && cedula.matches("[0-9]{10}");
+    }
 }
 

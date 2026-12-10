@@ -1,6 +1,9 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import java.util.List;
+import javax.swing.RowSorter;
+import javax.swing.SortOrder;
 import ec.edu.espe.systemliquorstore.controller.ProductFrameController;
 import javax.swing.SwingUtilities;
 
@@ -23,8 +26,29 @@ public class ProductFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtDate);
+        InputHints.install(txtCode, "Código numérico", "Ingresa el siguiente código numérico disponible.");
+        InputHints.install(txtName, "Ej. Pilsener 355 ml", "Incluye la presentación. Ejemplo Pilsener 355 ml.");
+        InputHints.install(txtCost, "Ej. 1.20", "Costo de compra por unidad en dólares. Ejemplo 1.20.");
+        InputHints.install(txtPrice, "Ej. 1.75", "Precio de venta por unidad en dólares. Ejemplo 1.75.");
+        InputHints.install(txtStock, "Ej. 24", "Unidades disponibles al registrar el producto.");
+        InputHints.install(txtMinStock, "Ej. 5", "Cantidad a partir de la cual aparece la alerta de stock bajo.");
+        var sorter = TableSorting.install(tblProduct, 2, 3, 4, 5);
+        sorter.setComparator(0, (java.util.Comparator<String>) TableSorting::compareProductCodes);
+        sorter.setSortKeys(List.of(new RowSorter.SortKey(0, SortOrder.ASCENDING)));
+        InputHints.describe(btnRegisterButton, "Guarda el producto con los datos del formulario.");
+        InputHints.describe(btnUpdateButton, "Actualiza el registro de la fila seleccionada.");
+        InputHints.describe(btnDeleteButton, "Elimina el registro seleccionado después de confirmar.");
+        InputHints.describe(btnClearButton, "Limpia el formulario y la selección.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setResizable(true);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnRegisterButton);
+    }
+
+    public void showNextProductCode(String code) {
+        InputHints.setPlaceholder(txtCode, "Ej. " + code);
     }
 
     @SuppressWarnings("unchecked")

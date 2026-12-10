@@ -21,6 +21,10 @@ public class LoginFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        InputHints.describe(btnLoginButton, "Inicia sesión con el usuario y la contraseña ingresados.");
+        InputHints.describe(btnBackButton, "Regresa a la pantalla de bienvenida.");
+        InputHints.install(txtUsername, "Usuario", "Escribe tu usuario de acceso.");
+        InputHints.install(pwdPassword, "Contraseña", "Escribe tu contraseña.");
         setLocationRelativeTo(null);
         getRootPane().setDefaultButton(btnLoginButton);
     }

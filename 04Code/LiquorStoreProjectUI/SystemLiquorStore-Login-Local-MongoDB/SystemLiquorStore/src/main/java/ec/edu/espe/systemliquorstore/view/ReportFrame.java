@@ -40,7 +40,18 @@ public class ReportFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
+        CalendarInput.install(txtStartDate);
+        CalendarInput.install(txtEndDate);
+        InputHints.install(txtExportDir, "Carpeta de destino", "Escribe una carpeta de destino o selecciónala con Examinar.");
+        TableSorting.install(tblBestSellers, 0, 3, 4, 5);
+        InputHints.describe(btnRefreshReportButton, "Actualiza el resumen con el rango de fechas seleccionado.");
+        InputHints.describe(btnChooseDirButton, "Selecciona la carpeta donde se guardarán los reportes.");
+        InputHints.describe(btnExportInventoryButton, "Guarda y abre el CSV de inventario.");
+        InputHints.describe(btnExportSalesButton, "Guarda y abre el CSV de ventas del período.");
+        InputHints.describe(btnExportBalancesButton, "Guarda y abre el CSV de saldos pendientes.");
+        InputHints.describe(btnBackButton, "Regresa al menú principal.");
         setLocationRelativeTo(null);
+        setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnRefreshReportButton);
     }
 
@@ -73,8 +84,6 @@ public class ReportFrame extends javax.swing.JFrame {
 
         txtStartDate.setColumns(10);
         txtEndDate.setColumns(10);
-        txtStartDate.setToolTipText("AAAA-MM-DD");
-        txtEndDate.setToolTipText("AAAA-MM-DD");
         JPanel dates = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 5));
         dates.setOpaque(false);
         dates.add(lblStartDate);
@@ -102,6 +111,7 @@ public class ReportFrame extends javax.swing.JFrame {
         JLabel pdfLabel = new JLabel("Reporte PDF");
         pdfLabel.setLabelFor(pdfType);
         JButton pdfButton = new JButton("Exportar PDF");
+        InputHints.describe(pdfButton, "Guarda y abre el PDF del reporte seleccionado.");
         pdfButton.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         pdfButton.setBackground(teal);
         pdfButton.setForeground(Color.WHITE);
