@@ -14,6 +14,7 @@ public class WelcomeFrame extends javax.swing.JFrame {
     public WelcomeFrame(ApplicationServices services) {
         this.controller = new WelcomeFrameController(services);
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         controller.loadCompanyLogo(this, lblLogo);
         controller.startCountdown(this, prgLoading, lblCountdown);

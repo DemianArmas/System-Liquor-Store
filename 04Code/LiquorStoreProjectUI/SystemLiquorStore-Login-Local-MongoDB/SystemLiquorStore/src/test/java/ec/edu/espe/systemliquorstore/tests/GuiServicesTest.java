@@ -67,6 +67,35 @@ public class GuiServicesTest {
     }
 
     @Test
+    public void sellerRegistersCashAndCreditAsEmployee() {
+        var seller = services.withRole("seller").sales();
+        var customer = services.customers().registerCustomer("Cliente de prueba");
+        Sale cash = seller.createDraftSale(DATE, "OWNER", "CASH", null);
+        Sale credit = seller.createDraftSale(DATE, "OWNER", "CREDIT", customer.getCustomerId());
+        assertEquals("EMPLOYEE", cash.getSeller());
+        assertEquals("EMPLOYEE", credit.getSeller());
+        assertThrows(IllegalStateException.class,
+                () -> seller.completeSale(new Sale(1, DATE, "OWNER", "CASH")));
+    }
+
+    @Test
+    public void onlyAdministratorCanDeleteSaleAndRestoreStock() {
+        var seller = services.withRole("seller").sales();
+        Sale sale = seller.createDraftSale(DATE, "OWNER", "CASH", null);
+        seller.addProductToSale(sale, "A1", 1);
+        sale.confirmAge("2000-01-01");
+        seller.completeSale(sale);
+
+        assertThrows(IllegalStateException.class, () -> seller.deleteSale(sale.getSaleId()));
+        assertThrows(IllegalStateException.class, () -> services.sales().deleteSale(sale.getSaleId()));
+        assertEquals(2, services.store().findProduct("A1").getStock());
+        assertEquals("EMPLOYEE", services.sales().findSale(sale.getSaleId()).getSeller());
+        services.withRole("admin").sales().deleteSale(sale.getSaleId());
+        assertEquals(3, services.store().findProduct("A1").getStock());
+        assertEquals(0, services.sales().getCompletedSales().size());
+    }
+
+    @Test
     public void saleAndDailyCashAndCustomerCreditWorkEndToEnd() {
         Customer customer = services.customers().registerCustomer("Juan Pérez");
         services.dailyCash().openCash(DATE, 20.0);

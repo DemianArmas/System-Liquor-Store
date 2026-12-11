@@ -20,6 +20,7 @@ public class SaleFrame extends javax.swing.JFrame {
     public SaleFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureSaleLayout();
         configureTables();
         configureWindow();

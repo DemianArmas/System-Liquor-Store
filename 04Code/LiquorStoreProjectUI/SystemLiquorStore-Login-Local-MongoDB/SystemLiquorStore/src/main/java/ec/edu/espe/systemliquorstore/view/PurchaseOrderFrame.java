@@ -16,6 +16,7 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
     public PurchaseOrderFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         actionController = new PurchaseOrderFrameController(services);
         actionController.bind(this, cmbSupplier, cmbProduct, txtQuantity, txtOrderDate, txtReceiveDate, tblDraftItems, tblOrders, lblDraftTotal);

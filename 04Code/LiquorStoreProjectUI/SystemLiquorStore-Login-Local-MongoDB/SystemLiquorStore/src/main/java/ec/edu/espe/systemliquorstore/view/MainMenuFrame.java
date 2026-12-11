@@ -23,8 +23,14 @@ public final class MainMenuFrame extends JFrame {
     public MainMenuFrame(ApplicationServices services) {
         controller = new MainMenuController(services);
         initComponents();
+        CompanyIcon.apply(this);
         configureMenuActions();
         configureHome();
+        mniPurchaseOrders.setEnabled(services.canOpenAdministrationModules());
+        mniReports.setEnabled(services.canOpenAdministrationModules());
+        if (services.roleId() != null) {
+            lblSubtitle.setText(services.isAdministrator() ? "Perfil: Administrador" : "Perfil: Vendedor");
+        }
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
         setExtendedState(MAXIMIZED_BOTH);

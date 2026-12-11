@@ -16,6 +16,7 @@ public class SupplierFrame extends javax.swing.JFrame {
     public SupplierFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         actionController = new SupplierFrameController(services, this, txtName, txtContact, tblSupplier);
         actionController.initialize();

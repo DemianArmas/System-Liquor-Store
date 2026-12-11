@@ -16,6 +16,7 @@ public class InventoryFrame extends javax.swing.JFrame {
     public InventoryFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         actionController = new InventoryFrameController(services, this, cmbProduct, txtDate, txtQuantity,
                 lblLowStockStatus, tblLowStock, tblMovements);

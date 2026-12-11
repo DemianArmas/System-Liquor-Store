@@ -17,6 +17,7 @@ public class LoginFrame extends javax.swing.JFrame {
         this.services = services;
         this.controller = new LoginController(services);
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
     }
 

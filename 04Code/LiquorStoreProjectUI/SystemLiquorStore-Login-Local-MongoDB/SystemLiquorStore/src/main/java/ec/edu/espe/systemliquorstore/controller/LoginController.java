@@ -5,6 +5,7 @@ import ec.edu.espe.systemliquorstore.view.LoginFrame;
 import ec.edu.espe.systemliquorstore.view.MainMenuFrame;
 import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
 import java.util.Arrays;
+import java.util.Optional;
 import javax.swing.JOptionPane;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
@@ -18,10 +19,12 @@ public final class LoginController {
     public LoginController() { this(ApplicationServices.inMemory()); }
 
     public boolean authenticate(String username, char[] password) {
-        if (services.authentication() != null) {
-            return services.authentication().authenticate(username, password);
-        }
-        return false;
+        return authenticateRole(username, password).isPresent();
+    }
+
+    private Optional<String> authenticateRole(String username, char[] password) {
+        return services.authentication() == null ? Optional.empty()
+                : services.authentication().authenticateRole(username, password);
     }
 
     public void attemptLogin(LoginFrame view, JTextField usernameField, JPasswordField passwordField) {
@@ -36,23 +39,28 @@ public final class LoginController {
             return;
         }
 
-        boolean authenticated;
+        Optional<String> role;
         try {
-            authenticated = authenticate(normalizedUsername, password);
+            role = authenticateRole(normalizedUsername, password);
+        } catch (RuntimeException exception) {
+            JOptionPane.showMessageDialog(view,
+                    "No se pudo validar el acceso. Verifique la conexión con MongoDB.",
+                    "Error de acceso", JOptionPane.ERROR_MESSAGE);
+            return;
         } finally {
             Arrays.fill(password, '\0');
             passwordField.setText("");
         }
 
-        if (!authenticated) {
+        if (role.isEmpty()) {
             JOptionPane.showMessageDialog(view,
-                    "El usuario o la contraseña son incorrectos.",
+                    "Verifique el usuario, la contraseña y que la cuenta tenga un perfil habilitado.",
                     "Acceso denegado", JOptionPane.ERROR_MESSAGE);
             usernameField.requestFocusInWindow();
             return;
         }
 
-        new MainMenuFrame(services).setVisible(true);
+        new MainMenuFrame(services.withRole(role.get())).setVisible(true);
         view.dispose();
     }
 

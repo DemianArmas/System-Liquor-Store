@@ -19,6 +19,7 @@ public class ProductFrame extends javax.swing.JFrame {
     public ProductFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         actionController = new ProductFrameController(services, this, txtCode, txtName, txtCost,
                 txtPrice, txtStock, txtMinStock, txtDate, tblProduct);

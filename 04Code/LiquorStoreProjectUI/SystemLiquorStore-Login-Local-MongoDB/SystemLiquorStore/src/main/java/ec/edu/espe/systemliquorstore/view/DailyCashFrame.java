@@ -16,6 +16,7 @@ public class DailyCashFrame extends javax.swing.JFrame {
     public DailyCashFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         actionController = new DailyCashFrameController(services, this, txtDate, txtOpeningCash, txtExpenseDescription,
                 txtExpenseAmount, txtCountedCash, tblExpenses, lblStatus, lblOpeningSummary, lblCashSalesSummary,

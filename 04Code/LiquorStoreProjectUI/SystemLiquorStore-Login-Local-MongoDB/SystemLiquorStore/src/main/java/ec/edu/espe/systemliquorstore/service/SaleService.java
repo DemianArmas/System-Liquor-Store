@@ -15,18 +15,31 @@ public class SaleService {
     private final StoreData data;
     private final StoreService storeService;
     private final MongoSalesRepository salesRepository;
+    private final String roleId;
 
     public SaleService(StoreData data, StoreService storeService) {
         this(data, storeService, null);
     }
 
     public SaleService(StoreData data, StoreService storeService, MongoSalesRepository salesRepository) {
+        this(data, storeService, salesRepository, null);
+    }
+
+    private SaleService(StoreData data, StoreService storeService, MongoSalesRepository salesRepository,
+            String roleId) {
         this.data = data;
         this.storeService = storeService;
         this.salesRepository = salesRepository;
+        this.roleId = roleId;
+    }
+
+    SaleService withRole(String roleId) {
+        return java.util.Objects.equals(this.roleId, roleId) ? this
+                : new SaleService(data, storeService, salesRepository, roleId);
     }
 
     public Sale createDraftSale(String date, String seller, String paymentType, Integer customerId) {
+        String effectiveSeller = "seller".equals(roleId) ? "EMPLOYEE" : seller;
         int highestId = data.getSales().stream().mapToInt(Sale::getSaleId).max().orElse(0);
         if (salesRepository != null) highestId = Math.max(highestId, salesRepository.highestSaleId());
         int nextId = Identifiers.nextAfter(java.util.stream.IntStream.of(highestId));
@@ -35,9 +48,9 @@ public class SaleService {
                 throw new BusinessRuleException("Debe seleccionar un cliente registrado para una venta a crédito.");
             }
             Customer customer = requireCustomer(customerId);
-            return customer.createCreditSale(nextId, date, seller);
+            return customer.createCreditSale(nextId, date, effectiveSeller);
         }
-        Sale sale = new Sale(nextId, date, seller, paymentType);
+        Sale sale = new Sale(nextId, date, effectiveSeller, paymentType);
         if (customerId != null && customerId > 0) {
             sale.assignCustomer(requireCustomer(customerId));
         }
@@ -58,6 +71,9 @@ public class SaleService {
     public void completeSale(Sale draft) {
         if (draft == null) {
             throw new BusinessRuleException("No hay una venta activa.");
+        }
+        if ("seller".equals(roleId) && !"EMPLOYEE".equals(draft.getSeller())) {
+            throw new BusinessRuleException("El vendedor debe registrar la venta como Empleado.");
         }
         int originalMovementCount = data.getMovements().size();
         draft.complete(data.getProducts(), data.getMovements());
@@ -108,6 +124,9 @@ public class SaleService {
 
     /** Removes a completed sale and returns its sold units to stock. */
     public void deleteSale(int saleId) {
+        if (!"admin".equals(roleId)) {
+            throw new BusinessRuleException("Solo el administrador puede eliminar ventas.");
+        }
         Sale sale = findSale(saleId);
         if (sale == null || !sale.isCompleted()) {
             throw new BusinessRuleException("No se encontró la venta seleccionada.");

@@ -16,6 +16,7 @@ public class CustomerFrame extends javax.swing.JFrame {
     public CustomerFrame(ApplicationServices services) {
         this.services = services;
         initComponents();
+        CompanyIcon.apply(this);
         configureWindow();
         actionController = new CustomerFrameController(services, this, txtName, txtCedula, txtPaymentAmount, txtPaymentDate,
                 lblSelectedCustomer, tblCustomer, tblPayments);

@@ -29,6 +29,7 @@ public final class SaleFrameController {
     public record CartLine(String productCode, int quantity) { }
     public record CartSummary(double subtotal, double discount, double total, double profit, double margin) { }
     private final StoreController store;
+    private final ApplicationServices services;
     private final List<CartLine> cart = new ArrayList<>();
     private double discountPercentage;
     private String verifiedBirthDate;
@@ -41,7 +42,10 @@ public final class SaleFrameController {
     private JTextArea saleSummary; private JButton invoiceButton,deleteButton;
     private DefaultTableModel cartModel,salesModel,detailsModel; private List<Sale> displayedSales=List.of();
 
-    public SaleFrameController(ApplicationServices services) { store = new StoreController(services); }
+    public SaleFrameController(ApplicationServices services) {
+        this.services = services;
+        store = new StoreController(services);
+    }
     public void bind(SaleFrame view,JTextField date,JTextField birthDate,JTextField quantity,JTextField discount,JTextField searchDate,
             JComboBox<String> sellerCombo,JComboBox<String> paymentCombo,JComboBox<String> customerCombo,JComboBox<String> productCombo,
             JTable cartTable,JTable salesTable,JTable detailsTable,JLabel ageStatus,JLabel subtotalLabel,JLabel discountLabel,JLabel totalLabel,JLabel profitLabel,JTextArea saleSummary,JButton invoiceButton,JButton deleteButton){
@@ -61,8 +65,9 @@ public final class SaleFrameController {
     private void refreshCartAndTotals(){cartModel.setRowCount(0);for(SaleItem i:getCartItems())cartModel.addRow(new Object[]{i.getProductCode(),i.getProductName(),i.getQuantity(),String.format(Locale.US,"%.2f",i.getUnitSellingPrice()),String.format(Locale.US,"%.2f",i.calculateSubtotal())});CartSummary s=getCartSummary();subtotalLabel.setText("Subtotal: "+ViewDialogs.money(s.subtotal()));discountLabel.setText("Descuento ("+String.format(Locale.US,"%.1f",discountPercentage)+"%): "+ViewDialogs.money(s.discount()));totalLabel.setText("TOTAL A PAGAR: "+ViewDialogs.money(s.total()));profitLabel.setText("Ganancia Bruta: "+ViewDialogs.money(s.profit())+" ("+String.format(Locale.US,"%.2f",s.margin())+"%)");}
     private void refreshCombos() {
         sellerCombo.removeAllItems();
-        sellerCombo.addItem("OWNER - Propietario");
+        if (!services.isSeller()) sellerCombo.addItem("OWNER - Propietario");
         sellerCombo.addItem("EMPLOYEE - Empleado");
+        sellerCombo.setEnabled(!services.isSeller());
         paymentCombo.removeAllItems();
         paymentCombo.addItem("CASH - Contado");
         paymentCombo.addItem("CREDIT - Crédito");
@@ -81,7 +86,7 @@ public final class SaleFrameController {
     }
     private void refreshSalesTable(){salesModel.setRowCount(0);displayedSales=activeSalesDate.isBlank()?store.getCompletedSales():store.getCompletedSalesByDate(activeSalesDate);for(Sale s:displayedSales)salesModel.addRow(new Object[]{s.getSaleId(),s.getDate(),"OWNER".equals(s.getSeller())?"Propietario":"Empleado","CASH".equals(s.getPaymentType())?"Contado":"Crédito",customerName(s),String.format(Locale.US,"%.1f%%",s.getDiscountPercentage()),String.format(Locale.US,"%.2f",s.getTotalAmount()),String.format(Locale.US,"%.2f",s.calculateGrossProfit())});if(displayedSales.isEmpty())clearSelectedSaleDetails("No hay ventas para la fecha indicada.");}
     private void clearSelectedSaleDetails(String message){saleSummary.setText(message);detailsModel.setRowCount(0);invoiceButton.setEnabled(false);deleteButton.setEnabled(false);}
-    private void showSelectedSaleDetails(){Sale s=selectedSale();if(s==null){clearSelectedSaleDetails("Seleccione una venta para ver sus datos completos.");return;}saleSummary.setText("Venta #"+s.getSaleId()+"    Fecha: "+s.getDate()+"\nVendedor: "+s.getSeller()+"    Pago: "+s.getPaymentType()+"\nCliente: "+customerName(s)+"    Edad verificada: "+(s.isAgeVerified()?"Sí":"No")+"\nSubtotal: "+ViewDialogs.money(s.getSubtotal())+"    Descuento: "+String.format(Locale.US,"%.1f%%",s.getDiscountPercentage())+" ("+ViewDialogs.money(s.getDiscountAmount())+")    Total: "+ViewDialogs.money(s.getTotalAmount())+"    Ganancia bruta: "+ViewDialogs.money(s.calculateGrossProfit()));detailsModel.setRowCount(0);for(SaleItem i:s.getItems())detailsModel.addRow(new Object[]{i.getProductCode(),i.getProductName(),i.getQuantity(),String.format(Locale.US,"%.2f",i.getUnitSellingPrice()),String.format(Locale.US,"%.2f",i.calculateSubtotal())});invoiceButton.setEnabled(true);deleteButton.setEnabled(true);}
+    private void showSelectedSaleDetails(){Sale s=selectedSale();if(s==null){clearSelectedSaleDetails("Seleccione una venta para ver sus datos completos.");return;}saleSummary.setText("Venta #"+s.getSaleId()+"    Fecha: "+s.getDate()+"\nVendedor: "+s.getSeller()+"    Pago: "+s.getPaymentType()+"\nCliente: "+customerName(s)+"    Edad verificada: "+(s.isAgeVerified()?"Sí":"No")+"\nSubtotal: "+ViewDialogs.money(s.getSubtotal())+"    Descuento: "+String.format(Locale.US,"%.1f%%",s.getDiscountPercentage())+" ("+ViewDialogs.money(s.getDiscountAmount())+")    Total: "+ViewDialogs.money(s.getTotalAmount())+"    Ganancia bruta: "+ViewDialogs.money(s.calculateGrossProfit()));detailsModel.setRowCount(0);for(SaleItem i:s.getItems())detailsModel.addRow(new Object[]{i.getProductCode(),i.getProductName(),i.getQuantity(),String.format(Locale.US,"%.2f",i.getUnitSellingPrice()),String.format(Locale.US,"%.2f",i.calculateSubtotal())});invoiceButton.setEnabled(true);deleteButton.setEnabled(services.isAdministrator());}
     public void verifyAgeForm(){String status=verifyAge(view,date.getText().trim(),birthDate.getText().trim());ageStatus.setForeground(status.startsWith("Edad verificada:")?new java.awt.Color(25,135,84):new java.awt.Color(180,35,24));ageStatus.setText(status);}
     public void addProductForm(){if(addProduct(view,selectedCode(productCombo),quantity.getText())){quantity.setText("");refreshCartAndTotals();}}
     public void removeProductForm() {
@@ -235,6 +240,10 @@ public final class SaleFrameController {
     }
 
     public boolean deleteSale(Component parent, Sale sale) {
+        if (!services.isAdministrator()) {
+            ViewDialogs.warn(parent, "Solo el administrador puede eliminar ventas.");
+            return false;
+        }
         if (sale == null) { ViewDialogs.warn(parent, "Seleccione una venta del historial."); return false; }
         String message = "¿Eliminar la venta #" + sale.getSaleId() + " por " + ViewDialogs.money(sale.getTotalAmount())
                 + "?\nSe eliminará su factura de los registros y se devolverán las unidades al inventario.";

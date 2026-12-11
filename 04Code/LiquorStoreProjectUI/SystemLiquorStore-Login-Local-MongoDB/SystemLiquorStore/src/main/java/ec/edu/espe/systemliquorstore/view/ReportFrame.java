@@ -32,6 +32,7 @@ public class ReportFrame extends javax.swing.JFrame {
         this.services = services;
         this.actionController = new ReportFrameController(services);
         initComponents();
+        CompanyIcon.apply(this);
         configureTable();
         configureLayout();
         configureWindow();
