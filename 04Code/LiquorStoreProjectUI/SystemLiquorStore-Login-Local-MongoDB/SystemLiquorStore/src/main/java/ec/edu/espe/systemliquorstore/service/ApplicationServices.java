@@ -20,10 +20,13 @@ public record ApplicationServices(
         MongoUserRepository authentication,
         String roleId) {
 
+<<<<<<< HEAD
     public ApplicationServices {
         sales = sales.withRole(roleId);
     }
 
+=======
+>>>>>>> 050068c9c2521f4bc2d52508b6d9814cf73f633b
     public ApplicationServices(StoreService store, InventoryService inventory, SupplierService suppliers,
             PurchaseOrderService purchaseOrders, SaleService sales, CustomerService customers,
             DailyCashService dailyCash, ReportService reports, MongoUserRepository authentication) {
@@ -40,10 +43,13 @@ public record ApplicationServices(
         return "admin".equals(roleId);
     }
 
+<<<<<<< HEAD
     public boolean isSeller() {
         return "seller".equals(roleId);
     }
 
+=======
+>>>>>>> 050068c9c2521f4bc2d52508b6d9814cf73f633b
     public boolean canOpenAdministrationModules() {
         return authentication == null || isAdministrator();
     }
