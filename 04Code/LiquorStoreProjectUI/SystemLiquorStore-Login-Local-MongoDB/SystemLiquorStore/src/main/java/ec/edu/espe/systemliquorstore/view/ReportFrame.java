@@ -20,6 +20,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
 public class ReportFrame extends javax.swing.JFrame {
+    public enum MenuExport { INVENTORY_CSV, SALES_CSV, BALANCES_CSV, PERIOD_PDF }
 
     private final ApplicationServices services;
     private final ReportFrameController actionController;
@@ -38,6 +39,20 @@ public class ReportFrame extends javax.swing.JFrame {
         configureWindow();
         actionController.bind(this, txtStartDate, txtEndDate, lblSalesCount, lblTotalSales, lblGrossProfit, lblMargin, tblBestSellers);
         actionController.initialize(txtExportDir);
+    }
+
+    public void exportFromMenu(MenuExport export) {
+        String directory = actionController.chooseExportDirectory(this);
+        if (directory == null) return;
+        txtExportDir.setText(directory);
+        String start = txtStartDate.getText().trim();
+        String end = txtEndDate.getText().trim();
+        switch (export) {
+            case INVENTORY_CSV -> actionController.exportInventory(this, directory);
+            case SALES_CSV -> actionController.exportSales(this, directory, start, end);
+            case BALANCES_CSV -> actionController.exportBalances(this, directory);
+            case PERIOD_PDF -> actionController.exportPdf(this, PdfType.PERIOD, directory, start, end);
+        }
     }
 
     private void configureWindow() {

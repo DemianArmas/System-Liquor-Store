@@ -24,7 +24,7 @@ public final class MainMenuFrame extends JFrame {
         controller = new MainMenuController(services);
         initComponents();
         CompanyIcon.apply(this);
-        configureMenuActions();
+        configureMenuActions(services.canOpenAdministrationModules());
         configureHome();
         mniPurchaseOrders.setEnabled(services.canOpenAdministrationModules());
         mniReports.setEnabled(services.canOpenAdministrationModules());
@@ -207,7 +207,7 @@ public final class MainMenuFrame extends JFrame {
         setContentPane(content);
     }
 
-    private void configureMenuActions() {
+    private void configureMenuActions(boolean canOpenAdministrationModules) {
         mniLogout.addActionListener(event -> controller.logout(this));
         mniExit.addActionListener(event -> dispose());
         mniProducts.addActionListener(event -> controller.openProducts(this));
@@ -219,6 +219,26 @@ public final class MainMenuFrame extends JFrame {
         mniDailyCash.addActionListener(event -> controller.openDailyCash(this));
         mniReports.addActionListener(event -> controller.openReports(this));
         mniAbout.addActionListener(event -> controller.showAbout(this));
+
+        addMenuAction(mnuCatalogos, "Registrar abono", () -> controller.openCustomerPayments(this), true);
+        addMenuAction(mnuOperaciones, "Alertas de stock bajo", () -> controller.openLowStock(this), true);
+        addMenuAction(mnuOperaciones, "Movimientos de inventario", () -> controller.openInventoryMovements(this), true);
+        addMenuAction(mnuOperaciones, "Historial de ventas", () -> controller.openSalesHistory(this), true);
+        addMenuAction(mnuInformes, "Exportar inventario CSV",
+                () -> controller.openReportExport(this, ReportFrame.MenuExport.INVENTORY_CSV), canOpenAdministrationModules);
+        addMenuAction(mnuInformes, "Exportar ventas del mes CSV",
+                () -> controller.openReportExport(this, ReportFrame.MenuExport.SALES_CSV), canOpenAdministrationModules);
+        addMenuAction(mnuInformes, "Exportar saldos de clientes CSV",
+                () -> controller.openReportExport(this, ReportFrame.MenuExport.BALANCES_CSV), canOpenAdministrationModules);
+        addMenuAction(mnuInformes, "Exportar resumen del mes PDF",
+                () -> controller.openReportExport(this, ReportFrame.MenuExport.PERIOD_PDF), canOpenAdministrationModules);
+    }
+
+    private void addMenuAction(JMenu menu, String label, Runnable action, boolean enabled) {
+        JMenuItem item = new JMenuItem(label);
+        item.setEnabled(enabled);
+        item.addActionListener(event -> action.run());
+        menu.add(item);
     }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JLabel lblSubtitle;

@@ -34,7 +34,8 @@ public final class SaleFrameController {
     private double discountPercentage;
     private String verifiedBirthDate;
     private String activeSalesDate = "";
-    private SaleFrame view;
+    private Component view;
+    private Runnable onSaleDeleted;
     private JTextField date,birthDate,quantity,discount,searchDate;
     private JComboBox<String> sellerCombo,paymentCombo,customerCombo,productCombo;
     private JTable cartTable,salesTable,detailsTable;
@@ -49,9 +50,40 @@ public final class SaleFrameController {
     public void bind(SaleFrame view,JTextField date,JTextField birthDate,JTextField quantity,JTextField discount,JTextField searchDate,
             JComboBox<String> sellerCombo,JComboBox<String> paymentCombo,JComboBox<String> customerCombo,JComboBox<String> productCombo,
             JTable cartTable,JTable salesTable,JTable detailsTable,JLabel ageStatus,JLabel subtotalLabel,JLabel discountLabel,JLabel totalLabel,JLabel profitLabel,JTextArea saleSummary,JButton invoiceButton,JButton deleteButton){
-        this.view=view;this.date=date;this.birthDate=birthDate;this.quantity=quantity;this.discount=discount;this.searchDate=searchDate;this.sellerCombo=sellerCombo;this.paymentCombo=paymentCombo;this.customerCombo=customerCombo;this.productCombo=productCombo;this.cartTable=cartTable;this.salesTable=salesTable;this.detailsTable=detailsTable;this.ageStatus=ageStatus;this.subtotalLabel=subtotalLabel;this.discountLabel=discountLabel;this.totalLabel=totalLabel;this.profitLabel=profitLabel;this.saleSummary=saleSummary;this.invoiceButton=invoiceButton;this.deleteButton=deleteButton;cartModel=(DefaultTableModel)cartTable.getModel();salesModel=(DefaultTableModel)salesTable.getModel();detailsModel=(DefaultTableModel)detailsTable.getModel();
+        this.date=date;this.birthDate=birthDate;this.quantity=quantity;this.discount=discount;this.sellerCombo=sellerCombo;this.paymentCombo=paymentCombo;this.customerCombo=customerCombo;this.productCombo=productCombo;this.cartTable=cartTable;this.ageStatus=ageStatus;this.subtotalLabel=subtotalLabel;this.discountLabel=discountLabel;this.totalLabel=totalLabel;this.profitLabel=profitLabel;cartModel=(DefaultTableModel)cartTable.getModel();
+        bindHistory(view, searchDate, salesTable, detailsTable, saleSummary, invoiceButton, deleteButton, this::refreshCombos);
     }
-    public void initialize(){date.setText(ViewDialogs.today());discount.setText("0");cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);salesTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);salesTable.getSelectionModel().addListSelectionListener(e->{if(!e.getValueIsAdjusting())showSelectedSaleDetails();});invoiceButton.setEnabled(false);deleteButton.setEnabled(false);refreshCombos();refreshCartAndTotals();refreshSalesTable();}
+    public void bindHistory(Component view, JTextField searchDate, JTable salesTable, JTable detailsTable,
+            JTextArea saleSummary, JButton invoiceButton, JButton deleteButton, Runnable onSaleDeleted) {
+        this.view = view;
+        this.searchDate = searchDate;
+        this.salesTable = salesTable;
+        this.detailsTable = detailsTable;
+        this.saleSummary = saleSummary;
+        this.invoiceButton = invoiceButton;
+        this.deleteButton = deleteButton;
+        this.onSaleDeleted = onSaleDeleted;
+        salesModel = (DefaultTableModel) salesTable.getModel();
+        detailsModel = (DefaultTableModel) detailsTable.getModel();
+    }
+
+    public void initialize() {
+        date.setText(ViewDialogs.today());
+        discount.setText("0");
+        cartTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        refreshCombos();
+        refreshCartAndTotals();
+        initializeHistory();
+    }
+
+    public void initializeHistory() {
+        salesTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        salesTable.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) showSelectedSaleDetails();
+        });
+        clearSelectedSaleDetails("Seleccione una venta para ver sus datos completos.");
+        refreshSalesTable();
+    }
     private String selectedCode(JComboBox<String> c){Object x=c.getSelectedItem();if(x==null)return null;String s=x.toString();int i=s.indexOf(" - ");return i>0?s.substring(0,i).trim():s.trim();}
     private Integer selectedId(JComboBox<String> c){String s=selectedCode(c);try{return s==null?0:Integer.valueOf(s);}catch(NumberFormatException e){return 0;}}
     private Sale selectedSale(){int row=salesTable.getSelectedRow();if(row<0)return null;int modelRow=salesTable.convertRowIndexToModel(row);return modelRow>=0&&modelRow<displayedSales.size()?displayedSales.get(modelRow):null;}
@@ -97,7 +129,13 @@ public final class SaleFrameController {
     public void searchByDate(){String d=searchDate.getText().trim();if(!validateSearchDate(view,d))return;refreshSalesTable();if(!displayedSales.isEmpty())salesTable.setRowSelectionInterval(0,0);}
     public void clearSearch(){clearSalesSearch();searchDate.setText("");refreshSalesTable();clearSelectedSaleDetails("Seleccione una venta para ver sus datos completos.");}
     public void invoiceSelected(){Sale s=selectedSale();generateInvoice(view,s,s==null?"Consumidor Final":customerName(s));}
-    public void deleteSelected(){if(deleteSale(view,selectedSale())){refreshCombos();refreshSalesTable();clearSelectedSaleDetails("La venta fue eliminada.");}}
+    public void deleteSelected() {
+        if (deleteSale(view, selectedSale())) {
+            if (onSaleDeleted != null) onSaleDeleted.run();
+            refreshSalesTable();
+            clearSelectedSaleDetails("La venta fue eliminada.");
+        }
+    }
     public List<CartLine> getCart() { return List.copyOf(cart); }
     public double getDiscountPercentage() { return discountPercentage; }
     public String getActiveSalesDate() { return activeSalesDate; }

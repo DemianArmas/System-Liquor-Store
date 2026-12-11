@@ -12,14 +12,36 @@ public final class MainMenuController {
     public void openProducts(JFrame current) { open(current, new ProductFrame(services)); }
     public void openSuppliers(JFrame current) { open(current, new SupplierFrame(services)); }
     public void openCustomers(JFrame current) { open(current, new CustomerFrame(services)); }
+    public void openCustomerPayments(JFrame current) {
+        open(current, new CustomerPaymentsFrame(services));
+    }
     public void openInventory(JFrame current) { open(current, new InventoryFrame(services)); }
+    public void openLowStock(JFrame current) {
+        var view = new InventoryFrame(services);
+        open(current, view);
+        view.focusLowStock();
+    }
+    public void openInventoryMovements(JFrame current) {
+        var view = new InventoryFrame(services);
+        open(current, view);
+        view.focusMovements();
+    }
     public void openSales(JFrame current) { open(current, new SaleFrame(services)); }
+    public void openSalesHistory(JFrame current) {
+        open(current, new SalesHistoryFrame(services));
+    }
     public void openPurchaseOrders(JFrame current) {
         if (canOpenAdministrationModules(current)) open(current, new PurchaseOrderFrame(services));
     }
     public void openDailyCash(JFrame current) { open(current, new DailyCashFrame(services)); }
     public void openReports(JFrame current) {
         if (canOpenAdministrationModules(current)) open(current, new ReportFrame(services));
+    }
+    public void openReportExport(JFrame current, ReportFrame.MenuExport export) {
+        if (!canOpenAdministrationModules(current)) return;
+        var view = new ReportFrame(services);
+        open(current, view);
+        view.exportFromMenu(export);
     }
     public void logout(JFrame current) { open(current, new LoginFrame(services.withRole(null))); }
     public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }

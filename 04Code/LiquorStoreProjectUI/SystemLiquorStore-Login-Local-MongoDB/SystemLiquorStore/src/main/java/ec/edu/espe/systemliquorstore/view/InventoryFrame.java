@@ -23,6 +23,14 @@ public class InventoryFrame extends javax.swing.JFrame {
         actionController.initialize();
     }
 
+    public void focusLowStock() {
+        SwingUtilities.invokeLater(tblLowStock::requestFocusInWindow);
+    }
+
+    public void focusMovements() {
+        SwingUtilities.invokeLater(tblMovements::requestFocusInWindow);
+    }
+
     private void configureWindow() {
         CalendarInput.install(txtDate);
         InputHints.install(txtQuantity, "Ej. 6", "Ingresa el número de unidades del movimiento. Ejemplo 6.");
