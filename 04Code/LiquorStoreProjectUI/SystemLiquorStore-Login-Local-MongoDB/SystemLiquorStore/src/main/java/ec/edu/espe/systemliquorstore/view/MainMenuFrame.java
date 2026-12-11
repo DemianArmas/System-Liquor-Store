@@ -25,6 +25,11 @@ public final class MainMenuFrame extends JFrame {
         initComponents();
         configureMenuActions();
         configureHome();
+        mniPurchaseOrders.setEnabled(services.canOpenAdministrationModules());
+        mniReports.setEnabled(services.canOpenAdministrationModules());
+        if (services.roleId() != null) {
+            lblSubtitle.setText(services.isAdministrator() ? "Perfil: Administrador" : "Perfil: Vendedor");
+        }
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
         setExtendedState(MAXIMIZED_BOTH);

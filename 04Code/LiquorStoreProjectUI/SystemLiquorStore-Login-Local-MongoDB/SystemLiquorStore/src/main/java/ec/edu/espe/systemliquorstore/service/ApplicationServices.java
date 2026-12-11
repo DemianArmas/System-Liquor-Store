@@ -17,7 +17,28 @@ public record ApplicationServices(
         CustomerService customers,
         DailyCashService dailyCash,
         ReportService reports,
-        MongoUserRepository authentication) {
+        MongoUserRepository authentication,
+        String roleId) {
+
+    public ApplicationServices(StoreService store, InventoryService inventory, SupplierService suppliers,
+            PurchaseOrderService purchaseOrders, SaleService sales, CustomerService customers,
+            DailyCashService dailyCash, ReportService reports, MongoUserRepository authentication) {
+        this(store, inventory, suppliers, purchaseOrders, sales, customers, dailyCash, reports,
+                authentication, null);
+    }
+
+    public ApplicationServices withRole(String roleId) {
+        return new ApplicationServices(store, inventory, suppliers, purchaseOrders, sales, customers,
+                dailyCash, reports, authentication, roleId);
+    }
+
+    public boolean isAdministrator() {
+        return "admin".equals(roleId);
+    }
+
+    public boolean canOpenAdministrationModules() {
+        return authentication == null || isAdministrator();
+    }
 
     public static ApplicationServices inMemory() {
         return create(new StoreData(), null, null, null, null, null);

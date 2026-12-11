@@ -14,14 +14,24 @@ public final class MainMenuController {
     public void openCustomers(JFrame current) { open(current, new CustomerFrame(services)); }
     public void openInventory(JFrame current) { open(current, new InventoryFrame(services)); }
     public void openSales(JFrame current) { open(current, new SaleFrame(services)); }
-    public void openPurchaseOrders(JFrame current) { open(current, new PurchaseOrderFrame(services)); }
+    public void openPurchaseOrders(JFrame current) {
+        if (canOpenAdministrationModules(current)) open(current, new PurchaseOrderFrame(services));
+    }
     public void openDailyCash(JFrame current) { open(current, new DailyCashFrame(services)); }
-    public void openReports(JFrame current) { open(current, new ReportFrame(services)); }
-    public void logout(JFrame current) { open(current, new LoginFrame(services)); }
+    public void openReports(JFrame current) {
+        if (canOpenAdministrationModules(current)) open(current, new ReportFrame(services));
+    }
+    public void logout(JFrame current) { open(current, new LoginFrame(services.withRole(null))); }
     public void returnToMenu(JFrame current) { open(current, new MainMenuFrame(services)); }
     public void showAbout(JFrame current) {
         JOptionPane.showMessageDialog(current, "Sistema de gestión de Licorería El Gato",
                 "Acerca de", JOptionPane.INFORMATION_MESSAGE);
+    }
+    private boolean canOpenAdministrationModules(JFrame current) {
+        if (services.canOpenAdministrationModules()) return true;
+        JOptionPane.showMessageDialog(current, "Esta opción requiere el perfil Administrador.",
+                "Acceso denegado", JOptionPane.WARNING_MESSAGE);
+        return false;
     }
     private void open(JFrame current, JFrame next) { next.setLocationRelativeTo(current); next.setVisible(true); current.dispose(); }
 }
