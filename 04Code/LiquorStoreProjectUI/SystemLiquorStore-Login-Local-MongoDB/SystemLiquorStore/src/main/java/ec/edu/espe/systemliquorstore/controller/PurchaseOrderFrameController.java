@@ -6,11 +6,12 @@ import ec.edu.espe.systemliquorstore.model.PurchaseOrder;
 import ec.edu.espe.systemliquorstore.model.PurchaseOrderItem;
 import ec.edu.espe.systemliquorstore.model.Supplier;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.PurchaseOrderFrame;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.awt.Component;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -85,7 +86,7 @@ public final class PurchaseOrderFrameController {
     }
 
     public void registerOrderForm() {
-        if (registerOrder(view, view.selectedSupplierId(), view.orderDate().trim())) {
+        if (registerOrder(view, view.selectedSupplierId(), Validation.parseDate(view.orderDate()))) {
             view.clearQuantity();
             view.setOrderDate(Formatting.today());
             refreshDraftTable();
@@ -95,7 +96,7 @@ public final class PurchaseOrderFrameController {
 
     public void receiveOrderForm() {
         Integer id = view.selectedOrderId();
-        if (receiveOrder(view, id, view.receiveDate().trim())) {
+        if (receiveOrder(view, id, Validation.parseDate(view.receiveDate()))) {
             refreshOrdersTable();
         }
     }
@@ -140,7 +141,7 @@ public final class PurchaseOrderFrameController {
         draftItems.clear();
     }
 
-    public boolean registerOrder(Component parent, Integer supplierId, String date) {
+    public boolean registerOrder(Component parent, Integer supplierId, LocalDate date) {
         if (supplierId == null) {
             ViewDialogs.warn(parent, "Seleccione un proveedor registrado.");
             return false;
@@ -167,7 +168,7 @@ public final class PurchaseOrderFrameController {
         }
     }
 
-    public boolean receiveOrder(Component parent, Integer orderId, String date) {
+    public boolean receiveOrder(Component parent, Integer orderId, LocalDate date) {
         if (orderId == null) {
             ViewDialogs.warn(parent, "Seleccione un pedido de la tabla inferior.");
             return false;

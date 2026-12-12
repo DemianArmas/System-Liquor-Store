@@ -4,10 +4,10 @@ import com.mongodb.MongoException;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.CustomerPaymentsView;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.CustomerFrame;
-import ec.edu.espe.systemliquorstore.view.CustomerPaymentsView;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.awt.Component;
 
 public final class CustomerFrameController {

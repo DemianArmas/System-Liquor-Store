@@ -2,25 +2,26 @@ package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class StoreData {
     @SerializedName("productos")
-    private ArrayList<Product> products;
+    private List<Product> products;
     @SerializedName("movimientos")
-    private ArrayList<StockMovement> movements;
+    private List<StockMovement> movements;
     @SerializedName("proveedores")
-    private ArrayList<Supplier> suppliers;
+    private List<Supplier> suppliers;
     @SerializedName("pedidos")
-    private ArrayList<PurchaseOrder> orders;
+    private List<PurchaseOrder> orders;
     @SerializedName("ventas")
-    private ArrayList<Sale> sales;
+    private List<Sale> sales;
     @SerializedName("clientes")
-    private ArrayList<Customer> customers;
+    private List<Customer> customers;
     @SerializedName("pagos")
-    private ArrayList<CustomerPayment> payments;
+    private List<CustomerPayment> payments;
     @SerializedName("cajas")
-    private ArrayList<DailyCashRecord> cashRecords;
+    private List<DailyCashRecord> cashRecords;
 
     public StoreData() {
         products = new ArrayList<>();
@@ -33,10 +34,10 @@ public class StoreData {
         cashRecords = new ArrayList<>();
     }
 
-    public StoreData(ArrayList<Product> products, ArrayList<StockMovement> movements,
-            ArrayList<Supplier> suppliers, ArrayList<PurchaseOrder> orders,
-            ArrayList<Sale> sales, ArrayList<Customer> customers,
-            ArrayList<CustomerPayment> payments, ArrayList<DailyCashRecord> cashRecords) {
+    public StoreData(List<Product> products, List<StockMovement> movements,
+            List<Supplier> suppliers, List<PurchaseOrder> orders,
+            List<Sale> sales, List<Customer> customers,
+            List<CustomerPayment> payments, List<DailyCashRecord> cashRecords) {
         this.products = products;
         this.movements = movements;
         this.suppliers = suppliers;
@@ -268,35 +269,35 @@ public class StoreData {
         return false;
     }
 
-    public ArrayList<Product> getProducts() {
+    public List<Product> getProducts() {
         return products;
     }
 
-    public ArrayList<StockMovement> getMovements() {
+    public List<StockMovement> getMovements() {
         return movements;
     }
 
-    public ArrayList<Supplier> getSuppliers() {
+    public List<Supplier> getSuppliers() {
         return suppliers;
     }
 
-    public ArrayList<PurchaseOrder> getOrders() {
+    public List<PurchaseOrder> getOrders() {
         return orders;
     }
 
-    public ArrayList<Sale> getSales() {
+    public List<Sale> getSales() {
         return sales;
     }
 
-    public ArrayList<Customer> getCustomers() {
+    public List<Customer> getCustomers() {
         return customers;
     }
 
-    public ArrayList<CustomerPayment> getPayments() {
+    public List<CustomerPayment> getPayments() {
         return payments;
     }
 
-    public ArrayList<DailyCashRecord> getCashRecords() {
+    public List<DailyCashRecord> getCashRecords() {
         return cashRecords;
     }
 }

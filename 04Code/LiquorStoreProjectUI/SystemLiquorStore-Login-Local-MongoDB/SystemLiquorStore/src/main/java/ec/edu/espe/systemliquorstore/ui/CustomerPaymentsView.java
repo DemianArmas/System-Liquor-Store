@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.CustomerPayment;
@@ -18,7 +18,7 @@ public final class CustomerPaymentsView {
     private final JTextField amount;
     private final JTextField date;
 
-    CustomerPaymentsView(JTable customers, JTable payments, JLabel selectedCustomer, JTextField amount, JTextField date) {
+    public CustomerPaymentsView(JTable customers, JTable payments, JLabel selectedCustomer, JTextField amount, JTextField date) {
         this.customers = customers;
         this.customerModel = (DefaultTableModel) customers.getModel();
         this.paymentModel = (DefaultTableModel) payments.getModel();

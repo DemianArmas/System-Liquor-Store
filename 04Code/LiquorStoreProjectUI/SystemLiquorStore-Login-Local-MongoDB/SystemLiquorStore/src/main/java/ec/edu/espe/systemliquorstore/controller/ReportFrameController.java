@@ -4,8 +4,9 @@ import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.service.ReportService.BestSellerRow;
 import ec.edu.espe.systemliquorstore.service.ReportService.PdfType;
 import ec.edu.espe.systemliquorstore.service.ReportService.PeriodSummary;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
+import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.ReportFrame;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.awt.Component;
 import java.awt.Desktop;
 import java.io.IOException;
@@ -40,7 +41,8 @@ public final class ReportFrameController {
     }
 
     public void refresh() {
-        PeriodReport report = loadPeriod(view, view.startDate().trim(), view.endDate().trim());
+        PeriodReport report = loadPeriod(view, Validation.parseDate(view.startDate()),
+                Validation.parseDate(view.endDate()));
         if (report == null) {
             return;
         }
@@ -65,8 +67,8 @@ public final class ReportFrameController {
     public void exportSelectedPdf() {
         exportPdf(view, PdfType.values()[view.selectedPdfIndex()],
                 view.exportDirectory().trim(),
-                view.startDate().trim(),
-                view.endDate().trim());
+                Validation.parseDate(view.startDate()),
+                Validation.parseDate(view.endDate()));
     }
 
     public void exportInventoryForm() {
@@ -75,7 +77,7 @@ public final class ReportFrameController {
 
     public void exportSalesForm() {
         exportSales(view, view.exportDirectory().trim(),
-                view.startDate().trim(), view.endDate().trim());
+                Validation.parseDate(view.startDate()), Validation.parseDate(view.endDate()));
     }
 
     public void exportBalancesForm() {
@@ -88,8 +90,8 @@ public final class ReportFrameController {
             return;
         }
         view.setExportDirectory(directory);
-        String start = view.startDate().trim();
-        String end = view.endDate().trim();
+        LocalDate start = Validation.parseDate(view.startDate());
+        LocalDate end = Validation.parseDate(view.endDate());
         switch (export) {
             case INVENTORY_CSV -> exportInventory(view, directory);
             case SALES_CSV -> exportSales(view, directory, start, end);
@@ -105,7 +107,7 @@ public final class ReportFrameController {
     public record PeriodReport(PeriodSummary summary, List<BestSellerRow> bestSellers) {
     }
 
-    public PeriodReport loadPeriod(Component parent, String start, String end) {
+    public PeriodReport loadPeriod(Component parent, LocalDate start, LocalDate end) {
         try {
             return new PeriodReport(store.summarizePeriod(start, end), store.getBestSellers(start, end));
         } catch (IllegalArgumentException exception) {
@@ -114,7 +116,7 @@ public final class ReportFrameController {
         }
     }
 
-    public void exportPdf(Component parent, PdfType type, String directory, String start, String end) {
+    public void exportPdf(Component parent, PdfType type, String directory, LocalDate start, LocalDate end) {
         exportAndOpen(parent, "No se pudo exportar el PDF",
                 () -> store.exportPdf(type, directory, start, end));
     }
@@ -124,7 +126,7 @@ public final class ReportFrameController {
                 () -> store.exportInventoryCsv(directory));
     }
 
-    public void exportSales(Component parent, String directory, String start, String end) {
+    public void exportSales(Component parent, String directory, LocalDate start, LocalDate end) {
         exportAndOpen(parent, "No se pudo exportar las ventas",
                 () -> store.exportSalesCsv(directory, start, end));
     }

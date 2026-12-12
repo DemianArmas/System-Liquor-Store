@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.awt.BorderLayout;
@@ -36,7 +36,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 
-final class CalendarInput {
+public final class CalendarInput {
     private static final Locale SPANISH = Locale.forLanguageTag("es-EC");
     private static final String[] MONTHS = Arrays.stream(Month.values())
             .map(month -> month.getDisplayName(TextStyle.FULL, SPANISH))
@@ -47,11 +47,11 @@ final class CalendarInput {
     private CalendarInput() {
     }
 
-    static void install(JTextField field) {
+    public static void install(JTextField field) {
         install(field, null);
     }
 
-    static void install(JTextField field, Runnable dateChanged) {
+    public static void install(JTextField field, Runnable dateChanged) {
         String hint = "Abre el calendario con un clic o con Enter.";
         InputHints.install(field, "Elegir fecha", hint);
         field.setEditable(false);
@@ -80,7 +80,7 @@ final class CalendarInput {
     private static void open(JTextField field, Runnable dateChanged) {
         if (!field.isEnabled()) return;
         String current = field.getText();
-        LocalDate selected = Validation.isValidDate(current) ? LocalDate.parse(current) : null;
+        LocalDate selected = Validation.parseDate(current);
         var dialog = new JDialog(SwingUtilities.getWindowAncestor(field), "Seleccionar fecha",
                 Dialog.ModalityType.DOCUMENT_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);

@@ -6,6 +6,7 @@ import ec.edu.espe.systemliquorstore.persistence.MongoCustomerRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoProductRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoSupplierRepository;
 import java.util.ArrayList;
+import java.util.List;
 
 public class StoreService {
     private final StoreData data;
@@ -43,7 +44,7 @@ public class StoreService {
         }
     }
 
-    public ArrayList<Product> getProducts() {
+    public List<Product> getProducts() {
         return new ArrayList<>(data.getProducts());
     }
 
@@ -109,7 +110,7 @@ public class StoreService {
         data.getProducts().remove(product);
     }
 
-    public ArrayList<Supplier> getSuppliers() {
+    public List<Supplier> getSuppliers() {
         return new ArrayList<>(data.getSuppliers());
     }
 
@@ -164,7 +165,7 @@ public class StoreService {
         data.getSuppliers().remove(supplier);
     }
 
-    public ArrayList<Customer> getCustomers() {
+    public List<Customer> getCustomers() {
         return new ArrayList<>(data.getCustomers());
     }
 

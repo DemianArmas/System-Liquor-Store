@@ -4,6 +4,7 @@ import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.StoreData;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -23,7 +24,7 @@ public final class ReportRows {
         return rows;
     }
 
-    public static List<String[]> sales(StoreData data, String start, String end) {
+    public static List<String[]> sales(StoreData data, LocalDate start, LocalDate end) {
         List<String[]> rows = new ArrayList<>();
         rows.add(new String[]{"Venta", "Fecha", "Vendedor", "Forma de pago", "Cliente", "Subtotal", "Descuento", "Total", "Ganancia bruta"});
         for (Sale sale : data.getSales()) {
@@ -34,7 +35,7 @@ public final class ReportRows {
                         customerName = customer.getName();
                     }
                 }
-                rows.add(new String[]{String.valueOf(sale.getSaleId()), sale.getDate(),
+                rows.add(new String[]{String.valueOf(sale.getSaleId()), sale.getDate().toString(),
                         "OWNER".equals(sale.getSeller()) ? "Propietario" : "Empleado",
                         "CASH".equals(sale.getPaymentType()) ? "Contado" : "Crédito", customerName,
                         money(sale.getSubtotal()), money(sale.getDiscountAmount()), money(sale.getTotalAmount()),

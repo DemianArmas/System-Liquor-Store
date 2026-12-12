@@ -5,7 +5,9 @@ import ec.edu.espe.systemliquorstore.model.CustomerPayment;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.StockMovement;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -14,8 +16,8 @@ public class US005CustomerCreditTest {
     public void testCredit1() {
         System.out.println("customerBalance1");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
 
         double expResult = 0.00;
         double result = instance.getOutstandingBalance(sales, payments);
@@ -26,23 +28,23 @@ public class US005CustomerCreditTest {
     public void testCredit2() {
         System.out.println("customerBalance2");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        Sale firstSale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        List<StockMovement> movements = new ArrayList<>();
+        Sale firstSale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         firstSale.addProduct(product, 3);
-        firstSale.confirmAge("1990-05-10");
+        firstSale.confirmAge(LocalDate.parse("1990-05-10"));
         firstSale.complete(products, movements);
         sales.add(firstSale);
-        Sale secondSale = instance.createCreditSale(2, "2026-10-25", "OWNER");
+        Sale secondSale = instance.createCreditSale(2, LocalDate.parse("2026-10-25"), "OWNER");
         secondSale.addProduct(product, 2);
-        secondSale.confirmAge("1990-05-10");
+        secondSale.confirmAge(LocalDate.parse("1990-05-10"));
         secondSale.complete(products, movements);
         sales.add(secondSale);
-        Sale draft = instance.createCreditSale(3, "2026-10-25", "OWNER");
+        Sale draft = instance.createCreditSale(3, LocalDate.parse("2026-10-25"), "OWNER");
         draft.addProduct(product, 1);
         sales.add(draft);
 
@@ -57,16 +59,16 @@ public class US005CustomerCreditTest {
     public void testCredit3() {
         System.out.println("customerBalance3");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        Sale cashSale = new Sale(1, "2026-10-25", "OWNER", "CASH");
+        List<StockMovement> movements = new ArrayList<>();
+        Sale cashSale = new Sale(1, LocalDate.parse("2026-10-25"), "OWNER", "CASH");
         cashSale.assignCustomer(instance);
         cashSale.addProduct(product, 2);
-        cashSale.confirmAge("1990-05-10");
+        cashSale.confirmAge(LocalDate.parse("1990-05-10"));
         cashSale.complete(products, movements);
         sales.add(cashSale);
 
@@ -81,18 +83,18 @@ public class US005CustomerCreditTest {
     public void testCredit4() {
         System.out.println("customerBalance4");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        Sale sale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        List<StockMovement> movements = new ArrayList<>();
+        Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
-        sale.confirmAge("1990-05-10");
+        sale.confirmAge(LocalDate.parse("1990-05-10"));
         sale.complete(products, movements);
         sales.add(sale);
-        CustomerPayment payment = instance.createPayment(1, "2026-10-25", 10.00);
+        CustomerPayment payment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 10.00);
         instance.registerPayment(payment, sales, payments);
 
         double expResult = 20.00;
@@ -107,18 +109,18 @@ public class US005CustomerCreditTest {
     public void testCredit5() {
         System.out.println("customerBalance5");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        Sale sale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        List<StockMovement> movements = new ArrayList<>();
+        Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
-        sale.confirmAge("1990-05-10");
+        sale.confirmAge(LocalDate.parse("1990-05-10"));
         sale.complete(products, movements);
         sales.add(sale);
-        CustomerPayment payment = instance.createPayment(1, "2026-10-25", 30.00);
+        CustomerPayment payment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 30.00);
         instance.registerPayment(payment, sales, payments);
 
         double expResult = 0.00;
@@ -131,18 +133,18 @@ public class US005CustomerCreditTest {
     public void testCredit6() {
         System.out.println("customerBalance6");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        Sale sale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        List<StockMovement> movements = new ArrayList<>();
+        Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
-        sale.confirmAge("1990-05-10");
+        sale.confirmAge(LocalDate.parse("1990-05-10"));
         sale.complete(products, movements);
         sales.add(sale);
-        CustomerPayment payment = instance.createPayment(1, "2026-10-25", 30.01);
+        CustomerPayment payment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 30.01);
         boolean expResult = true;
         boolean result = false;
 
@@ -164,13 +166,13 @@ public class US005CustomerCreditTest {
     public void testCredit7() {
         System.out.println("customerBalance7");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         boolean expResult = true;
         boolean result = false;
 
         try {
-            instance.createPayment(1, "2026-10-25", 0.00);
+            instance.createPayment(1, LocalDate.parse("2026-10-25"), 0.00);
         } catch (IllegalArgumentException exception) {
             result = true;
         }
@@ -184,24 +186,24 @@ public class US005CustomerCreditTest {
     public void testCredit8() {
         System.out.println("customerBalance8");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
+        List<StockMovement> movements = new ArrayList<>();
         Customer secondCustomer = new Customer(2, "Customer Two");
-        Sale firstSale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        Sale firstSale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         firstSale.addProduct(product, 3);
-        firstSale.confirmAge("1990-05-10");
+        firstSale.confirmAge(LocalDate.parse("1990-05-10"));
         firstSale.complete(products, movements);
         sales.add(firstSale);
-        Sale secondSale = secondCustomer.createCreditSale(2, "2026-10-25", "OWNER");
+        Sale secondSale = secondCustomer.createCreditSale(2, LocalDate.parse("2026-10-25"), "OWNER");
         secondSale.addProduct(product, 2);
-        secondSale.confirmAge("1990-05-10");
+        secondSale.confirmAge(LocalDate.parse("1990-05-10"));
         secondSale.complete(products, movements);
         sales.add(secondSale);
-        CustomerPayment payment = secondCustomer.createPayment(1, "2026-10-25", 5.00);
+        CustomerPayment payment = secondCustomer.createPayment(1, LocalDate.parse("2026-10-25"), 5.00);
         boolean expResult = true;
         boolean result = false;
 
@@ -224,20 +226,20 @@ public class US005CustomerCreditTest {
     public void testCredit9() {
         System.out.println("customerBalance9");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        Sale sale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        List<StockMovement> movements = new ArrayList<>();
+        Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
-        sale.confirmAge("1990-05-10");
+        sale.confirmAge(LocalDate.parse("1990-05-10"));
         sale.complete(products, movements);
         sales.add(sale);
-        CustomerPayment firstPayment = instance.createPayment(1, "2026-10-25", 5.00);
+        CustomerPayment firstPayment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 5.00);
         instance.registerPayment(firstPayment, sales, payments);
-        CustomerPayment secondPayment = instance.createPayment(1, "2026-10-25", 4.00);
+        CustomerPayment secondPayment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 4.00);
         boolean expResult = true;
         boolean result = false;
 
@@ -258,25 +260,25 @@ public class US005CustomerCreditTest {
     public void testCredit10() {
         System.out.println("customerBalance10");
         Customer instance = new Customer(1, "Customer One");
-        ArrayList<Sale> sales = new ArrayList<>();
-        ArrayList<CustomerPayment> payments = new ArrayList<>();
+        List<Sale> sales = new ArrayList<>();
+        List<CustomerPayment> payments = new ArrayList<>();
         Product product = new Product("P001", "Beer", 8.00, 10.00, 20, 5);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
+        List<StockMovement> movements = new ArrayList<>();
         Customer secondCustomer = new Customer(2, "Customer Two");
-        Sale firstSale = instance.createCreditSale(1, "2026-10-25", "OWNER");
+        Sale firstSale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         firstSale.addProduct(product, 3);
-        firstSale.confirmAge("1990-05-10");
+        firstSale.confirmAge(LocalDate.parse("1990-05-10"));
         firstSale.complete(products, movements);
         sales.add(firstSale);
-        Sale secondSale = secondCustomer.createCreditSale(2, "2026-10-25", "OWNER");
+        Sale secondSale = secondCustomer.createCreditSale(2, LocalDate.parse("2026-10-25"), "OWNER");
         secondSale.addProduct(product, 2);
-        secondSale.confirmAge("1990-05-10");
+        secondSale.confirmAge(LocalDate.parse("1990-05-10"));
         secondSale.complete(products, movements);
         sales.add(secondSale);
-        CustomerPayment firstPayment = instance.createPayment(1, "2026-10-25", 5.00);
-        CustomerPayment secondPayment = secondCustomer.createPayment(2, "2026-10-25", 7.00);
+        CustomerPayment firstPayment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 5.00);
+        CustomerPayment secondPayment = secondCustomer.createPayment(2, LocalDate.parse("2026-10-25"), 7.00);
         instance.registerPayment(firstPayment, sales, payments);
         secondCustomer.registerPayment(secondPayment, sales, payments);
 

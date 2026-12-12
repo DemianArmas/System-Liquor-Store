@@ -2,6 +2,9 @@ package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.SupplierFrameController;
 import ec.edu.espe.systemliquorstore.model.Supplier;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.TableSorting;
 import java.util.List;
 import javax.swing.table.DefaultTableModel;
 

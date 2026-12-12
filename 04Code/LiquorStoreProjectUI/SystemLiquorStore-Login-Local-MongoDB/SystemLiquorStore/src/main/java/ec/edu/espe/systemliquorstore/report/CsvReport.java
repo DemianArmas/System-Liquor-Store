@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDate;
 import java.util.List;
 
 public class CsvReport {
@@ -21,7 +22,7 @@ public class CsvReport {
         return export("inventory.csv", ReportRows.inventory(data));
     }
 
-    public Path exportSales(StoreData data, String start, String end) throws IOException {
+    public Path exportSales(StoreData data, LocalDate start, LocalDate end) throws IOException {
         if (!Validation.isValidDate(start) || !Validation.isValidDate(end) || start.compareTo(end) > 0) {
             throw new IllegalArgumentException("Revise las fechas del reporte.");
         }

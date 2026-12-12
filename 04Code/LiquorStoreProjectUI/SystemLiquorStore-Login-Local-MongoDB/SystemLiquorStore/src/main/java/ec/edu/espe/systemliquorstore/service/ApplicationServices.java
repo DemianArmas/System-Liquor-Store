@@ -6,6 +6,7 @@ import ec.edu.espe.systemliquorstore.persistence.MongoProductRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoSalesRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoSupplierRepository;
 import ec.edu.espe.systemliquorstore.persistence.MongoUserRepository;
+import ec.edu.espe.systemliquorstore.persistence.UserRepository;
 import java.util.List;
 
 public record ApplicationServices(
@@ -17,7 +18,7 @@ public record ApplicationServices(
         CustomerService customers,
         DailyCashService dailyCash,
         ReportService reports,
-        MongoUserRepository authentication,
+        UserRepository users,
         String roleId) {
 
     public ApplicationServices {
@@ -26,14 +27,14 @@ public record ApplicationServices(
 
     public ApplicationServices(StoreService store, InventoryService inventory, SupplierService suppliers,
             PurchaseOrderService purchaseOrders, SaleService sales, CustomerService customers,
-            DailyCashService dailyCash, ReportService reports, MongoUserRepository authentication) {
+            DailyCashService dailyCash, ReportService reports, UserRepository users) {
         this(store, inventory, suppliers, purchaseOrders, sales, customers, dailyCash, reports,
-                authentication, null);
+                users, null);
     }
 
     public ApplicationServices withRole(String roleId) {
         return new ApplicationServices(store, inventory, suppliers, purchaseOrders, sales, customers,
-                dailyCash, reports, authentication, roleId);
+                dailyCash, reports, users, roleId);
     }
 
     public boolean isAdministrator() {
@@ -45,7 +46,7 @@ public record ApplicationServices(
     }
 
     public boolean canOpenAdministrationModules() {
-        return isAdministrator() || (authentication == null && roleId == null);
+        return isAdministrator() || (users == null && roleId == null);
     }
 
     public static ApplicationServices inMemory() {
@@ -68,7 +69,7 @@ public record ApplicationServices(
     }
 
     private static ApplicationServices create(StoreData data, MongoProductRepository repository,
-            MongoSalesRepository salesRepository, MongoUserRepository userRepository,
+            MongoSalesRepository salesRepository, UserRepository userRepository,
             MongoSupplierRepository supplierRepository, MongoCustomerRepository customerRepository) {
         StoreService store = new StoreService(data, repository, supplierRepository, customerRepository);
         return new ApplicationServices(

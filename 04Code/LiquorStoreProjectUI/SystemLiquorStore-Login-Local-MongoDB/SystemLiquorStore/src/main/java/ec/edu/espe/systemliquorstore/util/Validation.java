@@ -24,15 +24,24 @@ public final class Validation {
         return !Double.isNaN(value) && !Double.isInfinite(value);
     }
 
-    public static boolean isValidDate(String date) {
-        if (date == null || date.length() != 10) {
-            return false;
+    public static LocalDate parseDate(String text) {
+        if (text == null) {
+            return null;
+        }
+        String value = text.trim();
+        if (value.length() != 10) {
+            return null;
         }
         try {
-            return LocalDate.parse(date).getYear() > 0;
+            LocalDate date = LocalDate.parse(value);
+            return isValidDate(date) ? date : null;
         } catch (DateTimeParseException exception) {
-            return false;
+            return null;
         }
+    }
+
+    public static boolean isValidDate(LocalDate date) {
+        return date != null && date.getYear() > 0 && date.getYear() <= 9999;
     }
 
     public static boolean isText(String text) {

@@ -9,15 +9,10 @@ import com.mongodb.client.model.IndexOptions;
 import com.mongodb.client.model.Indexes;
 import com.mongodb.client.model.UpdateOptions;
 import com.mongodb.client.model.Updates;
-import java.security.GeneralSecurityException;
-import java.security.MessageDigest;
-import java.util.Base64;
 import java.util.Optional;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
 import org.bson.Document;
 
-public final class MongoUserRepository implements AutoCloseable {
+public final class MongoUserRepository implements UserRepository, AutoCloseable {
     private static final String INITIAL_USERNAME = "emayala3";
     private static final String INITIAL_SALT = "3MwVA4MX/MtMcLO9fmsivA==";
     private static final String INITIAL_HASH = "2EI91cqHlLpHpmRlgAjzmSr/KmP0hpixOhXY6hN2wag=";
@@ -59,42 +54,14 @@ public final class MongoUserRepository implements AutoCloseable {
                 Updates.set("roleId", "admin"));
     }
 
-    public boolean authenticate(String username, char[] password) {
-        return authenticateRole(username, password).isPresent();
+    @Override
+    public Optional<Document> findByUsername(String username) {
+        return Optional.ofNullable(users.find(Filters.eq("username", username)).first());
     }
 
-    public Optional<String> authenticateRole(String username, char[] password) {
-        if (username == null || password == null || password.length == 0) return Optional.empty();
-        Document account = users.find(Filters.eq("username", username.trim())).first();
-        if (account == null || !passwordMatches(account, password)) return Optional.empty();
-
-        Object roleId = account.get("roleId");
-        if (("admin".equals(roleId) || "seller".equals(roleId))
-                && roles.find(Filters.eq("_id", roleId)).first() != null) {
-            return Optional.of((String) roleId);
-        }
-        return Optional.empty();
-    }
-
-    private boolean passwordMatches(Document account, char[] password) {
-        String algorithm = account.getString("passwordAlgorithm");
-        String salt = account.getString("passwordSalt");
-        String hash = account.getString("passwordHash");
-        Number rounds = account.get("iterations", Number.class);
-        if (!"PBKDF2WithHmacSHA256".equals(algorithm) || salt == null || hash == null
-                || rounds == null || rounds.intValue() < 100_000) return false;
-        PBEKeySpec keySpec = null;
-        try {
-            keySpec = new PBEKeySpec(password, Base64.getDecoder().decode(salt),
-                    rounds.intValue(), 256);
-            byte[] candidate = SecretKeyFactory.getInstance(algorithm)
-                    .generateSecret(keySpec).getEncoded();
-            return MessageDigest.isEqual(Base64.getDecoder().decode(hash), candidate);
-        } catch (GeneralSecurityException | IllegalArgumentException exception) {
-            throw new IllegalStateException("No se pudo validar el acceso de usuario en MongoDB.", exception);
-        } finally {
-            if (keySpec != null) keySpec.clearPassword();
-        }
+    @Override
+    public Optional<Document> findRoleById(String roleId) {
+        return Optional.ofNullable(roles.find(Filters.eq("_id", roleId)).first());
     }
 
     @Override

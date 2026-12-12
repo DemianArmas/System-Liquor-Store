@@ -1,6 +1,7 @@
 package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.view.CustomerFrame;
 import ec.edu.espe.systemliquorstore.view.CustomerPaymentsFrame;
 import ec.edu.espe.systemliquorstore.view.DailyCashFrame;
@@ -13,7 +14,6 @@ import ec.edu.espe.systemliquorstore.view.ReportFrame;
 import ec.edu.espe.systemliquorstore.view.SaleFrame;
 import ec.edu.espe.systemliquorstore.view.SalesHistoryFrame;
 import ec.edu.espe.systemliquorstore.view.SupplierFrame;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import javax.swing.JFrame;
 
 public final class MainMenuController {

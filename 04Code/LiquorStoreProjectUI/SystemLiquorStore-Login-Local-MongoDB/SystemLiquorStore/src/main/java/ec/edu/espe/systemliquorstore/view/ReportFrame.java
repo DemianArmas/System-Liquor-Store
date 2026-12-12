@@ -1,6 +1,10 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.ReportFrameController;
+import ec.edu.espe.systemliquorstore.ui.CalendarInput;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.TableSorting;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import java.awt.BorderLayout;
 import java.awt.Color;

@@ -7,14 +7,15 @@ import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.SaleCart;
 import ec.edu.espe.systemliquorstore.model.SaleItem;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.SaleFrame;
-import ec.edu.espe.systemliquorstore.view.SalesHistoryView;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.awt.Component;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -25,7 +26,7 @@ public final class SaleFrameController {
     private final SaleCart cart = new SaleCart();
     private final SalesHistoryController history;
     private SaleFrame view;
-    private String verifiedBirthDate;
+    private LocalDate verifiedBirthDate;
 
     public SaleFrameController() {
         this(ApplicationServices.inMemory());
@@ -75,7 +76,8 @@ public final class SaleFrameController {
     }
 
     public void verifyAgeForm() {
-        String status = verifyAge(view, view.date().trim(), view.birthDate().trim());
+        String status = verifyAge(view, Validation.parseDate(view.date()),
+                Validation.parseDate(view.birthDate()));
         view.showAgeStatus(status, verifiedBirthDate != null);
     }
 
@@ -99,7 +101,7 @@ public final class SaleFrameController {
     }
 
     public void completeSaleForm() {
-        Sale completed = completeSale(view, view.date().trim(), view.seller(),
+        Sale completed = completeSale(view, Validation.parseDate(view.date()), view.seller(),
                 view.paymentType(), view.customerId());
         if (completed != null) {
             resetForm();
@@ -167,7 +169,7 @@ public final class SaleFrameController {
         }
     }
 
-    public String verifyAge(Component parent, String date, String birthDate) {
+    public String verifyAge(Component parent, LocalDate date, LocalDate birthDate) {
         try {
             if (!Validation.isValidDate(date)) {
                 throw new IllegalArgumentException("Ingrese una fecha de venta válida (YYYY-MM-DD).");
@@ -184,7 +186,7 @@ public final class SaleFrameController {
         }
     }
 
-    public Sale completeSale(Component parent, String date, String seller, String paymentType, Integer customerId) {
+    public Sale completeSale(Component parent, LocalDate date, String seller, String paymentType, Integer customerId) {
         if (cart.isEmpty()) {
             ViewDialogs.warn(parent, "Agregue al menos un producto al detalle de venta.");
             return null;

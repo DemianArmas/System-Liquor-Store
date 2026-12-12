@@ -2,9 +2,12 @@ package ec.edu.espe.systemliquorstore.persistence;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
 import ec.edu.espe.systemliquorstore.model.StoreData;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -12,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.LocalDate;
 
 public class JsonStorage {
     private final Path directory;
@@ -26,7 +30,14 @@ public class JsonStorage {
 
     public JsonStorage(String directory) {
         this.directory = Paths.get(directory).toAbsolutePath().normalize();
-        gson = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
+        JsonSerializer<LocalDate> writer = (date, type, context) -> new JsonPrimitive(date.toString());
+        JsonDeserializer<LocalDate> reader = (json, type, context) -> LocalDate.parse(json.getAsString());
+        gson = new GsonBuilder()
+                .registerTypeAdapter(LocalDate.class, writer)
+                .registerTypeAdapter(LocalDate.class, reader)
+                .setPrettyPrinting()
+                .disableHtmlEscaping()
+                .create();
     }
 
     public boolean exists() {
@@ -134,6 +145,13 @@ public class JsonStorage {
             }
         } else if (element.isJsonObject()) {
             JsonObject object = element.getAsJsonObject();
+            if (object.has("fechaPedido")) {
+                if (toSpanish && !object.has("fechaRecepcion")) {
+                    object.addProperty("fechaRecepcion", "");
+                } else if (!toSpanish && new JsonPrimitive("").equals(object.get("fechaRecepcion"))) {
+                    object.remove("fechaRecepcion");
+                }
+            }
             String[] fields = {"tipoMovimiento", "estado", "vendedor", "tipoPago"};
             String[] english = {"ENTRY", "EXIT", "PENDING", "RECEIVED", "OWNER", "EMPLOYEE", "CASH", "CREDIT"};
             String[] spanish = {"ENTRADA", "SALIDA", "PENDIENTE", "RECIBIDO", "PROPIETARIO", "EMPLEADO", "CONTADO", "CREDITO"};

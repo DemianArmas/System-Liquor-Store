@@ -3,11 +3,12 @@ package ec.edu.espe.systemliquorstore.controller;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.ProductFrame;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.math.BigInteger;
+import java.time.LocalDate;
 import java.util.List;
 
 public final class ProductFrameController {
@@ -64,7 +65,7 @@ public final class ProductFrameController {
     public void registerProduct() {
         String code = view.productCode();
         String name = view.productName();
-        String date = view.date().trim();
+        LocalDate date = Validation.parseDate(view.date());
         if (!Validation.isText(code) || !Validation.isText(name)) {
             ViewDialogs.warn(view, "El código y el nombre del producto son obligatorios.");
             return;

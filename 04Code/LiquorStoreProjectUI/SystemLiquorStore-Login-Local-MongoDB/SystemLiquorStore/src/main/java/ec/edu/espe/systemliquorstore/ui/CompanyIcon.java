@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -10,13 +10,13 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
 
-final class CompanyIcon {
+public final class CompanyIcon {
     private static final List<Image> ICONS = loadIcons();
 
     private CompanyIcon() {
     }
 
-    static void apply(Window window) {
+    public static void apply(Window window) {
         window.setIconImages(ICONS);
     }
 

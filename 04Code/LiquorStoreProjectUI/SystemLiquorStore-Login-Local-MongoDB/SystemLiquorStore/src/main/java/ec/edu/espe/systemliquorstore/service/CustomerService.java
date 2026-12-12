@@ -4,6 +4,7 @@ import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.CustomerPayment;
 import ec.edu.espe.systemliquorstore.model.StoreData;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -56,7 +57,7 @@ public class CustomerService {
         return customer.getOutstandingBalance(data.getSales(), data.getPayments());
     }
 
-    public CustomerPayment registerPayment(int customerId, String date, double amount) {
+    public CustomerPayment registerPayment(int customerId, LocalDate date, double amount) {
         Customer customer = requireCustomer(customerId);
         IntStream storedPaymentIds = data.getPayments().stream().mapToInt(CustomerPayment::getPaymentId);
         int paymentId = Identifiers.nextAfter(IntStream.concat(storedPaymentIds, IntStream.of(lastAssignedPaymentId)));

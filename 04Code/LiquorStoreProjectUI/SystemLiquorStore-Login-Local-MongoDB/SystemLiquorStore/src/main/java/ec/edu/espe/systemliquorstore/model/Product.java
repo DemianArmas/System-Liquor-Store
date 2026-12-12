@@ -2,7 +2,8 @@ package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Locale;
 
 public class Product {
@@ -75,7 +76,7 @@ public class Product {
         sellingPrice = price;
     }
 
-    public StockMovement createStockMovement(int id, String date, String type, int quantity) {
+    public StockMovement createStockMovement(int id, LocalDate date, String type, int quantity) {
         StockMovement movement = new StockMovement(id, date, productCode, type, quantity);
         if ("EXIT".equals(movement.getMovementType()) && quantity > stock) {
             throw new IllegalArgumentException("La salida supera el inventario disponible.");
@@ -83,7 +84,7 @@ public class Product {
         return movement;
     }
 
-    public int getUnitsSold(ArrayList<Sale> sales, String startDate, String endDate) {
+    public int getUnitsSold(List<Sale> sales, LocalDate startDate, LocalDate endDate) {
         if (sales == null || !Validation.isValidDate(startDate)
                 || !Validation.isValidDate(endDate) || startDate.compareTo(endDate) > 0) {
             throw new IllegalArgumentException("Revise la lista de ventas y el intervalo de fechas.");

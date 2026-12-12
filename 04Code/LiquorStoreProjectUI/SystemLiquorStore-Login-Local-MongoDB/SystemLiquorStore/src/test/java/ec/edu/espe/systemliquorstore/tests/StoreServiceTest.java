@@ -3,6 +3,7 @@ package ec.edu.espe.systemliquorstore.tests;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.*;
 import ec.edu.espe.systemliquorstore.service.StoreService;
+import java.time.LocalDate;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -56,7 +57,7 @@ public class StoreServiceTest {
         Supplier supplier = new Supplier(1, "Distribuidora", "0991234567");
         service.addProduct(product);
         service.addSupplier(supplier);
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         order.addProduct(product, 2);
         data.getOrders().add(order);
 

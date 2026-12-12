@@ -1,18 +1,18 @@
 package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
-import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
+import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.time.LocalDate;
 
 public class Sale {
     @SerializedName(value = "idVenta", alternate = {"saleId"})
     private int saleId;
     @SerializedName(value = "fecha", alternate = {"date", "saleDate"})
-    private String date;
+    private LocalDate date;
     @SerializedName(value = "vendedor", alternate = {"seller"})
     private String seller;
     @SerializedName(value = "tipoPago", alternate = {"paymentType"})
@@ -20,7 +20,7 @@ public class Sale {
     @SerializedName(value = "idCliente", alternate = {"customerId"})
     private int customerId;
     @SerializedName(value = "detalles", alternate = {"items", "saleItems"})
-    private ArrayList<SaleItem> items;
+    private List<SaleItem> items;
     @SerializedName("subtotal")
     private double subtotal;
     @SerializedName(value = "porcentajeDescuento", alternate = {"discountPercentage"})
@@ -38,7 +38,7 @@ public class Sale {
         this.items = new ArrayList<>();
     }
 
-    public Sale(int saleId, String date, String seller, String paymentType) {
+    public Sale(int saleId, LocalDate date, String seller, String paymentType) {
         if (saleId <= 0 || !Validation.isValidDate(date)
                 || !Validation.isText(seller) || !Validation.isText(paymentType)) {
             throw new IllegalArgumentException("Los datos de la venta no son validos.");
@@ -54,7 +54,7 @@ public class Sale {
         this.seller = selectedSeller;
         this.paymentType = selectedPaymentType;
         this.customerId = 0;
-        this.items = new ArrayList<SaleItem>();
+        this.items = new ArrayList<>();
         this.subtotal = 0;
         this.discountPercentage = 0;
         this.discountAmount = 0;
@@ -63,7 +63,7 @@ public class Sale {
         this.completed = false;
     }
 
-    public static Sale restoreCompleted(int saleId, String date, String seller, String paymentType,
+    public static Sale restoreCompleted(int saleId, LocalDate date, String seller, String paymentType,
             int customerId, List<SaleItem> items, double subtotal, double discountPercentage,
             double discountAmount, double totalAmount, boolean ageVerified) {
         Sale sale = new Sale();
@@ -168,26 +168,23 @@ public class Sale {
         return Validation.roundMoney((calculateGrossProfit() / currentTotal) * 100.0);
     }
 
-     public int calculateAge(String birthDate) {
-        String value = birthDate == null ? "" : birthDate.trim();
-        if (!Validation.isValidDate(value)) {
+     public int calculateAge(LocalDate birthDate) {
+        if (!Validation.isValidDate(birthDate)) {
             throw new IllegalArgumentException("La fecha de nacimiento no es válida.");
         }
-        LocalDate birth = LocalDate.parse(value);
-        LocalDate saleDate = LocalDate.parse(date);
-        if (birth.isAfter(saleDate)) {
+        if (birthDate.isAfter(date)) {
             throw new IllegalArgumentException("El nacimiento no puede ser posterior a la venta.");
         }
-        int age = saleDate.getYear() - birth.getYear();
-        if (saleDate.getMonthValue() < birth.getMonthValue()
-                || (saleDate.getMonthValue() == birth.getMonthValue()
-                && saleDate.getDayOfMonth() < birth.getDayOfMonth())) {
+        int age = date.getYear() - birthDate.getYear();
+        if (date.getMonthValue() < birthDate.getMonthValue()
+                || (date.getMonthValue() == birthDate.getMonthValue()
+                && date.getDayOfMonth() < birthDate.getDayOfMonth())) {
             age--;
         }
         return age;
     }
 
-    public void confirmAge(String birthDate) {
+    public void confirmAge(LocalDate birthDate) {
         requireDraft();
         ageVerified = false;
         if (calculateAge(birthDate) < 18) {
@@ -196,7 +193,7 @@ public class Sale {
         ageVerified = true;
     }
 
-    public void complete(ArrayList<Product> products, ArrayList<StockMovement> movements) {
+    public void complete(List<Product> products, List<StockMovement> movements) {
         requireDraft();
         if (!isValid()) {
             throw new BusinessRuleException("Revise los productos, el total, el cliente y la verificacion de edad antes de completar la venta.");
@@ -204,7 +201,7 @@ public class Sale {
         if (products == null || movements == null) {
             throw new IllegalArgumentException("No se encontraron los registros de productos o movimientos.");
         }
-        ArrayList<Product> selectedProducts = new ArrayList<Product>();
+        List<Product> selectedProducts = new ArrayList<>();
         for (SaleItem item : items) {
             Product selectedProduct = null;
             for (Product product : products) {
@@ -250,7 +247,7 @@ public class Sale {
         if (maximumId + selectedProducts.size() > Integer.MAX_VALUE) {
             throw new BusinessRuleException("No se pueden generar mas identificadores de movimiento.");
         }
-        ArrayList<StockMovement> newMovements = new ArrayList<StockMovement>();
+        List<StockMovement> newMovements = new ArrayList<>();
         int nextId = (int) maximumId;
         for (Product product : selectedProducts) {
             nextId++;
@@ -328,7 +325,7 @@ public class Sale {
         return saleId;
     }
 
-    public String getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
@@ -344,8 +341,8 @@ public class Sale {
         return customerId;
     }
 
-    public ArrayList<SaleItem> getItems() {
-        return new ArrayList<SaleItem>(items);
+    public List<SaleItem> getItems() {
+        return new ArrayList<>(items);
     }
 
     public double getSubtotal() {

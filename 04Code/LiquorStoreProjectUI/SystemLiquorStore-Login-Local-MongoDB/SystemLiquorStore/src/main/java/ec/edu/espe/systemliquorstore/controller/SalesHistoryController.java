@@ -3,13 +3,14 @@ package ec.edu.espe.systemliquorstore.controller;
 import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import ec.edu.espe.systemliquorstore.view.SalesHistoryView;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.awt.Component;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import javax.swing.JFrame;
 
@@ -17,7 +18,7 @@ public final class SalesHistoryController {
 
     private final StoreController store;
     private final ApplicationServices services;
-    private String activeSalesDate = "";
+    private LocalDate activeSalesDate;
     private JFrame parent;
     private SalesHistoryView view;
     private Runnable onSaleDeleted;
@@ -57,7 +58,7 @@ public final class SalesHistoryController {
 
     void refresh() {
         view.clearSales();
-        displayedSales = activeSalesDate.isBlank()
+        displayedSales = activeSalesDate == null
                 ? store.getCompletedSales()
                 : store.getCompletedSalesByDate(activeSalesDate);
         for (Sale sale : displayedSales) {
@@ -78,7 +79,7 @@ public final class SalesHistoryController {
     }
 
     public void searchByDate() {
-        String date = view.searchDate().trim();
+        LocalDate date = Validation.parseDate(view.searchDate());
         if (!Validation.isValidDate(date)) {
             ViewDialogs.warn(parent, "Ingrese una fecha válida con formato YYYY-MM-DD.");
             return;
@@ -91,7 +92,7 @@ public final class SalesHistoryController {
     }
 
     public void clearSearch() {
-        activeSalesDate = "";
+        activeSalesDate = null;
         view.clearSearchDate();
         refresh();
         view.clearDetails("Seleccione una venta para ver sus datos completos.");

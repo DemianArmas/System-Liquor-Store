@@ -1,7 +1,7 @@
 package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;

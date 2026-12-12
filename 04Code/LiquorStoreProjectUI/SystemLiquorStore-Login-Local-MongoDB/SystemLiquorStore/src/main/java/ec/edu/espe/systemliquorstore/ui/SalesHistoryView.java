@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import ec.edu.espe.systemliquorstore.controller.SalesHistoryController;
 import ec.edu.espe.systemliquorstore.model.Sale;
@@ -23,7 +23,7 @@ public final class SalesHistoryView {
     private final JButton invoiceButton;
     private final JButton deleteButton;
 
-    SalesHistoryView(JTextField searchDate, JTable sales, JTable details, JTextArea summary,
+    public SalesHistoryView(JTextField searchDate, JTable sales, JTable details, JTextArea summary,
             JButton search, JButton clear, JButton invoice, JButton delete) {
         this.searchDate = searchDate;
         this.sales = sales;

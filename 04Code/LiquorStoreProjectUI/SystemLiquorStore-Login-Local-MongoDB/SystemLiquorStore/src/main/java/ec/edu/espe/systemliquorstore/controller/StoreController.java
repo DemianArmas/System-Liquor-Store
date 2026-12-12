@@ -15,6 +15,7 @@ import ec.edu.espe.systemliquorstore.service.InvoiceService;
 import ec.edu.espe.systemliquorstore.service.ReportService;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 
 public final class StoreController {
@@ -34,7 +35,7 @@ public final class StoreController {
         return services.store().findProduct(code);
     }
 
-    public void registerProduct(Product product, String date) {
+    public void registerProduct(Product product, LocalDate date) {
         services.inventory().registerProduct(product, date);
     }
 
@@ -98,7 +99,7 @@ public final class StoreController {
         return services.customers().getOutstandingBalance(id);
     }
 
-    public CustomerPayment registerPayment(int id, String date, double amount) {
+    public CustomerPayment registerPayment(int id, LocalDate date, double amount) {
         return services.customers().registerPayment(id, date, amount);
     }
 
@@ -106,11 +107,11 @@ public final class StoreController {
         return services.customers().getPayments();
     }
 
-    public Product registerEntry(String code, int quantity, String date) {
+    public Product registerEntry(String code, int quantity, LocalDate date) {
         return services.inventory().registerEntry(code, quantity, date);
     }
 
-    public Product registerExit(String code, int quantity, String date) {
+    public Product registerExit(String code, int quantity, LocalDate date) {
         return services.inventory().registerExit(code, quantity, date);
     }
 
@@ -122,11 +123,11 @@ public final class StoreController {
         return services.inventory().getLowStockProducts();
     }
 
-    public PurchaseOrder registerOrder(int supplierId, String date, List<PurchaseOrderItem> items) {
+    public PurchaseOrder registerOrder(int supplierId, LocalDate date, List<PurchaseOrderItem> items) {
         return services.purchaseOrders().registerOrder(supplierId, date, items);
     }
 
-    public void receiveOrder(int id, String date) {
+    public void receiveOrder(int id, LocalDate date) {
         services.purchaseOrders().receiveOrder(id, date);
     }
 
@@ -134,7 +135,7 @@ public final class StoreController {
         return services.purchaseOrders().getOrders();
     }
 
-    public Sale createDraftSale(String date, String seller, String paymentType, Integer customerId) {
+    public Sale createDraftSale(LocalDate date, String seller, String paymentType, Integer customerId) {
         return services.sales().createDraftSale(date, seller, paymentType, customerId);
     }
 
@@ -150,7 +151,7 @@ public final class StoreController {
         return services.sales().getCompletedSales();
     }
 
-    public List<Sale> getCompletedSalesByDate(String date) {
+    public List<Sale> getCompletedSalesByDate(LocalDate date) {
         return services.sales().getCompletedSalesByDate(date);
     }
 
@@ -162,47 +163,47 @@ public final class StoreController {
         return invoiceService.generate(sale, customerName, Path.of("reports", "invoices"));
     }
 
-    public DailyCashRecord openCash(String date, double amount) {
+    public DailyCashRecord openCash(LocalDate date, double amount) {
         return services.dailyCash().openCash(date, amount);
     }
 
-    public DailyCashRecord findCashByDate(String date) {
+    public DailyCashRecord findCashByDate(LocalDate date) {
         return services.dailyCash().findByDate(date);
     }
 
-    public CashExpense addExpense(String date, String description, double amount) {
+    public CashExpense addExpense(LocalDate date, String description, double amount) {
         return services.dailyCash().addExpense(date, description, amount);
     }
 
-    public void recordCashCount(String date, double amount) {
+    public void recordCashCount(LocalDate date, double amount) {
         services.dailyCash().recordCount(date, amount);
     }
 
-    public double expectedCash(String date) {
+    public double expectedCash(LocalDate date) {
         return services.dailyCash().calculateExpectedCash(date);
     }
 
-    public double cashDifference(String date) {
+    public double cashDifference(LocalDate date) {
         return services.dailyCash().calculateDifference(date);
     }
 
-    public double cashSales(String date) {
+    public double cashSales(LocalDate date) {
         return services.dailyCash().getCashSalesTotalForDate(date);
     }
 
-    public double customerPayments(String date) {
+    public double customerPayments(LocalDate date) {
         return services.dailyCash().getCustomerPaymentsTotalForDate(date);
     }
 
-    public ReportService.PeriodSummary summarizePeriod(String start, String end) {
+    public ReportService.PeriodSummary summarizePeriod(LocalDate start, LocalDate end) {
         return services.reports().summarizePeriod(start, end);
     }
 
-    public List<ReportService.BestSellerRow> getBestSellers(String start, String end) {
+    public List<ReportService.BestSellerRow> getBestSellers(LocalDate start, LocalDate end) {
         return services.reports().getBestSellers(start, end);
     }
 
-    public Path exportPdf(ReportService.PdfType type, String dir, String start, String end) throws IOException {
+    public Path exportPdf(ReportService.PdfType type, String dir, LocalDate start, LocalDate end) throws IOException {
         return services.reports().exportPdf(type, dir, start, end);
     }
 
@@ -210,7 +211,7 @@ public final class StoreController {
         return services.reports().exportInventoryCsv(dir);
     }
 
-    public Path exportSalesCsv(String dir, String start, String end) throws IOException {
+    public Path exportSalesCsv(String dir, LocalDate start, LocalDate end) throws IOException {
         return services.reports().exportSalesCsv(dir, start, end);
     }
 

@@ -3,10 +3,11 @@ package ec.edu.espe.systemliquorstore.controller;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.DailyCashRecord;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.DailyCashFrame;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
+import java.time.LocalDate;
 
 public final class DailyCashFrameController {
 
@@ -34,12 +35,12 @@ public final class DailyCashFrameController {
     }
 
     public void refresh() {
-        String selectedDate = view.date().trim();
+        LocalDate selectedDate = Validation.parseDate(view.date());
         DailyCashRecord record = store.findCashByDate(selectedDate);
         double sales = store.cashSales(selectedDate);
         double payments = store.customerPayments(selectedDate);
         if (record == null) {
-            view.showClosedCash(selectedDate, sales, payments);
+            view.showClosedCash(view.date().trim(), sales, payments);
             return;
         }
         double expected = store.expectedCash(selectedDate);
@@ -55,7 +56,7 @@ public final class DailyCashFrameController {
     }
 
     private boolean actionOpenCash() {
-        String selectedDate = view.date().trim();
+        LocalDate selectedDate = Validation.parseDate(view.date());
         if (!Validation.isValidDate(selectedDate)) {
             ViewDialogs.warn(view, "Ingrese una fecha válida (YYYY-MM-DD).");
             return false;
@@ -77,7 +78,11 @@ public final class DailyCashFrameController {
     }
 
     public void addExpense() {
-        String selectedDate = view.date().trim();
+        LocalDate selectedDate = Validation.parseDate(view.date());
+        if (!Validation.isValidDate(selectedDate)) {
+            ViewDialogs.warn(view, "Ingrese una fecha válida (YYYY-MM-DD).");
+            return;
+        }
         if (!Validation.isText(view.description())) {
             ViewDialogs.warn(view, "La descripción del gasto es obligatoria.");
             return;
@@ -99,7 +104,11 @@ public final class DailyCashFrameController {
     }
 
     public void recordCount() {
-        String selectedDate = view.date().trim();
+        LocalDate selectedDate = Validation.parseDate(view.date());
+        if (!Validation.isValidDate(selectedDate)) {
+            ViewDialogs.warn(view, "Ingrese una fecha válida (YYYY-MM-DD).");
+            return;
+        }
         try {
             double amount = Double.parseDouble(view.countedCash().trim());
             if (!ViewDialogs.confirm(view, "¿Registrar conteo físico de " + Formatting.money(amount) + " para " + selectedDate + "?")) {

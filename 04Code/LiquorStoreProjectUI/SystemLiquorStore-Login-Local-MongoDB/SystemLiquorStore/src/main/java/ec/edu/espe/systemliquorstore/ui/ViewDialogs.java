@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import java.awt.Component;
 import java.io.File;

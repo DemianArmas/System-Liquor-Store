@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
@@ -34,20 +35,20 @@ public class CsvReportTest {
         StoreData data = new StoreData();
         Product product = new Product("P1", "Vino", 5, 10, 10, 2);
         data.getProducts().add(product);
-        Sale sale = new Sale(1, "2026-10-25", "OWNER", "CASH");
+        Sale sale = new Sale(1, LocalDate.parse("2026-10-25"), "OWNER", "CASH");
         sale.addProduct(product, 2);
         sale.applyDiscount(10);
-        sale.confirmAge("1990-01-01");
+        sale.confirmAge(LocalDate.parse("1990-01-01"));
         sale.complete(data.getProducts(), data.getMovements());
         data.getSales().add(sale);
         CsvReport report = new CsvReport(temporaryFolder.newFolder().toString());
 
-        Path file = report.exportSales(data, "2026-10-25", "2026-10-25");
+        Path file = report.exportSales(data, LocalDate.parse("2026-10-25"), LocalDate.parse("2026-10-25"));
         String csv = Files.readString(file, StandardCharsets.UTF_8);
 
         assertTrue(csv.contains("\"20.00\",\"2.00\",\"18.00\",\"8.00\""));
         assertTrue(csv.contains("\"Propietario\",\"Contado\""));
-        report.exportSales(data, "2026-10-01", "2026-10-24");
+        report.exportSales(data, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-24"));
         assertEquals(1, Files.readAllLines(file, StandardCharsets.UTF_8).size());
     }
 
@@ -56,7 +57,7 @@ public class CsvReportTest {
         CsvReport report = new CsvReport(temporaryFolder.newFolder().toString());
 
         assertThrows(IllegalArgumentException.class,
-                () -> report.exportSales(new StoreData(), "2026-10-25", "2026-10-01"));
+                () -> report.exportSales(new StoreData(), LocalDate.parse("2026-10-25"), LocalDate.parse("2026-10-01")));
     }
 
     @Test

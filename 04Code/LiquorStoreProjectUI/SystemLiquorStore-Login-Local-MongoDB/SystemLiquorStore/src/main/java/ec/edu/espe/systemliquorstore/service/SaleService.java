@@ -4,10 +4,12 @@ import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Customer;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.Sale;
-import ec.edu.espe.systemliquorstore.model.StoreData;
 import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.model.StoreData;
 import ec.edu.espe.systemliquorstore.persistence.MongoSalesRepository;
 import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -38,7 +40,7 @@ public class SaleService {
                 : new SaleService(data, storeService, salesRepository, roleId);
     }
 
-    public Sale createDraftSale(String date, String seller, String paymentType, Integer customerId) {
+    public Sale createDraftSale(LocalDate date, String seller, String paymentType, Integer customerId) {
         String effectiveSeller = "seller".equals(roleId) ? "EMPLOYEE" : seller;
         int highestId = data.getSales().stream().mapToInt(Sale::getSaleId).max().orElse(0);
         if (salesRepository != null) highestId = Math.max(highestId, salesRepository.highestSaleId());
@@ -113,12 +115,12 @@ public class SaleService {
                 .collect(Collectors.toList());
     }
 
-    public List<Sale> getCompletedSalesByDate(String date) {
+    public List<Sale> getCompletedSalesByDate(LocalDate date) {
         if (!Validation.isValidDate(date)) {
             throw new BusinessRuleException("Ingrese una fecha válida con formato YYYY-MM-DD.");
         }
         return data.getSales().stream()
-                .filter(sale -> sale.isCompleted() && sale.getDate().equals(date.trim()))
+                .filter(sale -> sale.isCompleted() && sale.getDate().equals(date))
                 .collect(Collectors.toList());
     }
 
@@ -136,7 +138,7 @@ public class SaleService {
                     + "Revise primero el saldo y los pagos registrados.");
         }
 
-        List<SaleItem> applied = new java.util.ArrayList<>();
+        List<SaleItem> applied = new ArrayList<>();
         try {
             for (SaleItem item : sale.getItems()) {
                 Product product = storeService.findProduct(item.getProductCode());

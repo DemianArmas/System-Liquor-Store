@@ -5,6 +5,7 @@ import ec.edu.espe.systemliquorstore.model.PurchaseOrder;
 import ec.edu.espe.systemliquorstore.model.PurchaseOrderItem;
 import ec.edu.espe.systemliquorstore.model.StoreData;
 import ec.edu.espe.systemliquorstore.model.Supplier;
+import java.time.LocalDate;
 import java.util.List;
 
 public class PurchaseOrderService {
@@ -16,7 +17,7 @@ public class PurchaseOrderService {
         this.storeService = storeService;
     }
 
-    public PurchaseOrder registerOrder(int supplierId, String date, List<PurchaseOrderItem> items) {
+    public PurchaseOrder registerOrder(int supplierId, LocalDate date, List<PurchaseOrderItem> items) {
         if (items.isEmpty()) {
             throw new BusinessRuleException("El pedido necesita al menos un producto.");
         }
@@ -28,7 +29,7 @@ public class PurchaseOrderService {
         return order;
     }
 
-    public void receiveOrder(int orderId, String date) {
+    public void receiveOrder(int orderId, LocalDate date) {
         requireOrder(orderId).receive(data.getProducts(), data.getMovements(), date);
     }
 

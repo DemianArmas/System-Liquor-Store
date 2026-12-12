@@ -2,6 +2,8 @@ package ec.edu.espe.systemliquorstore.tests;
 
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.StockMovement;
+import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
@@ -52,18 +54,18 @@ public class US002LowStockAlertTest {
     @Test
     public void testUS002Case05MovementRejectsZeroId() {
         assertThrows(IllegalArgumentException.class,
-                () -> new StockMovement(0, "2026-10-24", "WHI01", "ENTRY", 1));
+                () -> new StockMovement(0, LocalDate.parse("2026-10-24"), "WHI01", "ENTRY", 1));
     }
 
     @Test
     public void testUS002Case06MovementRejectsZeroQuantity() {
         assertThrows(IllegalArgumentException.class,
-                () -> new StockMovement(1, "2026-10-24", "WHI01", "ENTRY", 0));
+                () -> new StockMovement(1, LocalDate.parse("2026-10-24"), "WHI01", "ENTRY", 0));
     }
 
     @Test
     public void testUS002Case07MovementNormalizesTypeAndCode() {
-        StockMovement movement = new StockMovement(1, "2026-10-24", " whi01 ", " exit ", 2);
+        StockMovement movement = new StockMovement(1, LocalDate.parse("2026-10-24"), " whi01 ", " exit ", 2);
 
         assertEquals("WHI01", movement.getProductCode());
         assertEquals("EXIT", movement.getMovementType());
@@ -72,13 +74,13 @@ public class US002LowStockAlertTest {
     @Test
     public void testUS002Case08MovementRejectsImpossibleDate() {
         assertThrows(IllegalArgumentException.class,
-                () -> new StockMovement(1, "2026-02-30", "WHI01", "ENTRY", 1));
+                () -> new StockMovement(1, Validation.parseDate("2026-02-30"), "WHI01", "ENTRY", 1));
     }
 
     @Test
     public void testUS002Case09FarFutureMovementDateIsRejected() {
         assertThrows(IllegalArgumentException.class,
-                () -> new StockMovement(1, "2999-12-31", "WHI01", "ENTRY", 1));
+                () -> new StockMovement(1, LocalDate.parse("2999-12-31"), "WHI01", "ENTRY", 1));
     }
 
     @Test
@@ -86,6 +88,6 @@ public class US002LowStockAlertTest {
         Product product = createProduct(5, 2);
 
         assertThrows(IllegalArgumentException.class,
-                () -> product.createStockMovement(1, "2026-10-24", "EXIT", 100));
+                () -> product.createStockMovement(1, LocalDate.parse("2026-10-24"), "EXIT", 100));
     }
 }

@@ -2,6 +2,7 @@ package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 
 public class Supplier {
     @SerializedName("idProveedor")
@@ -21,7 +22,7 @@ public class Supplier {
         }
     }
 
-    public PurchaseOrder createPurchaseOrder(int id, String date) {
+    public PurchaseOrder createPurchaseOrder(int id, LocalDate date) {
         return new PurchaseOrder(id, supplierId, date);
     }
 

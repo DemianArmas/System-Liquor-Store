@@ -4,10 +4,11 @@ import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.StockMovement;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.InventoryFrame;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
+import java.time.LocalDate;
 
 public final class InventoryFrameController {
 
@@ -55,7 +56,7 @@ public final class InventoryFrameController {
 
     private void registerMovement(boolean entry) {
         String code = view.selectedCode();
-        String movementDate = view.date().trim();
+        LocalDate movementDate = Validation.parseDate(view.date());
         if (code == null) {
             ViewDialogs.warn(view, "Seleccione un producto registrado.");
             return;

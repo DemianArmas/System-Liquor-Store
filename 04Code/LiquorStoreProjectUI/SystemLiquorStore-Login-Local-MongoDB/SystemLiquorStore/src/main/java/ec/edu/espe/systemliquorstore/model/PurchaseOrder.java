@@ -1,9 +1,11 @@
 package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
-import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
+import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 public class PurchaseOrder {
     @SerializedName("idPedido")
@@ -11,15 +13,15 @@ public class PurchaseOrder {
     @SerializedName("idProveedor")
     private int supplierId;
     @SerializedName("fechaPedido")
-    private String orderDate;
+    private LocalDate orderDate;
     @SerializedName("estado")
     private String status;
     @SerializedName("fechaRecepcion")
-    private String receivedDate;
+    private LocalDate receivedDate;
     @SerializedName("detalles")
-    private ArrayList<PurchaseOrderItem> items;
+    private List<PurchaseOrderItem> items;
 
-    public PurchaseOrder(int orderId, int supplierId, String orderDate) {
+    public PurchaseOrder(int orderId, int supplierId, LocalDate orderDate) {
         if (orderId <= 0 || supplierId <= 0 || !Validation.isValidDate(orderDate)) {
             throw new IllegalArgumentException("Revise el identificador, proveedor y fecha del pedido.");
         }
@@ -27,8 +29,7 @@ public class PurchaseOrder {
         this.supplierId = supplierId;
         this.orderDate = orderDate;
         status = "PENDING";
-        receivedDate = "";
-        items = new ArrayList<PurchaseOrderItem>();
+        items = new ArrayList<>();
     }
 
     public PurchaseOrderItem addProduct(Product product, int quantity) {
@@ -43,7 +44,7 @@ public class PurchaseOrder {
         return item;
     }
 
-    public void receive(ArrayList<Product> products, ArrayList<StockMovement> movements, String date) {
+    public void receive(List<Product> products, List<StockMovement> movements, LocalDate date) {
         if (!isPending()) {
             throw new BusinessRuleException("Este pedido ya fue recibido y no puede aumentar el inventario otra vez.");
         }
@@ -54,7 +55,7 @@ public class PurchaseOrder {
                 || date.compareTo(orderDate) < 0) {
             throw new IllegalArgumentException("Revise el inventario y la fecha de recepcion del pedido.");
         }
-        ArrayList<Product> affectedProducts = new ArrayList<Product>();
+        List<Product> affectedProducts = new ArrayList<>();
         for (PurchaseOrderItem item : items) {
             Product product = findProduct(products, item.getProductCode());
             if (product == null || !product.isValid()) {
@@ -82,7 +83,7 @@ public class PurchaseOrder {
         if ((long) largestId + affectedProducts.size() > Integer.MAX_VALUE) {
             throw new BusinessRuleException("No quedan identificadores disponibles para registrar la recepcion.");
         }
-        ArrayList<StockMovement> newMovements = new ArrayList<StockMovement>();
+        List<StockMovement> newMovements = new ArrayList<>();
         int nextId = largestId;
         for (Product product : affectedProducts) {
             nextId++;
@@ -107,7 +108,7 @@ public class PurchaseOrder {
             return false;
         }
         if (status.equals("PENDING")) {
-            if (!receivedDate.isEmpty()) {
+            if (receivedDate != null) {
                 return false;
             }
         } else if (status.equals("RECEIVED")) {
@@ -125,7 +126,7 @@ public class PurchaseOrder {
         return true;
     }
 
-    private Product findProduct(ArrayList<Product> products, String productCode) {
+    private Product findProduct(List<Product> products, String productCode) {
         Product found = null;
         for (Product product : products) {
             if (product == null) {
@@ -162,7 +163,7 @@ public class PurchaseOrder {
         return supplierId;
     }
 
-    public String getOrderDate() {
+    public LocalDate getOrderDate() {
         return orderDate;
     }
 
@@ -170,11 +171,11 @@ public class PurchaseOrder {
         return status;
     }
 
-    public String getReceivedDate() {
+    public LocalDate getReceivedDate() {
         return receivedDate;
     }
 
-    public ArrayList<PurchaseOrderItem> getItems() {
-        return new ArrayList<PurchaseOrderItem>(items);
+    public List<PurchaseOrderItem> getItems() {
+        return new ArrayList<>(items);
     }
 }

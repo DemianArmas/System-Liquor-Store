@@ -4,6 +4,7 @@ import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.StockMovement;
 import ec.edu.espe.systemliquorstore.model.StoreData;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -19,7 +20,7 @@ public class InventoryService {
         this.storeService = storeService;
     }
 
-    public void registerProduct(Product product, String date) {
+    public void registerProduct(Product product, LocalDate date) {
         if (product.getStock() == 0) {
             storeService.addProduct(product);
             return;
@@ -29,7 +30,7 @@ public class InventoryService {
         data.getMovements().add(initialMovement);
     }
 
-    public Product registerEntry(String productCode, int quantity, String date) {
+    public Product registerEntry(String productCode, int quantity, LocalDate date) {
         Product product = requireProduct(productCode);
         StockMovement movement = createMovement(product, date, ENTRY, quantity);
         product.increaseStock(quantity);
@@ -38,7 +39,7 @@ public class InventoryService {
         return product;
     }
 
-    public Product registerExit(String productCode, int quantity, String date) {
+    public Product registerExit(String productCode, int quantity, LocalDate date) {
         Product product = requireProduct(productCode);
         StockMovement movement = createMovement(product, date, EXIT, quantity);
         product.decreaseStock(quantity);
@@ -65,7 +66,7 @@ public class InventoryService {
         return product;
     }
 
-    private StockMovement createMovement(Product product, String date, String type, int quantity) {
+    private StockMovement createMovement(Product product, LocalDate date, String type, int quantity) {
         int movementId = Identifiers.nextAfter(
                 data.getMovements().stream().mapToInt(StockMovement::getMovementId));
         return product.createStockMovement(movementId, date, type, quantity);

@@ -1,13 +1,13 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import javax.swing.JComboBox;
 
-final class ComboSelection {
+public final class ComboSelection {
 
     private ComboSelection() {
     }
 
-    static String code(JComboBox<String> combo) {
+    public static String code(JComboBox<String> combo) {
         Object item = combo.getSelectedItem();
         if (item == null) {
             return null;
@@ -17,7 +17,7 @@ final class ComboSelection {
         return separator > 0 ? text.substring(0, separator).trim() : text.trim();
     }
 
-    static Integer id(JComboBox<String> combo) {
+    public static Integer id(JComboBox<String> combo) {
         String code = code(combo);
         try {
             return code == null ? null : Integer.valueOf(code);

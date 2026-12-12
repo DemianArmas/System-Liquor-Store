@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import java.math.BigInteger;
 import java.util.Comparator;
@@ -10,11 +10,11 @@ import javax.swing.SortOrder;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
-final class TableSorting {
+public final class TableSorting {
     private TableSorting() {
     }
 
-    static TableRowSorter<TableModel> install(JTable table, int... numericColumns) {
+    public static TableRowSorter<TableModel> install(JTable table, int... numericColumns) {
         TableRowSorter<TableModel> sorter = new TableRowSorter<>(table.getModel()) {
             @Override
             public void toggleSortOrder(int column) {
@@ -34,7 +34,7 @@ final class TableSorting {
         return sorter;
     }
 
-    static int compareProductCodes(String left, String right) {
+    public static int compareProductCodes(String left, String right) {
         boolean leftNumeric = left.matches("[0-9]+");
         boolean rightNumeric = right.matches("[0-9]+");
         if (leftNumeric != rightNumeric) return leftNumeric ? -1 : 1;
@@ -42,12 +42,12 @@ final class TableSorting {
         return left.compareToIgnoreCase(right);
     }
 
-    static void singleSelection(JTable table) {
+    public static void singleSelection(JTable table) {
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.getTableHeader().setReorderingAllowed(false);
     }
 
-    static void onSelection(JTable table, Runnable action) {
+    public static void onSelection(JTable table, Runnable action) {
         table.getSelectionModel().addListSelectionListener(event -> {
             if (!event.getValueIsAdjusting()) {
                 action.run();
@@ -55,12 +55,12 @@ final class TableSorting {
         });
     }
 
-    static Object selectedValue(JTable table, int column) {
+    public static Object selectedValue(JTable table, int column) {
         int row = selectedModelRow(table);
         return row < 0 ? null : table.getModel().getValueAt(row, column);
     }
 
-    static int selectedModelRow(JTable table) {
+    public static int selectedModelRow(JTable table) {
         int row = table.getSelectedRow();
         return row < 0 ? -1 : table.convertRowIndexToModel(row);
     }

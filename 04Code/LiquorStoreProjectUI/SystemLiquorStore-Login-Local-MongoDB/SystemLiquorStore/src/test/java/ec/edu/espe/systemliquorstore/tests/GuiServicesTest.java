@@ -6,6 +6,7 @@ import ec.edu.espe.systemliquorstore.model.PurchaseOrderItem;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.Supplier;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import java.time.LocalDate;
 import java.util.List;
 import org.junit.Before;
 import org.junit.Test;
@@ -13,7 +14,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 public class GuiServicesTest {
-    private static final String DATE = "2026-01-10";
+    private static final LocalDate DATE = LocalDate.parse("2026-01-10");
     private ApplicationServices services;
 
     @Before
@@ -83,7 +84,7 @@ public class GuiServicesTest {
         var seller = services.withRole("seller").sales();
         Sale sale = seller.createDraftSale(DATE, "OWNER", "CASH", null);
         seller.addProductToSale(sale, "A1", 1);
-        sale.confirmAge("2000-01-01");
+        sale.confirmAge(LocalDate.parse("2000-01-01"));
         seller.completeSale(sale);
 
         assertThrows(IllegalStateException.class, () -> seller.deleteSale(sale.getSaleId()));
@@ -102,12 +103,12 @@ public class GuiServicesTest {
 
         Sale cashSale = services.sales().createDraftSale(DATE, "OWNER", "CASH", null);
         services.sales().addProductToSale(cashSale, "A1", 1);
-        cashSale.confirmAge("2000-01-01");
+        cashSale.confirmAge(LocalDate.parse("2000-01-01"));
         services.sales().completeSale(cashSale);
 
         Sale creditSale = services.sales().createDraftSale(DATE, "EMPLOYEE", "CREDIT", customer.getCustomerId());
         services.sales().addProductToSale(creditSale, "A1", 1);
-        creditSale.confirmAge("1998-05-15");
+        creditSale.confirmAge(LocalDate.parse("1998-05-15"));
         services.sales().completeSale(creditSale);
 
         assertEquals(7.0, services.customers().getOutstandingBalance(customer.getCustomerId()), 0.001);

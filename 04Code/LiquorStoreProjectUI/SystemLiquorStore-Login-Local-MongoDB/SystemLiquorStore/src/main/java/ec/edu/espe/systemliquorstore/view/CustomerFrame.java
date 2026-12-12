@@ -2,6 +2,9 @@ package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.CustomerFrameController;
 import ec.edu.espe.systemliquorstore.model.Customer;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.CustomerPaymentsView;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
 
 public class CustomerFrame extends javax.swing.JFrame {
 

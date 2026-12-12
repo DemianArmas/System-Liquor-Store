@@ -1,6 +1,8 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.WelcomeFrameController;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
 import java.awt.Image;
 import java.net.URL;
 import javax.swing.ImageIcon;

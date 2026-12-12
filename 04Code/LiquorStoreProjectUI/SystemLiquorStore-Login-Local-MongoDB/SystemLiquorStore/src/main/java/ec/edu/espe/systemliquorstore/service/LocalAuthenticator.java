@@ -2,9 +2,9 @@ package ec.edu.espe.systemliquorstore.service;
 
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
-import javax.crypto.spec.PBEKeySpec;
 import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
+import javax.crypto.spec.PBEKeySpec;
 
 public final class LocalAuthenticator {
 
@@ -23,23 +23,27 @@ public final class LocalAuthenticator {
             return false;
         }
 
-        PBEKeySpec keySpec = new PBEKeySpec(
-                password,
-                Base64.getDecoder().decode(PASSWORD_SALT),
-                ITERATIONS,
-                KEY_LENGTH_BITS
-        );
+        return passwordMatches(password, PASSWORD_SALT, PASSWORD_HASH, ITERATIONS);
+    }
+
+    public static boolean passwordMatches(char[] password, String salt, String hash, int iterations) {
+        if (password == null || password.length == 0 || salt == null || hash == null || iterations < 100_000) {
+            return false;
+        }
+        PBEKeySpec keySpec = null;
         try {
-            byte[] candidateHash = SecretKeyFactory
-                    .getInstance("PBKDF2WithHmacSHA256")
-                    .generateSecret(keySpec)
-                    .getEncoded();
-            byte[] expectedHash = Base64.getDecoder().decode(PASSWORD_HASH);
-            return MessageDigest.isEqual(expectedHash, candidateHash);
+            keySpec = new PBEKeySpec(password, Base64.getDecoder().decode(salt), iterations, KEY_LENGTH_BITS);
+            byte[] candidate = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+                    .generateSecret(keySpec).getEncoded();
+            return MessageDigest.isEqual(Base64.getDecoder().decode(hash), candidate);
+        } catch (IllegalArgumentException exception) {
+            return false;
         } catch (GeneralSecurityException exception) {
-            throw new IllegalStateException("No se pudo validar el acceso local.", exception);
+            throw new IllegalStateException("Password verification failed.", exception);
         } finally {
-            keySpec.clearPassword();
+            if (keySpec != null) {
+                keySpec.clearPassword();
+            }
         }
     }
 }

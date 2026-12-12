@@ -2,7 +2,8 @@ package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.util.List;
 
 public class Customer {
     @SerializedName("idCliente")
@@ -25,13 +26,13 @@ public class Customer {
         setCedula(cedula);
     }
 
-    public Sale createCreditSale(int id, String date, String seller) {
+    public Sale createCreditSale(int id, LocalDate date, String seller) {
         Sale sale = new Sale(id, date, seller, "CREDIT");
         sale.assignCustomer(this);
         return sale;
     }
 
-    public double getOutstandingBalance(ArrayList<Sale> sales, ArrayList<CustomerPayment> payments) {
+    public double getOutstandingBalance(List<Sale> sales, List<CustomerPayment> payments) {
         if (sales == null || payments == null) {
             throw new IllegalArgumentException("Las listas de ventas y pagos son necesarias.");
         }
@@ -70,12 +71,12 @@ public class Customer {
         return balance;
     }
 
-    public CustomerPayment createPayment(int id, String date, double amount) {
+    public CustomerPayment createPayment(int id, LocalDate date, double amount) {
         return new CustomerPayment(id, customerId, date, amount);
     }
 
-    public void registerPayment(CustomerPayment payment, ArrayList<Sale> sales,
-            ArrayList<CustomerPayment> payments) {
+    public void registerPayment(CustomerPayment payment, List<Sale> sales,
+            List<CustomerPayment> payments) {
         if (payment == null || !payment.isValid() || payment.getCustomerId() != customerId) {
             throw new IllegalArgumentException("El pago debe ser valido y pertenecer al cliente seleccionado.");
         }

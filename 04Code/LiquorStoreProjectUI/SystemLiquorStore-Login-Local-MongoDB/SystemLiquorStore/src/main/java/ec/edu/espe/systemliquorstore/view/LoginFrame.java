@@ -1,6 +1,8 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.LoginController;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
 
 public class LoginFrame extends javax.swing.JFrame {
 

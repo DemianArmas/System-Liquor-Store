@@ -2,11 +2,13 @@ package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 public class DailyCashRecord {
     @SerializedName("fecha")
-    private String date;
+    private LocalDate date;
     @SerializedName("efectivoInicial")
     private double openingCash;
     @SerializedName("efectivoContado")
@@ -14,9 +16,9 @@ public class DailyCashRecord {
     @SerializedName("conteoRegistrado")
     private boolean cashCountRecorded;
     @SerializedName("gastos")
-    private ArrayList<CashExpense> expenses;
+    private List<CashExpense> expenses;
 
-    public DailyCashRecord(String date, double openingCash) {
+    public DailyCashRecord(LocalDate date, double openingCash) {
         if (!Validation.isValidDate(date) || !Validation.isMoney(openingCash) || openingCash < 0) {
             throw new IllegalArgumentException("La caja requiere una fecha valida y un saldo inicial no negativo con hasta dos decimales.");
         }
@@ -50,7 +52,7 @@ public class DailyCashRecord {
         return Validation.roundMoney(total);
     }
 
-    public double calculateExpectedCash(ArrayList<Sale> sales, ArrayList<CustomerPayment> payments) {
+    public double calculateExpectedCash(List<Sale> sales, List<CustomerPayment> payments) {
         if (sales == null || payments == null) {
             throw new IllegalArgumentException("Las listas de ventas y pagos son necesarias.");
         }
@@ -84,7 +86,7 @@ public class DailyCashRecord {
         return Validation.roundMoney(receipts - getTotalExpenses());
     }
 
-    public double calculateDifference(ArrayList<Sale> sales, ArrayList<CustomerPayment> payments) {
+    public double calculateDifference(List<Sale> sales, List<CustomerPayment> payments) {
         if (!cashCountRecorded) {
             throw new IllegalStateException("Primero debe registrar el dinero contado fisicamente.");
         }
@@ -118,7 +120,7 @@ public class DailyCashRecord {
         return true;
     }
 
-    public String getDate() {
+    public LocalDate getDate() {
         return date;
     }
 
@@ -134,7 +136,7 @@ public class DailyCashRecord {
         return cashCountRecorded;
     }
 
-    public ArrayList<CashExpense> getExpenses() {
+    public List<CashExpense> getExpenses() {
         return new ArrayList<>(expenses);
     }
 }

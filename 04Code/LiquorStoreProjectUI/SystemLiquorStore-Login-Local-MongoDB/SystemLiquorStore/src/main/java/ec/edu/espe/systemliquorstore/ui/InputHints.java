@@ -1,4 +1,4 @@
-package ec.edu.espe.systemliquorstore.view;
+package ec.edu.espe.systemliquorstore.ui;
 
 import java.awt.Component;
 import java.awt.Font;
@@ -6,25 +6,25 @@ import java.awt.Graphics;
 import java.awt.Insets;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import javax.swing.JComponent;
 import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
-import javax.swing.JComponent;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.text.JTextComponent;
 
-final class InputHints {
+public final class InputHints {
     private static final String PLACEHOLDER = InputHints.class.getName() + ".placeholder";
 
     private InputHints() {
     }
 
-    static void describe(JComponent component, String hint) {
+    public static void describe(JComponent component, String hint) {
         component.setToolTipText(hint);
         component.getAccessibleContext().setAccessibleDescription(hint);
     }
 
-    static void install(JTextComponent field, String placeholder, String hint) {
+    public static void install(JTextComponent field, String placeholder, String hint) {
         describe(field, hint);
         setPlaceholder(field, placeholder);
         field.setBorder(new HintBorder(field.getBorder()));
@@ -49,7 +49,7 @@ final class InputHints {
         });
     }
 
-    static void setPlaceholder(JTextComponent field, String placeholder) {
+    public static void setPlaceholder(JTextComponent field, String placeholder) {
         field.putClientProperty(PLACEHOLDER, placeholder);
         field.repaint();
     }

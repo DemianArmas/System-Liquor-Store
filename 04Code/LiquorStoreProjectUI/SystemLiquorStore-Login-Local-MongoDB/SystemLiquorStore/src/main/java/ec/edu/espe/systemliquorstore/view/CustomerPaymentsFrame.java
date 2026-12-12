@@ -1,6 +1,9 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.CustomerPaymentsController;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.CustomerPaymentsView;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;

@@ -13,7 +13,10 @@ import com.mongodb.client.result.DeleteResult;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.SaleItem;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import org.bson.Document;
 
@@ -53,7 +56,7 @@ public final class MongoSalesRepository implements AutoCloseable {
             }
             try {
                 result.add(Sale.restoreCompleted(id,
-                        string(header, "date", "fecha"),
+                        saleDate(header),
                         string(header, "seller", "vendedor"),
                         string(header, "paymentType", "tipoPago"),
                         integer(header, "customerId", "idCliente"), lines,
@@ -86,7 +89,7 @@ public final class MongoSalesRepository implements AutoCloseable {
         int id = sale.getSaleId();
         Document header = new Document("saleId", id)
                 .append("idVenta", id)
-                .append("date", sale.getDate())
+                .append("date", sale.getDate().toString())
                 .append("seller", sale.getSeller())
                 .append("paymentType", sale.getPaymentType())
                 .append("customerId", sale.getCustomerId())
@@ -166,6 +169,14 @@ public final class MongoSalesRepository implements AutoCloseable {
                 throw e;
             }
         }
+    }
+
+    private static LocalDate saleDate(Document header) {
+        Object date = value(header, "date", "fecha");
+        if (date instanceof Date timestamp) {
+            return timestamp.toInstant().atZone(ZoneOffset.UTC).toLocalDate();
+        }
+        return LocalDate.parse(string(header, "date", "fecha"));
     }
 
     private static Object value(Document d, String first, String second) {

@@ -6,6 +6,7 @@ import ec.edu.espe.systemliquorstore.model.StoreData;
 import ec.edu.espe.systemliquorstore.report.CsvReport;
 import ec.edu.espe.systemliquorstore.report.PdfReport;
 import ec.edu.espe.systemliquorstore.report.ReportRows;
+import java.time.LocalDate;
 import static ec.edu.espe.systemliquorstore.report.ReportRows.money;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.io.IOException;
@@ -38,7 +39,7 @@ public class ReportService {
         this.data = data;
     }
 
-    public PeriodSummary summarizePeriod(String startDate, String endDate) {
+    public PeriodSummary summarizePeriod(LocalDate startDate, LocalDate endDate) {
         validateDateRange(startDate, endDate);
         int count = 0;
         double salesTotal = 0.0;
@@ -56,7 +57,7 @@ public class ReportService {
         return new PeriodSummary(count, roundedSales, roundedProfit, margin);
     }
 
-    public List<BestSellerRow> getBestSellers(String startDate, String endDate) {
+    public List<BestSellerRow> getBestSellers(LocalDate startDate, LocalDate endDate) {
         validateDateRange(startDate, endDate);
         Map<String, int[]> unitsMap = new LinkedHashMap<>();
         Map<String, double[]> moneyMap = new LinkedHashMap<>();
@@ -99,7 +100,7 @@ public class ReportService {
         return new CsvReport(directory).exportInventory(data);
     }
 
-    public Path exportSalesCsv(String directory, String startDate, String endDate) throws IOException {
+    public Path exportSalesCsv(String directory, LocalDate startDate, LocalDate endDate) throws IOException {
         return new CsvReport(directory).exportSales(data, startDate, endDate);
     }
 
@@ -125,7 +126,7 @@ public class ReportService {
         }
     }
 
-    public Path exportPdf(PdfType type, String directory, String start, String end) throws IOException {
+    public Path exportPdf(PdfType type, String directory, LocalDate start, LocalDate end) throws IOException {
         boolean dated = type != PdfType.INVENTORY && type != PdfType.BALANCES;
         if (dated) {
             validateDateRange(start, end);
@@ -144,7 +145,7 @@ public class ReportService {
         };
     }
 
-    private Path exportPeriodPdf(String directory, String filename, String subtitle, String start, String end)
+    private Path exportPeriodPdf(String directory, String filename, String subtitle, LocalDate start, LocalDate end)
             throws IOException {
         var summary = summarizePeriod(start, end);
         subtitle += "  |  Ventas: " + summary.salesCount() + "  |  Ingresos: " + money(summary.totalSales())
@@ -160,7 +161,7 @@ public class ReportService {
     }
 
     private Path exportOperationsPdf(PdfType type, String directory, String filename, String subtitle,
-            String start, String end) throws IOException {
+            LocalDate start, LocalDate end) throws IOException {
         List<String[]> rows = new ArrayList<>();
         int[] widths;
         switch (type) {
@@ -170,7 +171,7 @@ public class ReportService {
                 for (var record : data.getCashRecords()) {
                     if (within(record.getDate(), start, end)) {
                         boolean counted = record.isCashCountRecorded();
-                        rows.add(new String[]{record.getDate(), money(record.getOpeningCash()),
+                        rows.add(new String[]{record.getDate().toString(), money(record.getOpeningCash()),
                                 money(record.getTotalExpenses()), money(record.calculateExpectedCash(data.getSales(), data.getPayments())),
                                 counted ? money(record.getCountedCash()) : "Pendiente",
                                 counted ? money(record.calculateDifference(data.getSales(), data.getPayments())) : "—"});
@@ -184,8 +185,8 @@ public class ReportService {
                     if (within(order.getOrderDate(), start, end)) {
                         for (var item : order.getItems()) {
                             rows.add(new String[]{Integer.toString(order.getOrderId()), Integer.toString(order.getSupplierId()),
-                                    order.getOrderDate(), order.isPending() ? "Pendiente" : "Recibida",
-                                    order.getReceivedDate(), item.getProductCode(), Integer.toString(item.getQuantity())});
+                                    order.getOrderDate().toString(), order.isPending() ? "Pendiente" : "Recibida",
+                                    order.isPending() ? "" : order.getReceivedDate().toString(), item.getProductCode(), Integer.toString(item.getQuantity())});
                         }
                     }
                 }
@@ -195,7 +196,7 @@ public class ReportService {
                 widths = new int[]{15, 18, 34, 17, 16};
                 for (var movement : data.getMovements()) {
                     if (within(movement.getDate(), start, end)) {
-                        rows.add(new String[]{Integer.toString(movement.getMovementId()), movement.getDate(),
+                        rows.add(new String[]{Integer.toString(movement.getMovementId()), movement.getDate().toString(),
                                 movement.getProductCode(), movement.getMovementType(), Integer.toString(movement.getQuantity())});
                     }
                 }
@@ -206,7 +207,7 @@ public class ReportService {
                 for (var payment : data.getPayments()) {
                     if (within(payment.getDate(), start, end)) {
                         rows.add(new String[]{Integer.toString(payment.getPaymentId()), Integer.toString(payment.getCustomerId()),
-                                payment.getDate(), money(payment.getAmount())});
+                                payment.getDate().toString(), money(payment.getAmount())});
                     }
                 }
             }
@@ -215,17 +216,15 @@ public class ReportService {
         return PdfReport.export(directory, filename, type.toString(), subtitle, rows, widths);
     }
 
-    private boolean within(String date, String start, String end) {
+    private boolean within(LocalDate date, LocalDate start, LocalDate end) {
         return date.compareTo(start) >= 0 && date.compareTo(end) <= 0;
     }
 
-    private boolean isInRange(Sale sale, String startDate, String endDate) {
-        return sale.isCompleted()
-                && sale.getDate().compareTo(startDate) >= 0
-                && sale.getDate().compareTo(endDate) <= 0;
+    private boolean isInRange(Sale sale, LocalDate startDate, LocalDate endDate) {
+        return sale.isCompleted() && within(sale.getDate(), startDate, endDate);
     }
 
-    private void validateDateRange(String startDate, String endDate) {
+    private void validateDateRange(LocalDate startDate, LocalDate endDate) {
         if (!Validation.isValidDate(startDate) || !Validation.isValidDate(endDate)
                 || startDate.compareTo(endDate) > 0) {
             throw new IllegalArgumentException("Revise el rango de fechas (formato YYYY-MM-DD y fecha inicial <= final).");

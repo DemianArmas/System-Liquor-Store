@@ -4,7 +4,10 @@ import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.PurchaseOrder;
 import ec.edu.espe.systemliquorstore.model.StockMovement;
 import ec.edu.espe.systemliquorstore.model.Supplier;
+import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import org.junit.Test;
 import static org.junit.Assert.*;
 
@@ -31,14 +34,14 @@ public class US003SupplierOrderTest {
     @Test public void testOrder3() {
         System.out.println("createOrder");
         Supplier supplier = new Supplier(1, "Distribuidora", "0999999999");
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         assertEquals("PENDING", order.getStatus());
     }
 
     @Test public void testOrder4() {
         System.out.println("addProductToOrder");
         Supplier supplier = new Supplier(1, "Distribuidora", "0999999999");
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         Product product = new Product("P001", "Ron", 10.0, 15.0, 5, 2);
         order.addProduct(product, 10);
         assertEquals(10, order.getItems().get(0).getQuantity());
@@ -47,13 +50,13 @@ public class US003SupplierOrderTest {
     @Test public void testOrder5() {
         System.out.println("receiveOrder");
         Supplier supplier = new Supplier(1, "Distribuidora", "0999999999");
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         Product product = new Product("P001", "Ron", 10.0, 15.0, 5, 2);
         order.addProduct(product, 10);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        order.receive(products, movements, "2026-10-26");
+        List<StockMovement> movements = new ArrayList<>();
+        order.receive(products, movements, LocalDate.parse("2026-10-26"));
         assertEquals("RECEIVED", order.getStatus());
         assertEquals(15, product.getStock());
     }
@@ -61,16 +64,16 @@ public class US003SupplierOrderTest {
     @Test public void testOrder6() {
         System.out.println("receiveOrderDateFail");
         Supplier supplier = new Supplier(1, "Distribuidora", "0999999999");
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         Product product = new Product("P001", "Ron", 10.0, 15.0, 5, 2);
         order.addProduct(product, 10);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
+        List<StockMovement> movements = new ArrayList<>();
         boolean expResult = true;
         boolean result = false;
         try {
-            order.receive(products, movements, "2026-10-24");
+            order.receive(products, movements, LocalDate.parse("2026-10-24"));
         } catch (IllegalArgumentException ex) {
             result = true;
         }
@@ -80,17 +83,17 @@ public class US003SupplierOrderTest {
     @Test public void testOrder7() {
         System.out.println("receiveOrderTwice");
         Supplier supplier = new Supplier(1, "Distribuidora", "0999999999");
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         Product product = new Product("P001", "Ron", 10.0, 15.0, 5, 2);
         order.addProduct(product, 10);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        order.receive(products, movements, "2026-10-26");
+        List<StockMovement> movements = new ArrayList<>();
+        order.receive(products, movements, LocalDate.parse("2026-10-26"));
         boolean expResult = true;
         boolean result = false;
         try {
-            order.receive(products, movements, "2026-10-27");
+            order.receive(products, movements, LocalDate.parse("2026-10-27"));
         } catch (IllegalStateException ex) {
             result = true;
         }
@@ -100,19 +103,19 @@ public class US003SupplierOrderTest {
     @Test public void testOrder8() {
         System.out.println("orderIsValid");
         assertThrows(IllegalArgumentException.class,
-                () -> new PurchaseOrder(-1, -1, "fecha-mala"));
+                () -> new PurchaseOrder(-1, -1, Validation.parseDate("fecha-mala")));
     }
 
     @Test public void testOrder9() {
         System.out.println("addProductToReceivedOrder");
         Supplier supplier = new Supplier(1, "Distribuidora", "0999999999");
-        PurchaseOrder order = supplier.createPurchaseOrder(1, "2026-10-25");
+        PurchaseOrder order = supplier.createPurchaseOrder(1, LocalDate.parse("2026-10-25"));
         Product product = new Product("P001", "Ron", 10.0, 15.0, 5, 2);
         order.addProduct(product, 10);
-        ArrayList<Product> products = new ArrayList<>();
+        List<Product> products = new ArrayList<>();
         products.add(product);
-        ArrayList<StockMovement> movements = new ArrayList<>();
-        order.receive(products, movements, "2026-10-26");
+        List<StockMovement> movements = new ArrayList<>();
+        order.receive(products, movements, LocalDate.parse("2026-10-26"));
         boolean expResult = true;
         boolean result = false;
         try {

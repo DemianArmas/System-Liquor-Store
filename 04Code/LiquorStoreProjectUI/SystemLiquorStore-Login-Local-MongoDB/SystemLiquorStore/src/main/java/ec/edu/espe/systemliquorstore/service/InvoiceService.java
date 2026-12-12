@@ -2,9 +2,9 @@ package ec.edu.espe.systemliquorstore.service;
 
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.report.PdfDocument;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import ec.edu.espe.systemliquorstore.report.PdfDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -19,7 +19,7 @@ public final class InvoiceService {
             throw new IllegalArgumentException("Solo se puede emitir factura para una venta completada.");
         }
         Files.createDirectories(outputDirectory);
-        String safeDate = sale.getDate().replaceAll("[^0-9-]", "");
+        String safeDate = sale.getDate().toString();
         Path target = outputDirectory.resolve("Factura_Venta_" + sale.getSaleId() + "_" + safeDate + ".pdf");
         List<PdfLine> lines = invoiceLines(sale, customerName);
         Files.write(target, createPdf(lines));

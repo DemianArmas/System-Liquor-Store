@@ -2,6 +2,7 @@ package ec.edu.espe.systemliquorstore.model;
 
 import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
+import java.time.LocalDate;
 
 public class CustomerPayment {
     @SerializedName("idPago")
@@ -9,11 +10,11 @@ public class CustomerPayment {
     @SerializedName("idCliente")
     private int customerId;
     @SerializedName("fecha")
-    private String date;
+    private LocalDate date;
     @SerializedName("monto")
     private double amount;
 
-    public CustomerPayment(int paymentId, int customerId, String date, double amount) {
+    public CustomerPayment(int paymentId, int customerId, LocalDate date, double amount) {
         if (paymentId <= 0 || customerId <= 0 || !Validation.isValidDate(date)
                 || !Validation.isMoney(amount) || amount <= 0) {
             throw new IllegalArgumentException("El pago requiere identificadores positivos, fecha valida y un monto mayor que cero con hasta dos decimales.");
@@ -37,7 +38,7 @@ public class CustomerPayment {
         return customerId;
     }
 
-    public String getDate() {
+    public LocalDate getDate() {
         return date;
     }
 

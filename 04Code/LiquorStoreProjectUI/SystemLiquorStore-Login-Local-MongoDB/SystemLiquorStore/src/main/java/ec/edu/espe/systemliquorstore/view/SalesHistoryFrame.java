@@ -1,6 +1,9 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.SalesHistoryController;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;

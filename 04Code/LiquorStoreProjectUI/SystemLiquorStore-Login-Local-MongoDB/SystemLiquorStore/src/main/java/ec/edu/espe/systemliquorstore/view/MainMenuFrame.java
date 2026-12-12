@@ -1,6 +1,7 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.MainMenuController;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
 import java.awt.Color;
 import javax.swing.JFrame;
 import javax.swing.JMenu;

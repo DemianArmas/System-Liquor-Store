@@ -2,6 +2,10 @@ package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.ProductFrameController;
 import ec.edu.espe.systemliquorstore.model.Product;
+import ec.edu.espe.systemliquorstore.ui.CalendarInput;
+import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.TableSorting;
 import java.util.List;
 import java.util.Locale;
 import javax.swing.RowSorter;
