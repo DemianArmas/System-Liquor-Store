@@ -12,6 +12,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 public class SaleService {
     private final StoreData data;
@@ -42,10 +43,11 @@ public class SaleService {
 
     public Sale createDraftSale(LocalDate date, String seller, String paymentType, Integer customerId) {
         String effectiveSeller = "seller".equals(roleId) ? "EMPLOYEE" : seller;
-        int highestId = data.getSales().stream().mapToInt(Sale::getSaleId).max().orElse(0);
-        int nextId = salesRepository == null
-                ? Identifiers.nextAfter(java.util.stream.IntStream.of(highestId))
-                : salesRepository.reserveSaleId();
+        IntStream saleIds = data.getSales().stream().mapToInt(Sale::getSaleId);
+        if (salesRepository != null) {
+            saleIds = IntStream.concat(saleIds, IntStream.of(salesRepository.highestSaleId()));
+        }
+        int nextId = Identifiers.nextAfter(saleIds);
         if ("CREDIT".equalsIgnoreCase(paymentType != null ? paymentType.trim() : "")) {
             if (customerId == null || customerId <= 0) {
                 throw new BusinessRuleException("Debe seleccionar un cliente registrado para una venta a crédito.");
