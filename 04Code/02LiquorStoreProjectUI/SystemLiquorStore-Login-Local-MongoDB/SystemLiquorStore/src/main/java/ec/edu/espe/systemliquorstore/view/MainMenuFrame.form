@@ -11,7 +11,7 @@
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniLogout">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Cerrar sesion"/>
+                <Property name="text" type="java.lang.String" value="Cerrar sesión"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniExit">
@@ -23,7 +23,7 @@
         </Menu>
         <Menu class="javax.swing.JMenu" name="mnuCatalogos">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Catalogos"/>
+            <Property name="text" type="java.lang.String" value="Catálogos"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniProducts">
@@ -38,7 +38,7 @@
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniCustomers">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Clientes y creditos"/>
+                <Property name="text" type="java.lang.String" value="Clientes y créditos"/>
               </Properties>
             </MenuItem>
           </SubComponents>
@@ -65,7 +65,7 @@
               <SubComponents>
                 <MenuItem class="javax.swing.JMenuItem" name="mniPurchaseOrders">
                   <Properties>
-                    <Property name="text" type="java.lang.String" value="Ordenes a proveedores"/>
+                    <Property name="text" type="java.lang.String" value="Órdenes a proveedores"/>
                   </Properties>
                 </MenuItem>
               </SubComponents>

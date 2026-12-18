@@ -76,7 +76,7 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblHeader">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Gestión de Clientes y Cuentas por Cobrar" />
+            <Property name="text" type="java.lang.String" value="Clientes y créditos" />
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="20" style="1" />
             </Property>
@@ -150,7 +150,7 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblName">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Nombre del Cliente:" />
+                <Property name="text" type="java.lang.String" value="Nombre del cliente:" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="0" />
                 </Property>
@@ -316,7 +316,7 @@
             </Component>
             <Component class="javax.swing.JLabel" name="lblPaymentDate">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Fecha Abono:" />
+                <Property name="text" type="java.lang.String" value="Fecha del abono:" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="0" />
                 </Property>
@@ -347,7 +347,7 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnRegisterPaymentButton">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Registrar Abono" />
+                <Property name="text" type="java.lang.String" value="Registrar abono" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="12" style="1" />
                 </Property>
@@ -370,7 +370,7 @@
         </Container>
         <Component class="javax.swing.JButton" name="btnBackButton">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Volver al Menú" />
+            <Property name="text" type="java.lang.String" value="Volver al menú" />
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="13" style="0" />
             </Property>

@@ -22,6 +22,10 @@ public final class MainMenuFrame extends JFrame {
         CompanyIcon.apply(this);
         configureMenuActions();
         configureHome();
+        mnbMain.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        for (java.awt.Component component : mnbMain.getComponents()) {
+            if (component instanceof javax.swing.JMenu menu) applyMenuFont(menu);
+        }
         controller.initializeMenu(this);
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
@@ -125,7 +129,7 @@ public final class MainMenuFrame extends JFrame {
 
         mnuSistema.setText("Sistema");
 
-        mniLogout.setText("Cerrar sesion");
+        mniLogout.setText("Cerrar sesión");
         mnuSistema.add(mniLogout);
 
         mniExit.setText("Salir");
@@ -133,7 +137,7 @@ public final class MainMenuFrame extends JFrame {
 
         mnbMain.add(mnuSistema);
 
-        mnuCatalogos.setText("Catalogos");
+        mnuCatalogos.setText("Catálogos");
 
         mniProducts.setText("Productos");
         mnuCatalogos.add(mniProducts);
@@ -141,7 +145,7 @@ public final class MainMenuFrame extends JFrame {
         mniSuppliers.setText("Proveedores");
         mnuCatalogos.add(mniSuppliers);
 
-        mniCustomers.setText("Clientes y creditos");
+        mniCustomers.setText("Clientes y créditos");
         mnuCatalogos.add(mniCustomers);
 
         mnbMain.add(mnuCatalogos);
@@ -156,7 +160,7 @@ public final class MainMenuFrame extends JFrame {
 
         mnuCompras.setText("Compras");
 
-        mniPurchaseOrders.setText("Ordenes a proveedores");
+        mniPurchaseOrders.setText("Órdenes a proveedores");
         mnuCompras.add(mniPurchaseOrders);
 
         mnuOperaciones.add(mnuCompras);
@@ -233,8 +237,17 @@ public final class MainMenuFrame extends JFrame {
         mniAbout.addActionListener(event -> controller.showAbout(this));
     }
 
+    private void applyMenuFont(JMenu menu) {
+        menu.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        for (java.awt.Component component : menu.getMenuComponents()) {
+            if (component instanceof JMenu submenu) applyMenuFont(submenu);
+            else if (component instanceof JMenuItem item) item.setFont(menu.getFont());
+        }
+    }
+
     private void addMenuAction(JMenu menu, String label, Runnable action, boolean enabled) {
         JMenuItem item = new JMenuItem(label);
+        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
         item.setEnabled(enabled);
         item.addActionListener(event -> action.run());
         menu.add(item);

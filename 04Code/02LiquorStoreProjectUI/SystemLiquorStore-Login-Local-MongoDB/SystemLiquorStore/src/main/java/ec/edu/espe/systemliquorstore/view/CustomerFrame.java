@@ -103,13 +103,13 @@ public class CustomerFrame extends javax.swing.JFrame {
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblHeader.setText("Gestión de Clientes y Cuentas por Cobrar");
+        lblHeader.setText("Clientes y créditos");
 
         pnlCustomer.setBackground(new java.awt.Color(255, 255, 255));
         pnlCustomer.setBorder(javax.swing.BorderFactory.createTitledBorder("Clientes Registrados"));
 
         lblName.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblName.setText("Nombre del Cliente:");
+        lblName.setText("Nombre del cliente:");
 
         txtName.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
@@ -222,7 +222,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         lblSelectedCustomer.setText("Cliente seleccionado: Ninguno");
 
         lblPaymentDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblPaymentDate.setText("Fecha Abono:");
+        lblPaymentDate.setText("Fecha del abono:");
 
         txtPaymentDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
@@ -232,7 +232,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         txtPaymentAmount.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnRegisterPaymentButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnRegisterPaymentButton.setText("Registrar Abono");
+        btnRegisterPaymentButton.setText("Registrar abono");
         btnRegisterPaymentButton.setFocusPainted(false);
         btnRegisterPaymentButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -298,7 +298,7 @@ public class CustomerFrame extends javax.swing.JFrame {
         );
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setText("Volver al menú");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
