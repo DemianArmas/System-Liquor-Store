@@ -1,17 +1,16 @@
 package ec.edu.espe.systemliquorstore.ui;
 
-import ec.edu.espe.systemliquorstore.model.Customer;
-import ec.edu.espe.systemliquorstore.model.CustomerPayment;
-import ec.edu.espe.systemliquorstore.util.Formatting;
-import java.util.Locale;
+import ec.edu.espe.systemliquorstore.port.CustomerPaymentsPanel;
+import java.time.LocalDate;
 import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-public final class CustomerPaymentsView {
+public final class CustomerPaymentsView implements CustomerPaymentsPanel {
 
     private final JTable customers;
+    private final JTable payments;
     private final DefaultTableModel customerModel;
     private final DefaultTableModel paymentModel;
     private final JLabel selectedCustomer;
@@ -20,6 +19,7 @@ public final class CustomerPaymentsView {
 
     public CustomerPaymentsView(JTable customers, JTable payments, JLabel selectedCustomer, JTextField amount, JTextField date) {
         this.customers = customers;
+        this.payments = payments;
         this.customerModel = (DefaultTableModel) customers.getModel();
         this.paymentModel = (DefaultTableModel) payments.getModel();
         this.selectedCustomer = selectedCustomer;
@@ -30,7 +30,7 @@ public final class CustomerPaymentsView {
         TableSorting.install(customers, 0, 3);
         TableSorting.install(payments, 0, 1, 4);
         CalendarInput.install(date);
-        InputHints.install(amount, "Ej. 12.50", "Ingresa el abono en dólares. Ejemplo 12.50.");
+        InputHints.install(amount, "e.g. 12.50", "Enter a payment amount in USD.");
     }
 
     public void onSelection(Runnable action) {
@@ -38,8 +38,7 @@ public final class CustomerPaymentsView {
     }
 
     public int selectedId() {
-        Object id = TableSorting.selectedValue(customers, 0);
-        return id == null ? -1 : Integer.parseInt(id.toString());
+        return TableSorting.selectedId(customers);
     }
 
     public void selectCustomer(int id) {
@@ -71,12 +70,11 @@ public final class CustomerPaymentsView {
     }
 
     public void showSelectionPrompt() {
-        selectedCustomer.setText("Seleccione un cliente de la tabla para registrar un abono.");
+        selectedCustomer.setText("Select a customer to record a payment.");
     }
 
-    public void showBalance(Customer customer, double balance) {
-        selectedCustomer.setText("Cliente seleccionado: #" + customer.getCustomerId() + " - " + customer.getName()
-                + " | Saldo pendiente: " + Formatting.money(balance));
+    public void showBalance(String message) {
+        selectedCustomer.setText(message);
     }
 
     public void clearRows() {
@@ -84,16 +82,15 @@ public final class CustomerPaymentsView {
         paymentModel.setRowCount(0);
     }
 
-    public void addCustomer(Customer customer, double balance) {
-        customerModel.addRow(new Object[]{
-            customer.getCustomerId(), customer.getName(), customer.getCedula(), String.format(Locale.US, "%.2f", balance)
-        });
+    public void addCustomer(int id, String name, String nationalId, String balance) {
+        customerModel.addRow(new Object[]{id, name, nationalId, balance});
     }
 
-    public void addPayment(CustomerPayment payment, String name) {
-        paymentModel.addRow(new Object[]{
-            payment.getPaymentId(), payment.getCustomerId(), name, payment.getDate(),
-            String.format(Locale.US, "%.2f", payment.getAmount())
-        });
+    public void addPayment(int id, int customerId, String name, LocalDate date, String amount) {
+        paymentModel.addRow(new Object[]{id, customerId, name, date, amount});
+    }
+
+    public Integer selectedPaymentId() {
+        return (Integer) TableSorting.selectedValue(payments, 0);
     }
 }

@@ -24,7 +24,7 @@ public class CsvReport {
 
     public Path exportSales(StoreData data, LocalDate start, LocalDate end) throws IOException {
         if (!Validation.isValidDate(start) || !Validation.isValidDate(end) || start.compareTo(end) > 0) {
-            throw new IllegalArgumentException("Revise las fechas del reporte.");
+            throw new IllegalArgumentException("Check the report dates.");
         }
         return export("sales.csv", ReportRows.sales(data, start, end));
     }

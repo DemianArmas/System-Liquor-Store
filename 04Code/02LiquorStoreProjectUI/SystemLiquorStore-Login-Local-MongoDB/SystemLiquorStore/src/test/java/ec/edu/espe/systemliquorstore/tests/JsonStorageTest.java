@@ -18,10 +18,10 @@ public class JsonStorageTest {
 
     private StoreData createData() {
         StoreData data = new StoreData();
-        data.getProducts().add(new Product("P1", "Ron añejo", 5, 8, 10, 2));
-        data.getSuppliers().add(new Supplier(1, "Distribuidora", "0991234567"));
-        data.getCustomers().add(new Customer(1, "María"));
-        data.getMovements().add(new StockMovement(1, LocalDate.parse("2026-10-25"), "P1", "ENTRY", 10));
+        data.addProduct(new Product("P1", "Ron añejo", 5, 8, 10, 2));
+        data.addSupplier(new Supplier(1, "Distribuidora", "0991234567"));
+        data.addCustomer(new Customer(1, "María"));
+        data.addMovement(new StockMovement(1, LocalDate.parse("2026-10-25"), "P1", "ENTRY", 10));
         return data;
     }
 
@@ -72,7 +72,7 @@ public class JsonStorageTest {
         JsonStorage storage = new JsonStorage(directory.toString());
         StoreData data = createData();
         storage.save(data);
-        data.getCustomers().add(new Customer(1, "Repetido"));
+        data.addCustomer(new Customer(1, "Repetido"));
 
         assertThrows(IOException.class, () -> storage.save(data));
         assertEquals(1, storage.load().getCustomers().size());
@@ -102,7 +102,7 @@ public class JsonStorageTest {
         LocalDate day = LocalDate.of(2026, 10, 25);
         PurchaseOrder order = new PurchaseOrder(1, 1, day);
         order.addProduct(data.getProducts().get(0), 2);
-        data.getOrders().add(order);
+        data.addOrder(order);
         storage.save(data);
         String json = Files.readString(directory.resolve("purchase_orders.json"));
         assertTrue(json.contains("\"fechaRecepcion\": \"\""));
@@ -110,7 +110,7 @@ public class JsonStorageTest {
         PurchaseOrder pending = restored.getOrders().get(0);
         assertEquals(day, pending.getOrderDate());
         assertNull(pending.getReceivedDate());
-        pending.receive(restored.getProducts(), restored.getMovements(), day.plusDays(1));
+        StoreFixture.services(restored).purchaseOrders().receiveOrder(pending.getOrderId(), day.plusDays(1));
         storage.save(restored);
         assertEquals(day.plusDays(1), storage.load().getOrders().get(0).getReceivedDate());
     }
@@ -122,9 +122,8 @@ public class JsonStorageTest {
         Sale sale = new Sale(1, day, "OWNER", "CASH");
         sale.addProduct(data.getProducts().get(0), 1);
         sale.confirmAge(LocalDate.of(1990, 1, 1));
-        sale.complete(data.getProducts(), data.getMovements());
-        data.getSales().add(sale);
-        data.getCashRecords().add(new DailyCashRecord(day, 10));
+        StoreFixture.services(data).sales().completeSale(sale);
+        data.addCashRecord(new DailyCashRecord(day, 10));
         JsonStorage storage = new JsonStorage(temporaryFolder.newFolder().toString());
         StoreData copy = storage.copy(data);
         assertEquals(day, copy.getSales().get(0).getDate());

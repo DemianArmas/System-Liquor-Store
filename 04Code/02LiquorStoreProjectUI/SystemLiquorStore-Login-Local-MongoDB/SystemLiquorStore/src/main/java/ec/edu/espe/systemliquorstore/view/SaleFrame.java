@@ -1,24 +1,19 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.SaleFrameController;
-import ec.edu.espe.systemliquorstore.model.Customer;
-import ec.edu.espe.systemliquorstore.model.Product;
-import ec.edu.espe.systemliquorstore.model.SaleCart;
-import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.port.SaleView;
 import ec.edu.espe.systemliquorstore.ui.CalendarInput;
 import ec.edu.espe.systemliquorstore.ui.ComboSelection;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.ComponentStyles;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.RecordActions;
 import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
 import ec.edu.espe.systemliquorstore.ui.TableSorting;
-import ec.edu.espe.systemliquorstore.util.Formatting;
 import java.awt.Color;
-import java.util.List;
-import java.util.Locale;
-import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
-public class SaleFrame extends javax.swing.JFrame {
+public class SaleFrame extends javax.swing.JFrame implements SaleView {
 
     private final SaleFrameController controller;
     private DefaultTableModel cartModel;
@@ -88,77 +83,69 @@ public class SaleFrame extends javax.swing.JFrame {
     }
 
     public Integer customerId() {
-        Integer id = ComboSelection.id(cmbCustomer);
-        return id == null ? 0 : id;
+        return ComboSelection.id(cmbCustomer);
     }
 
     public void showAgeStatus(String status, boolean verified) {
-        lblAgeStatus.setForeground(verified ? new Color(25, 135, 84) : new Color(180, 35, 24));
-        lblAgeStatus.setText(status);
+        ComponentStyles.showStatus(lblAgeStatus, status, verified);
     }
 
-    public void showCart(List<SaleItem> items, SaleCart.Summary summary, double discountPercentage) {
+    public void clearCart() {
         cartModel.setRowCount(0);
-        for (SaleItem item : items) {
-            cartModel.addRow(new Object[]{
-                item.getProductCode(),
-                item.getProductName(),
-                item.getQuantity(),
-                String.format(Locale.US, "%.2f", item.getUnitSellingPrice()),
-                String.format(Locale.US, "%.2f", item.calculateSubtotal())
-            });
-        }
-        lblSubtotal.setText("Subtotal: " + Formatting.money(summary.subtotal()));
-        lblDiscount.setText("Descuento (" + String.format(Locale.US, "%.1f", discountPercentage) + "%): "
-                + Formatting.money(summary.discount()));
-        lblTotal.setText("TOTAL A PAGAR: " + Formatting.money(summary.total()));
-        lblProfit.setText("Ganancia Bruta: " + Formatting.money(summary.profit())
-                + " (" + String.format(Locale.US, "%.2f", summary.margin()) + "%)");
     }
 
-    public void showOptions(boolean canSelectSeller, List<Customer> customers, List<Product> products) {
-        cmbSeller.removeAllItems();
-        if (canSelectSeller) {
-            cmbSeller.addItem("OWNER - Propietario");
-        }
-        cmbSeller.addItem("EMPLOYEE - Empleado");
-        cmbSeller.setEnabled(canSelectSeller);
-        cmbPaymentType.removeAllItems();
-        cmbPaymentType.addItem("CASH - Contado");
-        cmbPaymentType.addItem("CREDIT - Crédito");
+    public void addCartRow(Object[] values) {
+        cartModel.addRow(values);
+    }
+
+    public void showTotals(String subtotal, String discount, String total, String profit) {
+        lblSubtotal.setText("Subtotal: " + subtotal);
+        lblDiscount.setText(discount);
+        lblTotal.setText("TOTAL DUE: " + total);
+        lblProfit.setText("Gross profit: " + profit);
+    }
+
+    public void setSellers(String[] sellers, boolean enabled) {
+        cmbSeller.setModel(new javax.swing.DefaultComboBoxModel<>(sellers));
+        cmbSeller.setEnabled(enabled);
+    }
+
+    public void setPaymentTypes(String[] types) {
+        cmbPaymentType.setModel(new javax.swing.DefaultComboBoxModel<>(types));
+    }
+
+    public void clearOptions() {
         cmbCustomer.removeAllItems();
-        cmbCustomer.addItem("0 - Consumidor Final");
-        for (Customer customer : customers) {
-            String cedula = customer.getCedula();
-            String label = customer.getCustomerId() + " - " + customer.getName();
-            cmbCustomer.addItem(cedula.isEmpty() ? label : label + " (" + cedula + ")");
-        }
         cmbProduct.removeAllItems();
-        for (Product product : products) {
-            cmbProduct.addItem(product.getProductCode() + " - " + product.getName()
-                    + " (Stock: " + product.getStock() + " | " + Formatting.money(product.getSellingPrice()) + ")");
-        }
+    }
+
+    public void addCustomer(String label) {
+        cmbCustomer.addItem(label);
+    }
+
+    public void addProduct(String label) {
+        cmbProduct.addItem(label);
     }
 
     private void configureWindow() {
         CalendarInput.install(txtDate, controller::clearAgeVerification);
         CalendarInput.install(txtBirthDate, controller::clearAgeVerification);
-        lblBirthDate.setText("Nacimiento del cliente");
-        lblSearchDate.setText("Fecha de venta");
-        InputHints.install(txtQuantity, "Ej. 2", "Cantidad de unidades del producto seleccionado.");
-        InputHints.install(txtDiscount, "Ej. 10", "Porcentaje de descuento. Ejemplo 10 para un 10 %.");
+        lblBirthDate.setText("Customer birth date");
+        lblSearchDate.setText("Sale date");
+        InputHints.install(txtQuantity, "e.g. 2", "Number of units to sell.");
+        InputHints.install(txtDiscount, "e.g. 10", "Enter 10 for a 10% discount.");
         TableSorting.install(tblCart, 2, 3, 4);
-        InputHints.describe(btnVerifyAgeButton, "Comprueba que el cliente tenga al menos 18 años.");
-        InputHints.describe(btnAddProductButton, "Agrega la cantidad indicada del producto seleccionado al carrito.");
-        InputHints.describe(btnRemoveProductButton, "Quita del carrito la fila seleccionada.");
-        InputHints.describe(btnApplyDiscountButton, "Aplica el porcentaje al total del carrito.");
-        InputHints.describe(btnNewSaleButton, "Limpia el carrito y los datos de la venta actual.");
-        InputHints.describe(btnCompleteSaleButton, "Guarda la venta y actualiza el inventario.");
-        InputHints.describe(btnSearchDate, "Muestra las ventas registradas en la fecha elegida.");
-        InputHints.describe(btnClearSearch, "Muestra todas las ventas registradas.");
-        InputHints.describe(btnInvoiceSelected, "Genera la factura PDF de la venta seleccionada.");
-        InputHints.describe(btnDeleteSelectedSale, "Elimina la venta seleccionada y devuelve sus unidades al inventario.");
-        InputHints.describe(btnBackButton, "Regresa al menú principal.");
+        InputHints.describe(btnVerifyAgeButton, "Verify that the customer is at least 18.");
+        InputHints.describe(btnAddProductButton, "Add the selected product to the cart.");
+        InputHints.describe(btnRemoveProductButton, "Remove this cart line.");
+        InputHints.describe(btnApplyDiscountButton, "Apply a percentage to the subtotal.");
+        InputHints.describe(btnNewSaleButton, "Clear the current sale and cart.");
+        InputHints.describe(btnCompleteSaleButton, "Save the sale and update stock.");
+        InputHints.describe(btnSearchDate, "Show sales for this date.");
+        InputHints.describe(btnClearSearch, "Show all sales.");
+        InputHints.describe(btnInvoiceSelected, "Generate the invoice for this sale.");
+        InputHints.describe(btnDeleteSelectedSale, "Delete the sale and restore stock.");
+        InputHints.describe(btnBackButton, "Return to the main menu.");
         setLocationRelativeTo(null);
         setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnCompleteSaleButton);
@@ -167,9 +154,9 @@ public class SaleFrame extends javax.swing.JFrame {
     private void configureSaleLayout() {
         setResizable(true);
         pnlMainPanel.setBorder(javax.swing.BorderFactory.createEmptyBorder(18, 20, 18, 20));
-        pnlSaleHeader.setBorder(javax.swing.BorderFactory.createTitledBorder("Datos de la venta"));
-        pnlCart.setBorder(javax.swing.BorderFactory.createTitledBorder("Detalle y cobro"));
-        pnlHistory.setBorder(javax.swing.BorderFactory.createTitledBorder("Ventas registradas"));
+        pnlSaleHeader.setBorder(javax.swing.BorderFactory.createTitledBorder("Sale details"));
+        pnlCart.setBorder(javax.swing.BorderFactory.createTitledBorder("Cart and payment"));
+        pnlHistory.setBorder(javax.swing.BorderFactory.createTitledBorder("Recorded sales"));
 
         javax.swing.GroupLayout header = new javax.swing.GroupLayout(pnlSaleHeader);
         pnlSaleHeader.setLayout(header);
@@ -270,26 +257,12 @@ public class SaleFrame extends javax.swing.JFrame {
     }
 
     private void configureTables() {
-        cartModel = new DefaultTableModel(
-                new Object[][]{}, new String[]{"Código", "Producto", "Cantidad", "P. unitario", "Importe"}) {
-            @Override public boolean isCellEditable(int row, int column) { return false; }
-        };
-        tblCart.setModel(cartModel);
-        tblCart.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblCart.getTableHeader().setReorderingAllowed(false);
-
-        DefaultTableModel salesModel = new DefaultTableModel(new Object[][]{}, new String[]{
-            "N.º", "Fecha", "Vendedor", "Pago", "Cliente", "Desc. %", "Total", "Ganancia"}) {
-            @Override public boolean isCellEditable(int row, int column) { return false; }
-        };
-        tblSales.setModel(salesModel);
-        tblSales.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tblSales.getTableHeader().setReorderingAllowed(false);
-        DefaultTableModel saleDetailModel = new DefaultTableModel(new Object[][]{}, new String[]{
-            "Código", "Producto", "Cantidad", "P. unitario", "Importe"}) {
-            @Override public boolean isCellEditable(int row, int column) { return false; }
-        };
-        tblSaleDetails.setModel(saleDetailModel);
+        RecordActions.setColumns(tblCart, "Code", "Product", "Quantity", "Unit price", "Amount");
+        cartModel = (DefaultTableModel) tblCart.getModel();
+        TableSorting.singleSelection(tblCart);
+        RecordActions.setColumns(tblSales, "No.", "Date", "Seller", "Payment", "Customer", "Disc. %", "Total", "Profit");
+        TableSorting.singleSelection(tblSales);
+        RecordActions.setColumns(tblSaleDetails, "Code", "Product", "Quantity", "Unit price", "Amount");
         tblSaleDetails.getTableHeader().setReorderingAllowed(false);
     }
 
@@ -346,29 +319,29 @@ public class SaleFrame extends javax.swing.JFrame {
         btnBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Ventas");
+        setTitle("Licorería El Gato - Sales");
         setResizable(true);
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblHeader.setText("Registro de Ventas, Descuentos y Verificación de Edad");
+        lblHeader.setText("Sales, discounts and age verification");
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
 
         pnlSaleHeader.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblSeller.setText("Vendedor:");
+        lblSeller.setText("Seller:");
 
-        lblPaymentType.setText("Forma Pago:");
+        lblPaymentType.setText("Payment:");
 
-        lblCustomer.setText("Cliente:");
+        lblCustomer.setText("Customer:");
 
-        lblDate.setText("Fecha:");
+        lblDate.setText("Date:");
 
-        lblBirthDate.setText("Nacimiento Cliente (YYYY-MM-DD):");
+        lblBirthDate.setText("Birth date (YYYY-MM-DD):");
 
-        btnVerifyAgeButton.setText("Verificar Edad (18+)");
+        btnVerifyAgeButton.setText("Verify age (18+)");
         btnVerifyAgeButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnVerifyAgeButton.setFocusPainted(false);
         btnVerifyAgeButton.addActionListener(new java.awt.event.ActionListener() {
@@ -377,7 +350,7 @@ public class SaleFrame extends javax.swing.JFrame {
             }
         });
 
-        lblAgeStatus.setText("Edad no verificada (Requerido 18+)");
+        lblAgeStatus.setText("Age not verified (18+ required)");
         lblAgeStatus.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblAgeStatus.setForeground(new java.awt.Color(180, 35, 24));
 
@@ -428,11 +401,11 @@ public class SaleFrame extends javax.swing.JFrame {
 
         pnlCart.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblProduct.setText("Producto:");
+        lblProduct.setText("Product:");
 
-        lblQuantity.setText("Cantidad:");
+        lblQuantity.setText("Quantity:");
 
-        btnAddProductButton.setText("Agregar Producto");
+        btnAddProductButton.setText("Add product");
         btnAddProductButton.setFocusPainted(false);
         btnAddProductButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -440,7 +413,7 @@ public class SaleFrame extends javax.swing.JFrame {
             }
         });
 
-        btnRemoveProductButton.setText("Quitar Línea");
+        btnRemoveProductButton.setText("Remove line");
         btnRemoveProductButton.setFocusPainted(false);
         btnRemoveProductButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -450,11 +423,11 @@ public class SaleFrame extends javax.swing.JFrame {
 
         scrCart.setViewportView(tblCart);
 
-        lblDiscountTitle.setText("Descuento (%):");
+        lblDiscountTitle.setText("Discount (%):");
 
         txtDiscount.setText("0");
 
-        btnApplyDiscountButton.setText("Aplicar");
+        btnApplyDiscountButton.setText("Apply");
         btnApplyDiscountButton.setFocusPainted(false);
         btnApplyDiscountButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -464,17 +437,17 @@ public class SaleFrame extends javax.swing.JFrame {
 
         lblSubtotal.setText("Subtotal: USD 0.00");
 
-        lblDiscount.setText("Descuento (0.0%): USD 0.00");
+        lblDiscount.setText("Discount (0.0%): USD 0.00");
 
-        lblTotal.setText("TOTAL A PAGAR: USD 0.00");
+        lblTotal.setText("TOTAL DUE: USD 0.00");
         lblTotal.setFont(new java.awt.Font("Segoe UI", 1, 14));
         lblTotal.setForeground(new java.awt.Color(33, 37, 41));
 
-        lblProfit.setText("Ganancia Bruta: USD 0.00 (0.00%)");
+        lblProfit.setText("Gross profit: USD 0.00 (0.00%)");
         lblProfit.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblProfit.setForeground(new java.awt.Color(25, 135, 84));
 
-        btnNewSaleButton.setText("Limpiar Venta");
+        btnNewSaleButton.setText("Clear sale");
         btnNewSaleButton.setFocusPainted(false);
         btnNewSaleButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -482,7 +455,7 @@ public class SaleFrame extends javax.swing.JFrame {
             }
         });
 
-        btnCompleteSaleButton.setText("Completar Venta");
+        btnCompleteSaleButton.setText("Complete sale");
         btnCompleteSaleButton.setFont(new java.awt.Font("Segoe UI", 1, 13));
         btnCompleteSaleButton.setFocusPainted(false);
         btnCompleteSaleButton.addActionListener(new java.awt.event.ActionListener() {
@@ -550,10 +523,10 @@ public class SaleFrame extends javax.swing.JFrame {
 
         pnlHistory.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblSearchDate.setText("Fecha (YYYY-MM-DD):");
-        btnSearchDate.setText("Buscar");
+        lblSearchDate.setText("Date (YYYY-MM-DD):");
+        btnSearchDate.setText("Search");
         btnSearchDate.setFocusPainted(false);
-        btnClearSearch.setText("Todas");
+        btnClearSearch.setText("All");
         btnClearSearch.setFocusPainted(false);
 
         scrSales.setViewportView(tblSales);
@@ -561,12 +534,12 @@ public class SaleFrame extends javax.swing.JFrame {
         txaSaleSummary.setLineWrap(true);
         txaSaleSummary.setWrapStyleWord(true);
         txaSaleSummary.setRows(4);
-        txaSaleSummary.setText("Seleccione una venta para ver sus datos completos.");
+        txaSaleSummary.setText("Select a sale to view its details.");
         scrSaleSummary.setViewportView(txaSaleSummary);
         scrSaleDetails.setViewportView(tblSaleDetails);
-        btnInvoiceSelected.setText("Generar factura PDF");
+        btnInvoiceSelected.setText("Generate PDF invoice");
         btnInvoiceSelected.setFocusPainted(false);
-        btnDeleteSelectedSale.setText("Eliminar venta");
+        btnDeleteSelectedSale.setText("Delete sale");
         btnDeleteSelectedSale.setFocusPainted(false);
 
         javax.swing.GroupLayout pnlHistoryLayout = new javax.swing.GroupLayout(pnlHistory);
@@ -580,7 +553,7 @@ public class SaleFrame extends javax.swing.JFrame {
             .addComponent(scrSales, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
         );
 
-        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setText("Back to menu");
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
@@ -652,9 +625,9 @@ public class SaleFrame extends javax.swing.JFrame {
         controller.completeSaleForm();
     }//GEN-LAST:event_completeSaleButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         controller.returnToMenu();
-    }
+    }//GEN-LAST:event_backButtonActionPerformed
 
     //GEN-BEGIN:variables
     private javax.swing.JButton btnAddProductButton;

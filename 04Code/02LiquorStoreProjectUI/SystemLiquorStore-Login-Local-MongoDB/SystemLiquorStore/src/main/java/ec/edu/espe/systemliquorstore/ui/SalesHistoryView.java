@@ -1,17 +1,14 @@
 package ec.edu.espe.systemliquorstore.ui;
 
-import ec.edu.espe.systemliquorstore.controller.SalesHistoryController;
-import ec.edu.espe.systemliquorstore.model.Sale;
-import ec.edu.espe.systemliquorstore.model.SaleItem;
-import ec.edu.espe.systemliquorstore.util.Formatting;
-import java.util.Locale;
+import ec.edu.espe.systemliquorstore.port.SalesHistoryPanel;
+import java.time.LocalDate;
 import javax.swing.JButton;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
-public final class SalesHistoryView {
+public final class SalesHistoryView implements SalesHistoryPanel {
 
     private final JTextField searchDate;
     private final JTable sales;
@@ -40,12 +37,12 @@ public final class SalesHistoryView {
         CalendarInput.install(searchDate);
     }
 
-    public void bind(SalesHistoryController controller) {
-        TableSorting.onSelection(sales, controller::showSelectedSaleDetails);
-        searchButton.addActionListener(event -> controller.searchByDate());
-        clearButton.addActionListener(event -> controller.clearSearch());
-        invoiceButton.addActionListener(event -> controller.invoiceSelected());
-        deleteButton.addActionListener(event -> controller.deleteSelected());
+    public void bind(Runnable select, Runnable search, Runnable clear, Runnable invoice, Runnable delete) {
+        TableSorting.onSelection(sales, select);
+        searchButton.addActionListener(event -> search.run());
+        clearButton.addActionListener(event -> clear.run());
+        invoiceButton.addActionListener(event -> invoice.run());
+        deleteButton.addActionListener(event -> delete.run());
     }
 
     public void setDeleteVisible(boolean visible) {
@@ -72,17 +69,9 @@ public final class SalesHistoryView {
         salesModel.setRowCount(0);
     }
 
-    public void addSale(Sale sale, String customerName) {
-        salesModel.addRow(new Object[]{
-            sale.getSaleId(),
-            sale.getDate(),
-            "OWNER".equals(sale.getSeller()) ? "Propietario" : "Empleado",
-            "CASH".equals(sale.getPaymentType()) ? "Contado" : "Crédito",
-            customerName,
-            String.format(Locale.US, "%.1f%%", sale.getDiscountPercentage()),
-            String.format(Locale.US, "%.2f", sale.getTotalAmount()),
-            String.format(Locale.US, "%.2f", sale.calculateGrossProfit())
-        });
+    public void addSale(int id, LocalDate date, String seller, String payment, String customer,
+            String discount, String total, String profit) {
+        salesModel.addRow(new Object[]{id, date, seller, payment, customer, discount, total, profit});
     }
 
     public void clearDetails(String message) {
@@ -92,26 +81,14 @@ public final class SalesHistoryView {
         deleteButton.setEnabled(false);
     }
 
-    public void showDetails(Sale sale, String customerName, boolean canDelete) {
-        saleSummaryArea.setText("Venta #" + sale.getSaleId() + "    Fecha: " + sale.getDate()
-                + "\nVendedor: " + sale.getSeller() + "    Pago: " + sale.getPaymentType()
-                + "\nCliente: " + customerName + "    Edad verificada: " + (sale.isAgeVerified() ? "Sí" : "No")
-                + "\nSubtotal: " + Formatting.money(sale.getSubtotal())
-                + "    Descuento: " + String.format(Locale.US, "%.1f%%", sale.getDiscountPercentage())
-                + " (" + Formatting.money(sale.getDiscountAmount()) + ")"
-                + "    Total: " + Formatting.money(sale.getTotalAmount())
-                + "    Ganancia bruta: " + Formatting.money(sale.calculateGrossProfit()));
+    public void showDetails(String summary, boolean canDelete) {
+        saleSummaryArea.setText(summary);
         detailsModel.setRowCount(0);
-        for (SaleItem item : sale.getItems()) {
-            detailsModel.addRow(new Object[]{
-                item.getProductCode(),
-                item.getProductName(),
-                item.getQuantity(),
-                String.format(Locale.US, "%.2f", item.getUnitSellingPrice()),
-                String.format(Locale.US, "%.2f", item.calculateSubtotal())
-            });
-        }
         invoiceButton.setEnabled(true);
         deleteButton.setEnabled(canDelete);
+    }
+
+    public void addItem(Object[] values) {
+        detailsModel.addRow(values);
     }
 }

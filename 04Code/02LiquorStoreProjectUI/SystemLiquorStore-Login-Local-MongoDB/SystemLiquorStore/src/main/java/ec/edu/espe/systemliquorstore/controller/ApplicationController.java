@@ -1,8 +1,10 @@
 package ec.edu.espe.systemliquorstore.controller;
 
+import ec.edu.espe.systemliquorstore.port.Destination;
+import ec.edu.espe.systemliquorstore.port.Navigator;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.ui.SwingNavigator;
 import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
-import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
 import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
 import javax.swing.UIManager;
@@ -14,6 +16,7 @@ public final class ApplicationController {
     }
 
     public static void main(String[] args) {
+        javax.swing.JComponent.setDefaultLocale(java.util.Locale.US);
         applySystemLookAndFeel();
         SwingUtilities.invokeLater(() -> {
             ToolTipManager.sharedInstance().setInitialDelay(350);
@@ -23,11 +26,11 @@ public final class ApplicationController {
             }
             try {
                 ApplicationServices services = ApplicationServices.mongoBacked(connection);
-                new WelcomeFrame(new WelcomeFrameController(services)).setVisible(true);
+                navigator().show(null, Destination.WELCOME, services);
             } catch (RuntimeException exception) {
-                ViewDialogs.error(null,
-                        "No se pudo conectar con MongoDB. Revisa la URI y el acceso de red.",
-                        "Error de conexión");
+                navigator().dialogs().error(null,
+                        "Cannot connect to MongoDB. Check the URI and network access.",
+                        "Connection error");
             }
         });
     }
@@ -46,5 +49,9 @@ public final class ApplicationController {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
         } catch (ReflectiveOperationException | UnsupportedLookAndFeelException ignored) {
         }
+    }
+
+    static Navigator navigator() {
+        return SwingNavigator.INSTANCE;
     }
 }

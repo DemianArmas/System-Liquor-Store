@@ -2,11 +2,15 @@ package ec.edu.espe.systemliquorstore.service;
 
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.Customer;
+import ec.edu.espe.systemliquorstore.model.PaymentType;
 import ec.edu.espe.systemliquorstore.model.Product;
+import ec.edu.espe.systemliquorstore.model.Role;
 import ec.edu.espe.systemliquorstore.model.Sale;
+import ec.edu.espe.systemliquorstore.model.SaleCart;
 import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.model.Seller;
 import ec.edu.espe.systemliquorstore.model.StoreData;
-import ec.edu.espe.systemliquorstore.persistence.MongoSalesRepository;
+import ec.edu.espe.systemliquorstore.persistence.SalesRepository;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -16,41 +20,34 @@ import java.util.stream.IntStream;
 
 public class SaleService {
     private final StoreData data;
-    private final StoreService storeService;
-    private final MongoSalesRepository salesRepository;
-    private final String roleId;
+    private final ProductService products;
+    private final CustomerService customers;
+    private final SalesRepository salesRepository;
+    private final Role role;
 
-    public SaleService(StoreData data, StoreService storeService) {
-        this(data, storeService, null);
-    }
-
-    public SaleService(StoreData data, StoreService storeService, MongoSalesRepository salesRepository) {
-        this(data, storeService, salesRepository, null);
-    }
-
-    private SaleService(StoreData data, StoreService storeService, MongoSalesRepository salesRepository,
-            String roleId) {
+    public SaleService(StoreData data, ProductService products, CustomerService customers,
+            SalesRepository salesRepository, Role role) {
         this.data = data;
-        this.storeService = storeService;
+        this.products = products;
+        this.customers = customers;
         this.salesRepository = salesRepository;
-        this.roleId = roleId;
+        this.role = role;
     }
 
-    SaleService withRole(String roleId) {
-        return java.util.Objects.equals(this.roleId, roleId) ? this
-                : new SaleService(data, storeService, salesRepository, roleId);
+    SaleService withRole(Role role) {
+        return this.role == role ? this : new SaleService(data, products, customers, salesRepository, role);
     }
 
     public Sale createDraftSale(LocalDate date, String seller, String paymentType, Integer customerId) {
-        String effectiveSeller = "seller".equals(roleId) ? "EMPLOYEE" : seller;
+        String effectiveSeller = role == Role.SELLER ? Seller.EMPLOYEE.name() : seller;
         IntStream saleIds = data.getSales().stream().mapToInt(Sale::getSaleId);
         if (salesRepository != null) {
             saleIds = IntStream.concat(saleIds, IntStream.of(salesRepository.highestSaleId()));
         }
         int nextId = Identifiers.nextAfter(saleIds);
-        if ("CREDIT".equalsIgnoreCase(paymentType != null ? paymentType.trim() : "")) {
+        if (PaymentType.parse(paymentType) == PaymentType.CREDIT) {
             if (customerId == null || customerId <= 0) {
-                throw new BusinessRuleException("Debe seleccionar un cliente registrado para una venta a crédito.");
+                throw new BusinessRuleException("Select a registered customer for credit sales.");
             }
             Customer customer = requireCustomer(customerId);
             return customer.createCreditSale(nextId, date, effectiveSeller);
@@ -64,48 +61,33 @@ public class SaleService {
 
     public void addProductToSale(Sale draft, String productCode, int quantity) {
         if (draft == null) {
-            throw new BusinessRuleException("No hay una venta activa.");
+            throw new BusinessRuleException("No active sale.");
         }
-        Product product = storeService.findProduct(productCode);
+        Product product = products.findProduct(productCode);
         if (product == null) {
-            throw new BusinessRuleException("El producto no existe.");
+            throw new BusinessRuleException("Product not found.");
         }
         draft.addProduct(product, quantity);
     }
 
     public void completeSale(Sale draft) {
         if (draft == null) {
-            throw new BusinessRuleException("No hay una venta activa.");
+            throw new BusinessRuleException("No active sale.");
         }
-        if ("seller".equals(roleId) && !"EMPLOYEE".equals(draft.getSeller())) {
-            throw new BusinessRuleException("El vendedor debe registrar la venta como Empleado.");
+        if (role == Role.SELLER && draft.seller() != Seller.EMPLOYEE) {
+            throw new BusinessRuleException("Sellers must record sales as Employee.");
         }
-        int originalMovementCount = data.getMovements().size();
-        draft.complete(data.getProducts(), data.getMovements());
-        try {
-            if (salesRepository != null) {
-                salesRepository.insertCompleted(draft, data.getProducts());
-            } else {
-                for (Product product : data.getProducts()) {
-                    if (draft.getProductQuantity(product.getProductCode()) > 0) {
-                        storeService.persistProduct(product);
-                    }
-                }
-            }
-            data.getSales().add(draft);
-        } catch (RuntimeException exception) {
-            for (Product product : data.getProducts()) {
-                int soldQuantity = draft.getProductQuantity(product.getProductCode());
-                if (soldQuantity > 0) {
-                    product.increaseStock(soldQuantity);
-                }
-            }
-            while (data.getMovements().size() > originalMovementCount) {
-                data.getMovements().remove(data.getMovements().size() - 1);
-            }
-            draft.rollbackCompletion();
-            throw exception;
+        draft.validateCompletion();
+        if (findSale(draft.getSaleId()) != null) {
+            throw new BusinessRuleException("Sale ID already exists.");
         }
+        InventoryPosting posting = InventoryPosting.sale(data, draft, false);
+        if (salesRepository != null) {
+            salesRepository.insertCompleted(draft, posting.products(), posting.movements());
+        }
+        draft.complete();
+        posting.apply(data);
+        data.addSale(draft);
     }
 
     public List<Sale> getSales() {
@@ -120,7 +102,7 @@ public class SaleService {
 
     public List<Sale> getCompletedSalesByDate(LocalDate date) {
         if (!Validation.isValidDate(date)) {
-            throw new BusinessRuleException("Ingrese una fecha válida con formato YYYY-MM-DD.");
+            throw new BusinessRuleException("Enter a valid date (YYYY-MM-DD).");
         }
         return data.getSales().stream()
                 .filter(sale -> sale.isCompleted() && sale.getDate().equals(date))
@@ -128,46 +110,25 @@ public class SaleService {
     }
 
     public void deleteSale(int saleId) {
-        if (!"admin".equals(roleId)) {
-            throw new BusinessRuleException("Solo el administrador puede eliminar ventas.");
+        if (role != Role.ADMIN) {
+            throw new BusinessRuleException("Only administrators can delete sales.");
         }
         Sale sale = findSale(saleId);
         if (sale == null || !sale.isCompleted()) {
-            throw new BusinessRuleException("No se encontró la venta seleccionada.");
+            throw new BusinessRuleException("Sale not found.");
         }
-        if ("CREDIT".equals(sale.getPaymentType()) && data.getPayments().stream()
+        if (sale.paymentType() == PaymentType.CREDIT && data.getPayments().stream()
                 .anyMatch(payment -> payment != null && payment.getCustomerId() == sale.getCustomerId())) {
-            throw new BusinessRuleException("No se puede eliminar esta venta a crédito porque el cliente ya tiene abonos. "
-                    + "Revise primero el saldo y los pagos registrados.");
+            throw new BusinessRuleException("Cannot delete a credit sale with customer payments. "
+                    + "Check the balance and recorded payments first.");
         }
 
-        List<SaleItem> applied = new ArrayList<>();
-        try {
-            for (SaleItem item : sale.getItems()) {
-                Product product = storeService.findProduct(item.getProductCode());
-                if (product == null) {
-                    throw new BusinessRuleException("No se puede eliminar la venta porque falta el producto "
-                            + item.getProductCode() + " en el inventario.");
-                }
-                product.increaseStock(item.getQuantity());
-                applied.add(item);
-            }
-            if (salesRepository != null) {
-                salesRepository.deleteCompleted(sale, data.getProducts());
-            } else {
-                for (SaleItem item : sale.getItems()) {
-                    storeService.persistProduct(storeService.findProduct(item.getProductCode()));
-                }
-            }
-            data.getSales().remove(sale);
-        } catch (RuntimeException exception) {
-            for (int i = applied.size() - 1; i >= 0; i--) {
-                SaleItem item = applied.get(i);
-                Product product = storeService.findProduct(item.getProductCode());
-                if (product != null) product.decreaseStock(item.getQuantity());
-            }
-            throw exception;
+        InventoryPosting posting = InventoryPosting.sale(data, sale, true);
+        if (salesRepository != null) {
+            salesRepository.deleteCompleted(sale, posting.products(), posting.movements());
         }
+        posting.apply(data);
+        data.removeSale(sale);
     }
 
     public Sale findSale(int saleId) {
@@ -178,10 +139,41 @@ public class SaleService {
     }
 
     private Customer requireCustomer(int customerId) {
-        Customer customer = storeService.findCustomer(customerId);
+        Customer customer = customers.findCustomer(customerId);
         if (customer == null) {
-            throw new BusinessRuleException("El cliente no existe.");
+            throw new BusinessRuleException("Customer not found.");
         }
         return customer;
+    }
+
+    public List<SaleItem> cartItems(SaleCart cart) {
+        List<SaleItem> items = new ArrayList<>();
+        for (SaleCart.Line line : cart.getLines()) {
+            Product product = products.findProduct(line.productCode());
+            if (product != null) {
+                items.add(new SaleItem(product.getProductCode(), product.getName(), line.quantity(),
+                        product.getPurchaseCost(), product.getSellingPrice()));
+            }
+        }
+        return items;
+    }
+
+    public Sale prepareSale(SaleCart cart, LocalDate date, String seller, String paymentType,
+            Integer customerId, LocalDate verifiedBirthDate) {
+        if (cart.isEmpty()) {
+            throw new BusinessRuleException("Add at least one product to the sale.");
+        }
+        if (verifiedBirthDate == null) {
+            throw new BusinessRuleException("Verify that the customer is at least 18 before completing the sale.");
+        }
+        Sale draft = createDraftSale(date, seller, paymentType, customerId);
+        for (SaleCart.Line line : cart.getLines()) {
+            addProductToSale(draft, line.productCode(), line.quantity());
+        }
+        if (cart.getDiscountPercentage() > 0) {
+            draft.applyDiscount(cart.getDiscountPercentage());
+        }
+        draft.confirmAge(verifiedBirthDate);
+        return draft;
     }
 }

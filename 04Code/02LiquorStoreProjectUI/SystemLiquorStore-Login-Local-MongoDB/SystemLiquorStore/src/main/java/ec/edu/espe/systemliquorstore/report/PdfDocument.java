@@ -38,7 +38,7 @@ public final class PdfDocument {
             contentObject.write(ascii("\nendstream"));
             objects.add(contentObject.toByteArray());
         }
-        if (objects.size() != objectCount + 1) throw new IOException("No se pudo construir el PDF.");
+        if (objects.size() != objectCount + 1) throw new IOException("Could not generate the PDF.");
 
         ByteArrayOutputStream pdf = new ByteArrayOutputStream();
         pdf.write(ascii("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n"));

@@ -1,10 +1,10 @@
 package ec.edu.espe.systemliquorstore.persistence;
 
+import ec.edu.espe.systemliquorstore.model.Role;
+import ec.edu.espe.systemliquorstore.model.UserAccount;
 import java.util.Optional;
-import org.bson.Document;
 
 public interface UserRepository {
-    Optional<Document> findByUsername(String username);
-
-    Optional<Document> findRoleById(String roleId);
+    Optional<UserAccount> findByUsername(String username);
+    Optional<Role> findRoleById(String roleId);
 }

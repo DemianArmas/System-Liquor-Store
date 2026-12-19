@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import javax.imageio.ImageIO;
+import javax.swing.ImageIcon;
+import javax.swing.JLabel;
 
 public final class CompanyIcon {
     private static final List<Image> ICONS = loadIcons();
@@ -43,5 +45,16 @@ public final class CompanyIcon {
         } catch (IOException exception) {
             return List.of();
         }
+    }
+
+    public static void showLogo(JLabel label) {
+        var resource = CompanyIcon.class.getResource("/images/logo.jpg");
+        if (resource == null) {
+            label.setText("[Licorería El Gato logo]");
+            return;
+        }
+        Image logo = new ImageIcon(resource).getImage();
+        label.setText("");
+        label.setIcon(new ImageIcon(logo.getScaledInstance(220, 220, Image.SCALE_SMOOTH)));
     }
 }

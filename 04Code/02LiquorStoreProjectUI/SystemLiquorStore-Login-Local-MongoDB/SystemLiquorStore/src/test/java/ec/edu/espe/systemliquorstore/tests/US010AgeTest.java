@@ -78,7 +78,7 @@ public class US010AgeTest {
         boolean expResult = true;
         boolean result = false;
         try {
-            instance.complete(new ArrayList<>(), new ArrayList<>());
+            StoreFixture.complete(instance, new ArrayList<>(), new ArrayList<>());
         } catch (IllegalStateException ex) {
             result = true;
         }

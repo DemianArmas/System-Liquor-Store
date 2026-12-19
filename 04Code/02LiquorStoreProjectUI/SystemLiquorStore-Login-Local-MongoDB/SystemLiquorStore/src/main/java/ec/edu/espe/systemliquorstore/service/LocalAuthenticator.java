@@ -1,29 +1,20 @@
 package ec.edu.espe.systemliquorstore.service;
 
+import ec.edu.espe.systemliquorstore.model.Role;
+import ec.edu.espe.systemliquorstore.model.UserAccount;
+import ec.edu.espe.systemliquorstore.persistence.UserRepository;
 import java.security.GeneralSecurityException;
 import java.security.MessageDigest;
 import java.util.Base64;
+import java.util.Optional;
 import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 public final class LocalAuthenticator {
 
-    private static final String VALID_USERNAME = "emayala3";
-    private static final String PASSWORD_SALT = "3MwVA4MX/MtMcLO9fmsivA==";
-    private static final String PASSWORD_HASH = "2EI91cqHlLpHpmRlgAjzmSr/KmP0hpixOhXY6hN2wag=";
-    private static final int ITERATIONS = 120_000;
     private static final int KEY_LENGTH_BITS = 256;
 
     private LocalAuthenticator() {
-    }
-
-    public static boolean authenticate(String username, char[] password) {
-        if (username == null || password == null
-                || !VALID_USERNAME.equals(username.trim())) {
-            return false;
-        }
-
-        return passwordMatches(password, PASSWORD_SALT, PASSWORD_HASH, ITERATIONS);
     }
 
     public static boolean passwordMatches(char[] password, String salt, String hash, int iterations) {
@@ -45,5 +36,21 @@ public final class LocalAuthenticator {
                 keySpec.clearPassword();
             }
         }
+    }
+
+    static Optional<String> authenticateRole(UserRepository users, String username, char[] password) {
+        if (users == null || username == null || username.isBlank() || password == null || password.length == 0) {
+            return Optional.empty();
+        }
+        UserAccount account = users.findByUsername(username.trim()).orElse(null);
+        if (account == null || !account.active() || account.role() == null || account.credentials() == null) {
+            return Optional.empty();
+        }
+        var credentials = account.credentials();
+        if (!"PBKDF2WithHmacSHA256".equals(credentials.algorithm())
+                || !passwordMatches(password, credentials.salt(), credentials.hash(), credentials.iterations())) {
+            return Optional.empty();
+        }
+        return users.findRoleById(account.role().id()).filter(role -> role == account.role()).map(Role::id);
     }
 }

@@ -1,8 +1,10 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.SalesHistoryController;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.RecordActions;
 import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
@@ -17,27 +19,26 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
 
-public final class SalesHistoryFrame extends JFrame {
+public final class SalesHistoryFrame extends JFrame implements Screen {
 
-    private final JTable sales = readOnlyTable("N.º", "Fecha", "Vendedor", "Pago", "Cliente",
-            "Desc. %", "Total (USD)", "Ganancia (USD)");
-    private final JTable details = readOnlyTable("Código", "Producto", "Cantidad", "P. unitario", "Importe");
+    private final JTable sales = RecordActions.readOnlyTable("No.", "Date", "Seller", "Payment", "Customer",
+            "Disc. %", "Total (USD)", "Profit (USD)");
+    private final JTable details = RecordActions.readOnlyTable("Code", "Product", "Quantity", "Unit price", "Amount");
 
     public SalesHistoryFrame(SalesHistoryController controller) {
-        super("Licorería El Gato - Historial de ventas");
+        super("Licorería El Gato - Sales history");
         CompanyIcon.apply(this);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         JTextField date = new JTextField(12);
-        JButton search = new JButton("Buscar");
-        JButton clear = new JButton("Mostrar todas");
-        JButton invoice = new JButton("Generar factura PDF");
-        JButton delete = new JButton("Eliminar venta");
-        JButton back = new JButton("Volver al menú");
+        JButton search = new JButton("Search");
+        JButton clear = new JButton("Show all");
+        JButton invoice = new JButton("Generate PDF invoice");
+        JButton delete = new JButton("Delete sale");
+        JButton back = new JButton("Back to menu");
 
-        JLabel dateLabel = new JLabel("Fecha de venta");
+        JLabel dateLabel = new JLabel("Sale date");
         dateLabel.setLabelFor(date);
         JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEADING));
         filters.add(dateLabel);
@@ -45,7 +46,7 @@ public final class SalesHistoryFrame extends JFrame {
         filters.add(search);
         filters.add(clear);
 
-        JLabel heading = new JLabel("Historial de ventas");
+        JLabel heading = new JLabel("Sales history");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 24f));
         JPanel header = new JPanel(new BorderLayout(0, 10));
         header.add(heading, BorderLayout.NORTH);
@@ -56,12 +57,12 @@ public final class SalesHistoryFrame extends JFrame {
         summary.setLineWrap(true);
         summary.setWrapStyleWord(true);
         JPanel selectedSale = new JPanel(new BorderLayout(0, 8));
-        selectedSale.setBorder(BorderFactory.createTitledBorder("Detalle de la venta seleccionada"));
+        selectedSale.setBorder(BorderFactory.createTitledBorder("Selected sale details"));
         selectedSale.add(new JScrollPane(summary), BorderLayout.NORTH);
         selectedSale.add(new JScrollPane(details), BorderLayout.CENTER);
 
         JScrollPane salesList = new JScrollPane(sales);
-        salesList.setBorder(BorderFactory.createTitledBorder("Ventas registradas"));
+        salesList.setBorder(BorderFactory.createTitledBorder("Recorded sales"));
         JPanel tables = new JPanel(new GridLayout(2, 1, 0, 10));
         tables.add(salesList);
         tables.add(selectedSale);
@@ -78,10 +79,10 @@ public final class SalesHistoryFrame extends JFrame {
         content.add(actions, BorderLayout.SOUTH);
         setContentPane(content);
 
-        InputHints.describe(search, "Muestra las ventas registradas en la fecha elegida.");
-        InputHints.describe(clear, "Quita el filtro de fecha.");
-        InputHints.describe(invoice, "Genera la factura PDF de la venta seleccionada.");
-        InputHints.describe(delete, "Elimina la venta seleccionada y devuelve sus unidades al inventario.");
+        InputHints.describe(search, "Show sales for this date.");
+        InputHints.describe(clear, "Clear the date filter.");
+        InputHints.describe(invoice, "Generate the invoice for this sale.");
+        InputHints.describe(delete, "Delete the sale and restore stock.");
 
         SalesHistoryView history = new SalesHistoryView(date, sales, details, summary, search, clear, invoice, delete);
         controller.initialize(this, history, null);
@@ -89,19 +90,5 @@ public final class SalesHistoryFrame extends JFrame {
         getRootPane().setDefaultButton(search);
         setSize(1080, 720);
         setExtendedState(MAXIMIZED_BOTH);
-    }
-
-    private static JTable readOnlyTable(String... columns) {
-        DefaultTableModel model = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        JTable table = new JTable(model);
-        table.setFillsViewportHeight(true);
-        table.setRowHeight(25);
-        table.getTableHeader().setReorderingAllowed(false);
-        return table;
     }
 }

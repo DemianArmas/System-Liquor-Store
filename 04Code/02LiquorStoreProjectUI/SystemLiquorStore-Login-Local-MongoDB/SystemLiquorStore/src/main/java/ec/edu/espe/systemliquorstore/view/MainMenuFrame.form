@@ -4,99 +4,99 @@
   <NonVisualComponents>
     <Menu class="javax.swing.JMenuBar" name="mnbMain">
       <SubComponents>
-        <Menu class="javax.swing.JMenu" name="mnuSistema">
+        <Menu class="javax.swing.JMenu" name="mnuSystem">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Sistema"/>
+            <Property name="text" type="java.lang.String" value="System"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniLogout">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Cerrar sesión"/>
+                <Property name="text" type="java.lang.String" value="Sign out"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniExit">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Salir"/>
+                <Property name="text" type="java.lang.String" value="Exit"/>
               </Properties>
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="mnuCatalogos">
+        <Menu class="javax.swing.JMenu" name="mnuCatalogs">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Catálogos"/>
+            <Property name="text" type="java.lang.String" value="Catalogs"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniProducts">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Productos"/>
+                <Property name="text" type="java.lang.String" value="Products"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniSuppliers">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Proveedores"/>
+                <Property name="text" type="java.lang.String" value="Suppliers"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniCustomers">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Clientes y créditos"/>
+                <Property name="text" type="java.lang.String" value="Customers and credit"/>
               </Properties>
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="mnuOperaciones">
+        <Menu class="javax.swing.JMenu" name="mnuOperations">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Operaciones"/>
+            <Property name="text" type="java.lang.String" value="Operations"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniInventory">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Inventario"/>
+                <Property name="text" type="java.lang.String" value="Inventory"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniSales">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Ventas"/>
+                <Property name="text" type="java.lang.String" value="Sales"/>
               </Properties>
             </MenuItem>
-            <Menu class="javax.swing.JMenu" name="mnuCompras">
+            <Menu class="javax.swing.JMenu" name="mnuPurchases">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Compras"/>
+                <Property name="text" type="java.lang.String" value="Purchases"/>
               </Properties>
               <SubComponents>
                 <MenuItem class="javax.swing.JMenuItem" name="mniPurchaseOrders">
                   <Properties>
-                    <Property name="text" type="java.lang.String" value="Órdenes a proveedores"/>
+                    <Property name="text" type="java.lang.String" value="Purchase orders"/>
                   </Properties>
                 </MenuItem>
               </SubComponents>
             </Menu>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="mnuInformes">
+        <Menu class="javax.swing.JMenu" name="mnuReports">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Informes"/>
+            <Property name="text" type="java.lang.String" value="Reports"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniDailyCash">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Caja diaria"/>
+                <Property name="text" type="java.lang.String" value="Daily cash"/>
               </Properties>
             </MenuItem>
             <MenuItem class="javax.swing.JMenuItem" name="mniReports">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Reportes CSV y PDF"/>
+                <Property name="text" type="java.lang.String" value="CSV and PDF reports"/>
               </Properties>
             </MenuItem>
           </SubComponents>
         </Menu>
-        <Menu class="javax.swing.JMenu" name="mnuAyuda">
+        <Menu class="javax.swing.JMenu" name="mnuHelp">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Ayuda"/>
+            <Property name="text" type="java.lang.String" value="Help"/>
           </Properties>
           <SubComponents>
             <MenuItem class="javax.swing.JMenuItem" name="mniAbout">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Acerca de"/>
+                <Property name="text" type="java.lang.String" value="About"/>
               </Properties>
             </MenuItem>
           </SubComponents>
@@ -106,7 +106,7 @@
   </NonVisualComponents>
   <Properties>
     <Property name="defaultCloseOperation" type="int" value="3"/>
-    <Property name="title" type="java.lang.String" value="Licorer&#xed;a El Gato - Men&#xfa; principal"/>
+    <Property name="title" type="java.lang.String" value="Licorería El Gato - Main menu"/>
   </Properties>
   <SyntheticProperties>
     <SyntheticProperty name="menuBar" type="java.lang.String" value="mnbMain"/>
@@ -215,7 +215,7 @@
                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                   <Color blue="eb" green="e1" red="cd" type="rgb"/>
                 </Property>
-                <Property name="text" type="java.lang.String" value="Inventario, ventas y clientes"/>
+                <Property name="text" type="java.lang.String" value="Inventory, sales and customers"/>
               </Properties>
             </Component>
           </SubComponents>

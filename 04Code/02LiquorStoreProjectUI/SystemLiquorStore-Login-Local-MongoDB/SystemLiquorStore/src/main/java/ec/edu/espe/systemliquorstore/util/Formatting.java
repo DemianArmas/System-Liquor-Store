@@ -15,4 +15,12 @@ public final class Formatting {
     public static String today() {
         return LocalDate.now().toString();
     }
+
+    public static String decimal(double value) {
+        return String.format(Locale.US, "%.2f", value);
+    }
+
+    public static String percentage(double value) {
+        return String.format(Locale.US, "%.1f%%", value);
+    }
 }

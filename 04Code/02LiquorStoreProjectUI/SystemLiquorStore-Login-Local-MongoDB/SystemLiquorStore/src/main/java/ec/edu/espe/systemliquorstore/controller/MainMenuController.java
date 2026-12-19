@@ -1,146 +1,127 @@
 package ec.edu.espe.systemliquorstore.controller;
 
+import ec.edu.espe.systemliquorstore.port.Destination;
+import ec.edu.espe.systemliquorstore.port.MainMenuView;
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
-import ec.edu.espe.systemliquorstore.view.CustomerFrame;
-import ec.edu.espe.systemliquorstore.view.CustomerPaymentsFrame;
-import ec.edu.espe.systemliquorstore.view.DailyCashFrame;
-import ec.edu.espe.systemliquorstore.view.InventoryFrame;
-import ec.edu.espe.systemliquorstore.view.LoginFrame;
-import ec.edu.espe.systemliquorstore.view.MainMenuFrame;
-import ec.edu.espe.systemliquorstore.view.ProductFrame;
-import ec.edu.espe.systemliquorstore.view.PurchaseOrderFrame;
-import ec.edu.espe.systemliquorstore.view.ReportFrame;
-import ec.edu.espe.systemliquorstore.view.SaleFrame;
-import ec.edu.espe.systemliquorstore.view.SalesHistoryFrame;
-import ec.edu.espe.systemliquorstore.view.SupplierFrame;
-import javax.swing.JFrame;
 
-public final class MainMenuController {
+public final class MainMenuController extends ScreenController {
 
-    private final ApplicationServices services;
 
     public MainMenuController() {
         this(ApplicationServices.inMemory());
     }
 
     public MainMenuController(ApplicationServices services) {
-        this.services = services;
+        this(services, ApplicationController.navigator());
     }
 
-    public void initializeMenu(MainMenuFrame view) {
+    public MainMenuController(ApplicationServices services, Navigator navigator) {
+        super(services, navigator);
+    }
+
+    public void initializeMenu(MainMenuView view) {
         boolean canOpenAdmin = services.canOpenAdministrationModules();
         view.setAdministrationEnabled(canOpenAdmin);
-        if (services.roleId() != null) {
-            view.setProfileLabel(services.isAdministrator() ? "Perfil: Administrador" : "Perfil: Vendedor");
+        if (services.isAdministrator() && services.username() != null) {
+            view.addCatalogMenuItem("User accounts", () -> dialogs.runAction(view,
+                    () -> navigator.show(view, Destination.USERS, services)), true);
         }
-        view.addCatalogMenuItem("Registrar abono", () -> openCustomerPayments(view), true);
-        view.addOperationMenuItem("Alertas de stock bajo", () -> openLowStock(view), true);
-        view.addOperationMenuItem("Movimientos de inventario", () -> openInventoryMovements(view), true);
-        view.addOperationMenuItem("Historial de ventas", () -> openSalesHistory(view), true);
-        view.addReportMenuItem("Exportar inventario CSV",
+        if (services.roleId() != null) {
+            view.setProfileLabel(services.isAdministrator() ? "Profile: Administrator" : "Profile: Seller");
+        }
+        view.addCatalogMenuItem("Customer payments", () -> openCustomerPayments(view), true);
+        view.addOperationMenuItem("Low stock alerts", () -> openLowStock(view), true);
+        view.addOperationMenuItem("Stock movements", () -> openInventoryMovements(view), true);
+        view.addOperationMenuItem("Sales history", () -> openSalesHistory(view), true);
+        view.addReportMenuItem("Export inventory CSV",
                 () -> openReportExport(view, ReportExportAction.INVENTORY_CSV), canOpenAdmin);
-        view.addReportMenuItem("Exportar ventas del mes CSV",
+        view.addReportMenuItem("Export monthly sales CSV",
                 () -> openReportExport(view, ReportExportAction.SALES_CSV), canOpenAdmin);
-        view.addReportMenuItem("Exportar saldos de clientes CSV",
+        view.addReportMenuItem("Export customer balances CSV",
                 () -> openReportExport(view, ReportExportAction.BALANCES_CSV), canOpenAdmin);
-        view.addReportMenuItem("Exportar resumen del mes PDF",
+        view.addReportMenuItem("Export monthly summary PDF",
                 () -> openReportExport(view, ReportExportAction.PERIOD_PDF), canOpenAdmin);
     }
 
-    public void openProducts(JFrame current) {
-        open(current, new ProductFrame(new ProductFrameController(services)));
+    public void openProducts(Screen current) {
+        navigator.show(current, Destination.PRODUCTS, services);
     }
 
-    public void openSuppliers(JFrame current) {
-        open(current, new SupplierFrame(new SupplierFrameController(services)));
+    public void openSuppliers(Screen current) {
+        navigator.show(current, Destination.SUPPLIERS, services);
     }
 
-    public void openCustomers(JFrame current) {
-        open(current, new CustomerFrame(new CustomerFrameController(services)));
+    public void openCustomers(Screen current) {
+        navigator.show(current, Destination.CUSTOMERS, services);
     }
 
-    public void openCustomerPayments(JFrame current) {
-        open(current, new CustomerPaymentsFrame(new CustomerPaymentsController(services)));
+    public void openCustomerPayments(Screen current) {
+        navigator.show(current, Destination.PAYMENTS, services);
     }
 
-    public void openInventory(JFrame current) {
-        open(current, new InventoryFrame(new InventoryFrameController(services)));
+    public void openInventory(Screen current) {
+        navigator.show(current, Destination.INVENTORY, services);
     }
 
-    public void openLowStock(JFrame current) {
-        InventoryFrame view = new InventoryFrame(new InventoryFrameController(services));
-        open(current, view);
-        view.focusLowStock();
+    public void openLowStock(Screen current) {
+        navigator.show(current, Destination.LOW_STOCK, services);
     }
 
-    public void openInventoryMovements(JFrame current) {
-        InventoryFrame view = new InventoryFrame(new InventoryFrameController(services));
-        open(current, view);
-        view.focusMovements();
+    public void openInventoryMovements(Screen current) {
+        navigator.show(current, Destination.MOVEMENTS, services);
     }
 
-    public void openSales(JFrame current) {
-        open(current, new SaleFrame(new SaleFrameController(services)));
+    public void openSales(Screen current) {
+        navigator.show(current, Destination.SALES, services);
     }
 
-    public void openSalesHistory(JFrame current) {
-        open(current, new SalesHistoryFrame(new SalesHistoryController(services)));
+    public void openSalesHistory(Screen current) {
+        navigator.show(current, Destination.HISTORY, services);
     }
 
-    public void openPurchaseOrders(JFrame current) {
+    public void openPurchaseOrders(Screen current) {
         if (canOpenAdministrationModules(current)) {
-            open(current, new PurchaseOrderFrame(new PurchaseOrderFrameController(services)));
+            navigator.show(current, Destination.ORDERS, services);
         }
     }
 
-    public void openDailyCash(JFrame current) {
-        open(current, new DailyCashFrame(new DailyCashFrameController(services)));
+    public void openDailyCash(Screen current) {
+        navigator.show(current, Destination.DAILY_CASH, services);
     }
 
-    public void openReports(JFrame current) {
+    public void openReports(Screen current) {
         if (canOpenAdministrationModules(current)) {
-            open(current, new ReportFrame(new ReportFrameController(services)));
+            navigator.show(current, Destination.REPORTS, services);
         }
     }
 
-    public void openReportExport(JFrame current, ReportExportAction export) {
+    public void openReportExport(Screen current, ReportExportAction export) {
         if (!canOpenAdministrationModules(current)) {
             return;
         }
-        ReportFrameController controller = new ReportFrameController(services);
-        open(current, new ReportFrame(controller));
-        controller.exportFromMenu(export);
+        navigator.show(current, Destination.REPORTS, services, export);
     }
 
-    public void exit(JFrame current) {
+    public void exit(Screen current) {
         current.dispose();
     }
 
-    public void logout(JFrame current) {
-        open(current, new LoginFrame(new LoginController(services.withRole(null))));
+    public void logout(Screen current) {
+        signOut(current);
     }
 
-    public void returnToMenu(JFrame current) {
-        open(current, new MainMenuFrame(new MainMenuController(services)));
+    public void showAbout(Screen current) {
+        dialogs.info(current, "Licorería El Gato management system");
     }
 
-    public void showAbout(JFrame current) {
-        ViewDialogs.info(current, "Sistema de gestión de Licorería El Gato");
-    }
-
-    private boolean canOpenAdministrationModules(JFrame current) {
+    private boolean canOpenAdministrationModules(Screen current) {
         if (services.canOpenAdministrationModules()) {
             return true;
         }
-        ViewDialogs.warn(current, "Esta opción requiere el perfil Administrador.",
-                "Acceso denegado");
+        dialogs.warn(current, "Administrator access required.",
+                "Access denied");
         return false;
-    }
-
-    private void open(JFrame current, JFrame next) {
-        next.setLocationRelativeTo(current);
-        next.setVisible(true);
-        current.dispose();
     }
 }

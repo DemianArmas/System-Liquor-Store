@@ -19,7 +19,7 @@ public final class PdfReport {
     public static Path export(String directory, String filename, String title, String subtitle,
             List<String[]> rows, int... weights) throws IOException {
         if (directory.isBlank()) {
-            throw new IllegalArgumentException("Seleccione una carpeta de destino.");
+            throw new IllegalArgumentException("Select a destination folder.");
         }
 
         List<byte[]> pages = new ArrayList<>();
@@ -62,7 +62,7 @@ public final class PdfReport {
             }
         }
         if (rows.size() == 1) {
-            text(page, 1, 11, LEFT + 6, 449, "No hay registros para este reporte.");
+            text(page, 1, 11, LEFT + 6, 449, "No records for this report.");
         }
         pages.add(finish(page, pages.size() + 1));
         Path folder = Path.of(directory).toAbsolutePath().normalize();
@@ -120,7 +120,7 @@ public final class PdfReport {
         fill(page, "0.80 0.85 0.88", LEFT, 36, TABLE_WIDTH, 1);
         page.append("0.22 0.30 0.37 rg\n");
         text(page, 1, 9, LEFT, 22, "Licorería El Gato");
-        text(page, 1, 9, WIDTH - 103, 22, "Página " + number);
+        text(page, 1, 9, WIDTH - 103, 22, "Page " + number);
         return PdfDocument.ascii(page.toString());
     }
 

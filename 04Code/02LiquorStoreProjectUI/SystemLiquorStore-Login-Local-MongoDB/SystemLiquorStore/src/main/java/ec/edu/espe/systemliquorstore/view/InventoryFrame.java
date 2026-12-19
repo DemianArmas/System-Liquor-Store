@@ -1,19 +1,20 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.InventoryFrameController;
-import ec.edu.espe.systemliquorstore.model.Product;
-import ec.edu.espe.systemliquorstore.model.StockMovement;
+import ec.edu.espe.systemliquorstore.port.InventoryView;
 import ec.edu.espe.systemliquorstore.ui.CalendarInput;
 import ec.edu.espe.systemliquorstore.ui.ComboSelection;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.ComponentStyles;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.RecordActions;
 import ec.edu.espe.systemliquorstore.ui.TableSorting;
 import java.awt.Color;
-import java.util.List;
+import java.time.LocalDate;
 import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableModel;
 
-public class InventoryFrame extends javax.swing.JFrame {
+public class InventoryFrame extends javax.swing.JFrame implements InventoryView {
 
     private final InventoryFrameController controller;
 
@@ -28,6 +29,8 @@ public class InventoryFrame extends javax.swing.JFrame {
         configureWindow();
         TableSorting.singleSelection(tblLowStock);
         TableSorting.singleSelection(tblMovements);
+        RecordActions.addBar(this, RecordActions.button("Edit movement", controller::editMovement),
+                RecordActions.button("Delete and reverse movement", controller::deleteMovement));
         controller.initialize(this);
     }
 
@@ -59,66 +62,42 @@ public class InventoryFrame extends javax.swing.JFrame {
         return ComboSelection.code(cmbProduct);
     }
 
-    public void showProducts(List<Product> products) {
-        String previous = selectedCode();
+    public void clearInventory() {
         cmbProduct.removeAllItems();
-        int selected = 0;
-        for (int index = 0; index < products.size(); index++) {
-            Product product = products.get(index);
-            cmbProduct.addItem(product.getProductCode() + " - " + product.getName()
-                    + " (Stock: " + product.getStock() + ")");
-            if (previous != null && product.getProductCode().equalsIgnoreCase(previous)) {
-                selected = index;
-            }
-        }
-        if (!products.isEmpty()) {
-            cmbProduct.setSelectedIndex(selected);
-        }
-    }
-
-    public void showLowStock(List<Product> lowProducts) {
-        DefaultTableModel lowModel = (DefaultTableModel) tblLowStock.getModel();
-        lowModel.setRowCount(0);
-        for (Product product : lowProducts) {
-            lowModel.addRow(new Object[]{
-                product.getProductCode(),
-                product.getName(),
-                product.getStock(),
-                product.getMinimumStock()
-            });
-        }
-        if (lowProducts.isEmpty()) {
-            lblLowStockStatus.setForeground(new Color(25, 135, 84));
-            lblLowStockStatus.setText("Sin alertas: todos los productos superan su stock mínimo.");
-        } else {
-            lblLowStockStatus.setForeground(new Color(180, 35, 24));
-            lblLowStockStatus.setText("Alerta: " + lowProducts.size() + " producto(s) con stock bajo o igual al mínimo.");
-        }
-    }
-
-    public void clearMovements() {
+        ((DefaultTableModel) tblLowStock.getModel()).setRowCount(0);
         ((DefaultTableModel) tblMovements.getModel()).setRowCount(0);
     }
 
-    public void addMovement(StockMovement movement, String productName) {
+    public void addProduct(String label) {
+        cmbProduct.addItem(label);
+    }
+
+    public void selectProduct(String label) {
+        cmbProduct.setSelectedItem(label);
+    }
+
+    public void addLowStockRow(String code, String name, int stock, int minimum) {
+        ((DefaultTableModel) tblLowStock.getModel()).addRow(new Object[]{code, name, stock, minimum});
+    }
+
+    public void showStockStatus(String message, boolean sufficient) {
+        ComponentStyles.showStatus(lblLowStockStatus, message, sufficient);
+    }
+
+    public void addMovement(int id, LocalDate date, String code, String product, String type,
+            int quantity, String source) {
         ((DefaultTableModel) tblMovements.getModel()).addRow(new Object[]{
-            movement.getMovementId(),
-            movement.getDate(),
-            movement.getProductCode(),
-            productName,
-            "ENTRY".equals(movement.getMovementType()) ? "Entrada" : "Salida",
-            movement.getQuantity()
-        });
+                id, date, code, product, type, quantity, source});
     }
 
     private void configureWindow() {
         CalendarInput.install(txtDate);
-        InputHints.install(txtQuantity, "Ej. 6", "Ingresa el número de unidades del movimiento. Ejemplo 6.");
+        InputHints.install(txtQuantity, "e.g. 6", "Enter the number of units.");
         TableSorting.install(tblLowStock, 2, 3);
         TableSorting.install(tblMovements, 0, 5);
-        InputHints.describe(btnEntryButton, "Suma al stock las unidades indicadas.");
-        InputHints.describe(btnExitButton, "Resta del stock las unidades indicadas.");
-        InputHints.describe(btnBackButton, "Regresa al menú principal.");
+        InputHints.describe(btnEntryButton, "Add units to stock.");
+        InputHints.describe(btnExitButton, "Remove units from stock.");
+        InputHints.describe(btnBackButton, "Return to the main menu.");
         setLocationRelativeTo(null);
         setResizable(true);
         setExtendedState(MAXIMIZED_BOTH);
@@ -150,7 +129,7 @@ public class InventoryFrame extends javax.swing.JFrame {
         btnBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Inventario");
+        setTitle("Licorería El Gato - Inventory");
         setResizable(false);
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -158,28 +137,28 @@ public class InventoryFrame extends javax.swing.JFrame {
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblHeader.setText("Control de Inventario y Alertas");
+        lblHeader.setText("Inventory and stock alerts");
 
         pnlMovement.setBackground(new java.awt.Color(255, 255, 255));
-        pnlMovement.setBorder(javax.swing.BorderFactory.createTitledBorder("Registrar Movimiento Manual de Stock"));
+        pnlMovement.setBorder(javax.swing.BorderFactory.createTitledBorder("Manual stock movement"));
 
         lblProduct.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblProduct.setText("Producto:");
+        lblProduct.setText("Product:");
 
         cmbProduct.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblQuantity.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblQuantity.setText("Cantidad:");
+        lblQuantity.setText("Quantity:");
 
         txtQuantity.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblDate.setText("Fecha:");
+        lblDate.setText("Date:");
 
         txtDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnEntryButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnEntryButton.setText("Registrar Entrada");
+        btnEntryButton.setText("Record entry");
         btnEntryButton.setFocusPainted(false);
         btnEntryButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -188,7 +167,7 @@ public class InventoryFrame extends javax.swing.JFrame {
         });
 
         btnExitButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnExitButton.setText("Registrar Salida");
+        btnExitButton.setText("Record exit");
         btnExitButton.setFocusPainted(false);
         btnExitButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -236,17 +215,17 @@ public class InventoryFrame extends javax.swing.JFrame {
         );
 
         pnlLowStock.setBackground(new java.awt.Color(255, 255, 255));
-        pnlLowStock.setBorder(javax.swing.BorderFactory.createTitledBorder("Alertas de Stock Bajo"));
+        pnlLowStock.setBorder(javax.swing.BorderFactory.createTitledBorder("Low stock alerts"));
 
         lblLowStockStatus.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        lblLowStockStatus.setText("Estado de inventario");
+        lblLowStockStatus.setText("Inventory status");
 
         tblLowStock.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "Código", "Producto", "Stock Actual", "Stock Mínimo"
+                "Code", "Product", "Current stock", "Minimum stock"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -281,18 +260,18 @@ public class InventoryFrame extends javax.swing.JFrame {
         );
 
         pnlMovements.setBackground(new java.awt.Color(255, 255, 255));
-        pnlMovements.setBorder(javax.swing.BorderFactory.createTitledBorder("Historial de Movimientos de Inventario"));
+        pnlMovements.setBorder(javax.swing.BorderFactory.createTitledBorder("Stock movement history"));
 
         tblMovements.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "ID", "Fecha", "Código", "Producto", "Tipo", "Cantidad"
+                "ID", "Date", "Code", "Product", "Type", "Quantity", "Source"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -319,7 +298,7 @@ public class InventoryFrame extends javax.swing.JFrame {
         );
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setText("Back to menu");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -382,9 +361,9 @@ public class InventoryFrame extends javax.swing.JFrame {
         controller.registerExit();
     }//GEN-LAST:event_exitButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         controller.returnToMenu();
-    }
+    }//GEN-LAST:event_backButtonActionPerformed
 
     //GEN-BEGIN:variables
     private javax.swing.JButton btnBackButton;
@@ -407,4 +386,8 @@ public class InventoryFrame extends javax.swing.JFrame {
     private javax.swing.JTextField txtQuantity;
     private javax.swing.JLabel lblQuantity;
     //GEN-END:variables
+
+    public Integer selectedMovementId() {
+        return (Integer) TableSorting.selectedValue(tblMovements, 0);
+    }
 }

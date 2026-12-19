@@ -1,15 +1,11 @@
 package ec.edu.espe.systemliquorstore.model;
 
-import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.time.LocalDate;
 
 public class Supplier {
-    @SerializedName("idProveedor")
     private int supplierId;
-    @SerializedName("nombre")
     private String name;
-    @SerializedName("contacto")
     private String contact;
 
     public Supplier(int supplierId, String name, String contact) {
@@ -18,7 +14,7 @@ public class Supplier {
         this.contact = contact == null ? "" : contact.trim();
         if (this.supplierId <= 0 || !Validation.isText(this.name)
                 || !Validation.isText(this.contact)) {
-            throw new IllegalArgumentException("Revise el identificador, nombre y contacto del proveedor.");
+            throw new IllegalArgumentException("Check supplier ID, name and contact.");
         }
     }
 
@@ -40,7 +36,7 @@ public class Supplier {
 
     public void setName(String name) {
         if (!Validation.isText(name)) {
-            throw new IllegalArgumentException("El nombre del proveedor no puede estar vacio.");
+            throw new IllegalArgumentException("Enter a supplier name.");
         }
         this.name = name.trim();
     }
@@ -51,7 +47,7 @@ public class Supplier {
 
     public void setContact(String contact) {
         if (!Validation.isText(contact)) {
-            throw new IllegalArgumentException("El contacto del proveedor no puede estar vacio.");
+            throw new IllegalArgumentException("Enter supplier contact details.");
         }
         this.contact = contact.trim();
     }

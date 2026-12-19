@@ -37,12 +37,11 @@ import javax.swing.border.AbstractBorder;
 import javax.swing.border.Border;
 
 public final class CalendarInput {
-    private static final Locale SPANISH = Locale.forLanguageTag("es-EC");
     private static final String[] MONTHS = Arrays.stream(Month.values())
-            .map(month -> month.getDisplayName(TextStyle.FULL, SPANISH))
+            .map(month -> month.getDisplayName(TextStyle.FULL, Locale.US))
             .toArray(String[]::new);
     private static final Integer[] YEARS = IntStream.rangeClosed(1, 9999).boxed().toArray(Integer[]::new);
-    private static final String[] WEEKDAYS = {"Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"};
+    private static final String[] WEEKDAYS = {"Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"};
 
     private CalendarInput() {
     }
@@ -52,8 +51,8 @@ public final class CalendarInput {
     }
 
     public static void install(JTextField field, Runnable dateChanged) {
-        String hint = "Abre el calendario con un clic o con Enter.";
-        InputHints.install(field, "Elegir fecha", hint);
+        String hint = "Click or press Enter to open the calendar.";
+        InputHints.install(field, "Choose date", hint);
         field.setEditable(false);
         field.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
 
@@ -81,7 +80,7 @@ public final class CalendarInput {
         if (!field.isEnabled()) return;
         String current = field.getText();
         LocalDate selected = Validation.parseDate(current);
-        var dialog = new JDialog(SwingUtilities.getWindowAncestor(field), "Seleccionar fecha",
+        var dialog = new JDialog(SwingUtilities.getWindowAncestor(field), "Select date",
                 Dialog.ModalityType.DOCUMENT_MODAL);
         dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
         dialog.setContentPane(createCalendar(selected, date -> {
@@ -144,9 +143,9 @@ public final class CalendarInput {
         yearSelector.setPrototypeDisplayValue(9999);
         monthSelector.setSelectedIndex(initial.getMonthValue() - 1);
         yearSelector.setSelectedItem(initial.getYear());
-        JLabel monthLabel = new JLabel("Mes");
+        JLabel monthLabel = new JLabel("Month");
         monthLabel.setLabelFor(monthSelector);
-        JLabel yearLabel = new JLabel("Año");
+        JLabel yearLabel = new JLabel("Year");
         yearLabel.setLabelFor(yearSelector);
 
         JPanel selectors = new JPanel(new FlowLayout(FlowLayout.CENTER));
@@ -162,9 +161,9 @@ public final class CalendarInput {
         yearSelector.addActionListener(event -> refresh.run());
         refresh.run();
 
-        JButton todayButton = new JButton("Hoy");
+        JButton todayButton = new JButton("Today");
         todayButton.addActionListener(event -> choose.accept(today));
-        JButton cancelButton = new JButton("Cancelar");
+        JButton cancelButton = new JButton("Cancel");
         cancelButton.addActionListener(event -> cancel.run());
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         actions.add(todayButton);
@@ -198,7 +197,7 @@ public final class CalendarInput {
             if (date.equals(selected)) {
                 day.setBorder(BorderFactory.createLineBorder(day.getForeground(), 2));
             } else if (date.equals(today)) {
-                day.setToolTipText("Hoy");
+                day.setToolTipText("Today");
             }
             day.addActionListener(event -> choose.accept(date));
             days.add(day);

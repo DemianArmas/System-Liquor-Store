@@ -1,23 +1,16 @@
 package ec.edu.espe.systemliquorstore.model;
 
-import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
 public class Product {
-    @SerializedName("codigoProducto")
     private String productCode;
-    @SerializedName("nombre")
     private String name;
-    @SerializedName("costoCompra")
     private double purchaseCost;
-    @SerializedName("precioVenta")
     private double sellingPrice;
-    @SerializedName("existencias")
     private int stock;
-    @SerializedName("existenciasMinimas")
     private int minimumStock;
 
     public Product(String productCode, String name, double purchaseCost,
@@ -32,26 +25,26 @@ public class Product {
                 || !Validation.isMoney(this.purchaseCost) || this.purchaseCost < 0
                 || !Validation.isMoney(this.sellingPrice) || this.sellingPrice <= 0
                 || this.stock < 0 || this.minimumStock < 0) {
-            throw new IllegalArgumentException("Revise el codigo, nombre, precios y cantidades del producto.");
+            throw new IllegalArgumentException("Check the product code, name, prices and quantities.");
         }
     }
 
     public void increaseStock(int quantity) {
         if (quantity <= 0) {
-            throw new IllegalArgumentException("La cantidad de entrada debe ser mayor que cero.");
+            throw new IllegalArgumentException("Entry quantity must be positive.");
         }
         if ((long) stock + quantity > Integer.MAX_VALUE) {
-            throw new IllegalArgumentException("La entrada supera la cantidad maxima de inventario.");
+            throw new IllegalArgumentException("This entry exceeds the maximum stock.");
         }
         stock += quantity;
     }
 
     public void decreaseStock(int quantity) {
         if (quantity <= 0) {
-            throw new IllegalArgumentException("La cantidad de salida debe ser mayor que cero.");
+            throw new IllegalArgumentException("Exit quantity must be positive.");
         }
         if (quantity > stock) {
-            throw new IllegalArgumentException("No hay suficiente inventario de " + name + ".");
+            throw new IllegalArgumentException("Insufficient stock for " + name + ".");
         }
         stock -= quantity;
     }
@@ -62,7 +55,7 @@ public class Product {
 
     public void setMinimumStock(int value) {
         if (value < 0) {
-            throw new IllegalArgumentException("El inventario minimo no puede ser negativo.");
+            throw new IllegalArgumentException("Minimum stock cannot be negative.");
         }
         minimumStock = value;
     }
@@ -70,7 +63,7 @@ public class Product {
     public void updatePrices(double cost, double price) {
         if (!Validation.isMoney(cost) || cost < 0
                 || !Validation.isMoney(price) || price <= 0) {
-            throw new IllegalArgumentException("El costo debe ser cero o mayor y el precio mayor que cero, con hasta dos decimales.");
+            throw new IllegalArgumentException("Enter a nonnegative cost and a positive price with up to two decimals.");
         }
         purchaseCost = cost;
         sellingPrice = price;
@@ -78,8 +71,8 @@ public class Product {
 
     public StockMovement createStockMovement(int id, LocalDate date, String type, int quantity) {
         StockMovement movement = new StockMovement(id, date, productCode, type, quantity);
-        if ("EXIT".equals(movement.getMovementType()) && quantity > stock) {
-            throw new IllegalArgumentException("La salida supera el inventario disponible.");
+        if (movement.movementType() == MovementType.EXIT && quantity > stock) {
+            throw new IllegalArgumentException("The quantity exceeds available stock.");
         }
         return movement;
     }
@@ -87,18 +80,18 @@ public class Product {
     public int getUnitsSold(List<Sale> sales, LocalDate startDate, LocalDate endDate) {
         if (sales == null || !Validation.isValidDate(startDate)
                 || !Validation.isValidDate(endDate) || startDate.compareTo(endDate) > 0) {
-            throw new IllegalArgumentException("Revise la lista de ventas y el intervalo de fechas.");
+            throw new IllegalArgumentException("Check the sales list and date range.");
         }
         long total = 0;
         for (Sale sale : sales) {
             if (sale == null) {
-                throw new IllegalArgumentException("La lista contiene una venta invalida.");
+                throw new IllegalArgumentException("Invalid sale in list.");
             }
             if (sale.isCompleted() && sale.getDate().compareTo(startDate) >= 0
                     && sale.getDate().compareTo(endDate) <= 0) {
                 total += sale.getProductQuantity(productCode);
                 if (total > Integer.MAX_VALUE) {
-                    throw new IllegalArgumentException("La cantidad vendida supera el limite permitido.");
+                    throw new IllegalArgumentException("Units sold exceed the allowed limit.");
                 }
             }
         }
@@ -122,7 +115,7 @@ public class Product {
 
     public void setName(String name) {
         if (!Validation.isText(name)) {
-            throw new IllegalArgumentException("El nombre del producto no puede estar vacio.");
+            throw new IllegalArgumentException("Enter a product name.");
         }
         this.name = name.trim();
     }

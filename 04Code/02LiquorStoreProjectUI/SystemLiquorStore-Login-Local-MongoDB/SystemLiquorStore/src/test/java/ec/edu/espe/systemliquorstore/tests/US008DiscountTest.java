@@ -105,7 +105,7 @@ public class US008DiscountTest {
 
         List<Product> products = new ArrayList<>();
         products.add(product);
-        sale.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale, products, new ArrayList<>());
 
         boolean result = false;
         try {

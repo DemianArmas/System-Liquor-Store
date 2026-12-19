@@ -23,7 +23,7 @@ public class US006DailyCashTest {
         Sale sale = new Sale(saleId, date, "OWNER", "CASH");
         sale.addProduct(product, quantity);
         sale.confirmAge(LocalDate.parse("1990-05-10"));
-        sale.complete(products, movements);
+        StoreFixture.complete(sale, products, movements);
         return sale;
     }
 

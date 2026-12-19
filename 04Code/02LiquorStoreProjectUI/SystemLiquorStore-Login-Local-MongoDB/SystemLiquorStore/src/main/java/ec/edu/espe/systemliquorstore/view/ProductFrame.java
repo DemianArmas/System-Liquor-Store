@@ -1,18 +1,17 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.ProductFrameController;
-import ec.edu.espe.systemliquorstore.model.Product;
+import ec.edu.espe.systemliquorstore.port.ProductView;
 import ec.edu.espe.systemliquorstore.ui.CalendarInput;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
 import ec.edu.espe.systemliquorstore.ui.TableSorting;
 import java.util.List;
-import java.util.Locale;
 import javax.swing.RowSorter;
 import javax.swing.SortOrder;
 import javax.swing.table.DefaultTableModel;
 
-public class ProductFrame extends javax.swing.JFrame {
+public class ProductFrame extends javax.swing.JFrame implements ProductView {
 
     private final ProductFrameController controller;
 
@@ -63,19 +62,18 @@ public class ProductFrame extends javax.swing.JFrame {
     }
 
     public String selectedProductCode() {
-        Object code = TableSorting.selectedValue(tblProduct, 0);
-        return code == null ? null : code.toString();
+        return (String) TableSorting.selectedValue(tblProduct, 0);
     }
 
-    public void showProduct(Product product) {
-        txtCode.setText(product.getProductCode());
+    public void showProduct(String code, String name, String cost, String price, String stock, String minimum) {
+        txtCode.setText(code);
         txtCode.setEnabled(false);
-        txtName.setText(product.getName());
-        txtCost.setText(String.format(Locale.US, "%.2f", product.getPurchaseCost()));
-        txtPrice.setText(String.format(Locale.US, "%.2f", product.getSellingPrice()));
-        txtStock.setText(String.valueOf(product.getStock()));
+        txtName.setText(name);
+        txtCost.setText(cost);
+        txtPrice.setText(price);
+        txtStock.setText(stock);
         txtStock.setEnabled(false);
-        txtMinStock.setText(String.valueOf(product.getMinimumStock()));
+        txtMinStock.setText(minimum);
     }
 
     public void clearFields() {
@@ -91,38 +89,32 @@ public class ProductFrame extends javax.swing.JFrame {
         txtCode.requestFocus();
     }
 
-    public void showProducts(List<Product> products) {
-        DefaultTableModel tableModel = (DefaultTableModel) tblProduct.getModel();
-        tableModel.setRowCount(0);
-        for (Product product : products) {
-            tableModel.addRow(new Object[]{
-                product.getProductCode(),
-                product.getName(),
-                String.format(Locale.US, "%.2f", product.getPurchaseCost()),
-                String.format(Locale.US, "%.2f", product.getSellingPrice()),
-                product.getStock(),
-                product.getMinimumStock(),
-                product.isLowStock() ? "STOCK BAJO" : "Normal"
-            });
-        }
+    public void clearProducts() {
+        ((DefaultTableModel) tblProduct.getModel()).setRowCount(0);
+    }
+
+    public void addProductRow(String code, String name, String cost, String price, int stock,
+            int minimum, String status) {
+        ((DefaultTableModel) tblProduct.getModel()).addRow(new Object[]{
+                code, name, cost, price, stock, minimum, status});
     }
 
     private void configureWindow() {
         CalendarInput.install(txtDate);
-        InputHints.install(txtCode, "Código numérico", "Ingresa el siguiente código numérico disponible.");
-        InputHints.install(txtName, "Ej. Pilsener 355 ml", "Incluye la presentación. Ejemplo Pilsener 355 ml.");
-        InputHints.install(txtCost, "Ej. 1.20", "Costo de compra por unidad en dólares. Ejemplo 1.20.");
-        InputHints.install(txtPrice, "Ej. 1.75", "Precio de venta por unidad en dólares. Ejemplo 1.75.");
-        InputHints.install(txtStock, "Ej. 24", "Unidades disponibles al registrar el producto.");
-        InputHints.install(txtMinStock, "Ej. 5", "Cantidad a partir de la cual aparece la alerta de stock bajo.");
+        InputHints.install(txtCode, "Numeric code", "Enter the next available numeric code.");
+        InputHints.install(txtName, "e.g. Pilsener 355 ml", "Include the product size.");
+        InputHints.install(txtCost, "e.g. 1.20", "Unit purchase cost in USD.");
+        InputHints.install(txtPrice, "e.g. 1.75", "Unit selling price in USD.");
+        InputHints.install(txtStock, "e.g. 24", "Units in stock at registration.");
+        InputHints.install(txtMinStock, "e.g. 5", "Low stock alert threshold.");
         var sorter = TableSorting.install(tblProduct, 2, 3, 4, 5);
         sorter.setComparator(0, (java.util.Comparator<String>) TableSorting::compareProductCodes);
         sorter.setSortKeys(List.of(new RowSorter.SortKey(0, SortOrder.ASCENDING)));
-        InputHints.describe(btnRegisterButton, "Guarda el producto con los datos del formulario.");
-        InputHints.describe(btnUpdateButton, "Actualiza el registro de la fila seleccionada.");
-        InputHints.describe(btnDeleteButton, "Elimina el registro seleccionado después de confirmar.");
-        InputHints.describe(btnClearButton, "Limpia el formulario y la selección.");
-        InputHints.describe(btnBackButton, "Regresa al menú principal.");
+        InputHints.describe(btnRegisterButton, "Save the new product.");
+        InputHints.describe(btnUpdateButton, "Update the selected record.");
+        InputHints.describe(btnDeleteButton, "Confirm and delete the selected record.");
+        InputHints.describe(btnClearButton, "Clear the form and selection.");
+        InputHints.describe(btnBackButton, "Return to the main menu.");
         setLocationRelativeTo(null);
         setResizable(true);
         setExtendedState(MAXIMIZED_BOTH);
@@ -130,7 +122,7 @@ public class ProductFrame extends javax.swing.JFrame {
     }
 
     public void showNextProductCode(String code) {
-        InputHints.setPlaceholder(txtCode, "Ej. " + code);
+        InputHints.setPlaceholder(txtCode, "e.g. " + code);
     }
 
     @SuppressWarnings("unchecked")
@@ -164,7 +156,7 @@ public class ProductFrame extends javax.swing.JFrame {
         btnBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Productos");
+        setTitle("Licorería El Gato - Products");
         setResizable(false);
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -172,48 +164,48 @@ public class ProductFrame extends javax.swing.JFrame {
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblHeader.setText("Gestión de Productos");
+        lblHeader.setText("Product management");
 
         pnlForm.setBackground(new java.awt.Color(255, 255, 255));
-        pnlForm.setBorder(javax.swing.BorderFactory.createTitledBorder("Catálogo y Precios del Producto"));
+        pnlForm.setBorder(javax.swing.BorderFactory.createTitledBorder("Product catalog and prices"));
 
         lblCode.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblCode.setText("Código:");
+        lblCode.setText("Code:");
 
         txtCode.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblName.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblName.setText("Nombre:");
+        lblName.setText("Name:");
 
         txtName.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblCost.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblCost.setText("Costo Compra (USD):");
+        lblCost.setText("Cost (USD):");
 
         txtCost.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblPrice.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblPrice.setText("Precio Venta (USD):");
+        lblPrice.setText("Price (USD):");
 
         txtPrice.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblStock.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblStock.setText("Stock Inicial:");
+        lblStock.setText("Initial stock:");
 
         txtStock.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblMinStock.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblMinStock.setText("Stock Mínimo:");
+        lblMinStock.setText("Minimum stock:");
 
         txtMinStock.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblDate.setText("Fecha Registro:");
+        lblDate.setText("Registration date:");
 
         txtDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnRegisterButton.setText("Registrar");
+        btnRegisterButton.setText("Register");
         btnRegisterButton.setFocusPainted(false);
         btnRegisterButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -222,7 +214,7 @@ public class ProductFrame extends javax.swing.JFrame {
         });
 
         btnUpdateButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnUpdateButton.setText("Actualizar");
+        btnUpdateButton.setText("Update");
         btnUpdateButton.setFocusPainted(false);
         btnUpdateButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -231,7 +223,7 @@ public class ProductFrame extends javax.swing.JFrame {
         });
 
         btnDeleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnDeleteButton.setText("Eliminar");
+        btnDeleteButton.setText("Delete");
         btnDeleteButton.setFocusPainted(false);
         btnDeleteButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -240,7 +232,7 @@ public class ProductFrame extends javax.swing.JFrame {
         });
 
         btnClearButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnClearButton.setText("Limpiar");
+        btnClearButton.setText("Clear");
         btnClearButton.setFocusPainted(false);
         btnClearButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -332,7 +324,7 @@ public class ProductFrame extends javax.swing.JFrame {
 
             },
             new String [] {
-                "Código", "Producto", "Costo (USD)", "Precio (USD)", "Stock", "Mínimo", "Estado"
+                "Code", "Product", "Cost (USD)", "Price (USD)", "Stock", "Minimum", "Status"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -347,10 +339,10 @@ public class ProductFrame extends javax.swing.JFrame {
 
         lblNotice.setFont(new java.awt.Font("Segoe UI", 2, 11));
         lblNotice.setForeground(new java.awt.Color(108, 117, 125));
-        lblNotice.setText("Nota: El stock se modifica mediante Inventario, Pedidos o Ventas.");
+        lblNotice.setText("Change stock through Inventory, Orders or Sales.");
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setText("Back to menu");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -421,9 +413,9 @@ public class ProductFrame extends javax.swing.JFrame {
         controller.clear();
     }//GEN-LAST:event_clearButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         controller.returnToMenu();
-    }
+    }//GEN-LAST:event_backButtonActionPerformed
 
     //GEN-BEGIN:variables
     private javax.swing.JButton btnBackButton;

@@ -1,6 +1,5 @@
 package ec.edu.espe.systemliquorstore.model;
 
-import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.time.LocalDate;
@@ -8,98 +7,56 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PurchaseOrder {
-    @SerializedName("idPedido")
     private int orderId;
-    @SerializedName("idProveedor")
     private int supplierId;
-    @SerializedName("fechaPedido")
     private LocalDate orderDate;
-    @SerializedName("estado")
-    private String status;
-    @SerializedName("fechaRecepcion")
+    private OrderStatus status;
     private LocalDate receivedDate;
-    @SerializedName("detalles")
     private List<PurchaseOrderItem> items;
 
     public PurchaseOrder(int orderId, int supplierId, LocalDate orderDate) {
         if (orderId <= 0 || supplierId <= 0 || !Validation.isValidDate(orderDate)) {
-            throw new IllegalArgumentException("Revise el identificador, proveedor y fecha del pedido.");
+            throw new IllegalArgumentException("Check the order ID, supplier and date.");
         }
         this.orderId = orderId;
         this.supplierId = supplierId;
         this.orderDate = orderDate;
-        status = "PENDING";
+        status = OrderStatus.PENDING;
         items = new ArrayList<>();
     }
 
     public PurchaseOrderItem addProduct(Product product, int quantity) {
         if (!isPending()) {
-            throw new BusinessRuleException("No se puede modificar un pedido ya recibido.");
+            throw new BusinessRuleException("Received orders cannot be edited.");
         }
         if (product == null || !product.isValid()) {
-            throw new IllegalArgumentException("Seleccione un producto registrado y valido.");
+            throw new IllegalArgumentException("Select a valid product.");
         }
         PurchaseOrderItem item = new PurchaseOrderItem(product.getProductCode(), quantity);
         items.add(item);
         return item;
     }
 
-    public void receive(List<Product> products, List<StockMovement> movements, LocalDate date) {
+    public void validateReceipt(LocalDate date) {
         if (!isPending()) {
-            throw new BusinessRuleException("Este pedido ya fue recibido y no puede aumentar el inventario otra vez.");
+            throw new BusinessRuleException("This order was already received.");
         }
         if (!isValid()) {
-            throw new BusinessRuleException("El pedido debe tener al menos un detalle valido.");
+            throw new BusinessRuleException("Add at least one valid order line.");
         }
-        if (products == null || movements == null || !Validation.isValidDate(date)
-                || date.compareTo(orderDate) < 0) {
-            throw new IllegalArgumentException("Revise el inventario y la fecha de recepcion del pedido.");
+        if (!Validation.isValidDate(date) || date.isBefore(orderDate)) {
+            throw new IllegalArgumentException("The receipt date cannot precede the order.");
         }
-        List<Product> affectedProducts = new ArrayList<>();
-        for (PurchaseOrderItem item : items) {
-            Product product = findProduct(products, item.getProductCode());
-            if (product == null || !product.isValid()) {
-                throw new IllegalArgumentException("No existe un producto valido para el codigo " + item.getProductCode() + ".");
-            }
-            if (!affectedProducts.contains(product)) {
-                affectedProducts.add(product);
-            }
-        }
-        for (Product product : affectedProducts) {
-            int quantity = getOrderedQuantity(product.getProductCode());
-            if ((long) product.getStock() + quantity > Integer.MAX_VALUE) {
-                throw new IllegalArgumentException("La recepcion supera el inventario maximo de " + product.getName() + ".");
-            }
-        }
-        int largestId = 0;
-        for (StockMovement movement : movements) {
-            if (movement == null || !movement.isValid()) {
-                throw new IllegalArgumentException("La lista contiene un movimiento de inventario invalido.");
-            }
-            if (movement.getMovementId() > largestId) {
-                largestId = movement.getMovementId();
-            }
-        }
-        if ((long) largestId + affectedProducts.size() > Integer.MAX_VALUE) {
-            throw new BusinessRuleException("No quedan identificadores disponibles para registrar la recepcion.");
-        }
-        List<StockMovement> newMovements = new ArrayList<>();
-        int nextId = largestId;
-        for (Product product : affectedProducts) {
-            nextId++;
-            int quantity = getOrderedQuantity(product.getProductCode());
-            newMovements.add(product.createStockMovement(nextId, date, "ENTRY", quantity));
-        }
-        for (int i = 0; i < affectedProducts.size(); i++) {
-            affectedProducts.get(i).increaseStock(newMovements.get(i).getQuantity());
-        }
-        movements.addAll(newMovements);
+    }
+
+    public void receive(LocalDate date) {
+        validateReceipt(date);
         receivedDate = date;
-        status = "RECEIVED";
+        status = OrderStatus.RECEIVED;
     }
 
     public boolean isPending() {
-        return status.equals("PENDING");
+        return status == OrderStatus.PENDING;
     }
 
     public boolean isValid() {
@@ -107,11 +64,11 @@ public class PurchaseOrder {
                 || items == null || items.isEmpty()) {
             return false;
         }
-        if (status.equals("PENDING")) {
+        if (status == OrderStatus.PENDING) {
             if (receivedDate != null) {
                 return false;
             }
-        } else if (status.equals("RECEIVED")) {
+        } else if (status == OrderStatus.RECEIVED) {
             if (!Validation.isValidDate(receivedDate) || receivedDate.compareTo(orderDate) < 0) {
                 return false;
             }
@@ -124,35 +81,6 @@ public class PurchaseOrder {
             }
         }
         return true;
-    }
-
-    private Product findProduct(List<Product> products, String productCode) {
-        Product found = null;
-        for (Product product : products) {
-            if (product == null) {
-                throw new IllegalArgumentException("La lista de productos contiene un registro invalido.");
-            }
-            if (product.getProductCode().equalsIgnoreCase(productCode)) {
-                if (found != null) {
-                    throw new IllegalArgumentException("El codigo " + productCode + " esta duplicado en el inventario.");
-                }
-                found = product;
-            }
-        }
-        return found;
-    }
-
-    private int getOrderedQuantity(String productCode) {
-        long total = 0;
-        for (PurchaseOrderItem item : items) {
-            if (item.getProductCode().equalsIgnoreCase(productCode)) {
-                total += item.getQuantity();
-                if (total > Integer.MAX_VALUE) {
-                    throw new IllegalArgumentException("La cantidad solicitada supera el limite permitido para " + productCode + ".");
-                }
-            }
-        }
-        return (int) total;
     }
 
     public int getOrderId() {
@@ -168,6 +96,10 @@ public class PurchaseOrder {
     }
 
     public String getStatus() {
+        return status().name();
+    }
+
+    public OrderStatus status() {
         return status;
     }
 
@@ -177,5 +109,17 @@ public class PurchaseOrder {
 
     public List<PurchaseOrderItem> getItems() {
         return new ArrayList<>(items);
+    }
+
+    public static PurchaseOrder restore(int id, int supplierId, LocalDate date,
+            List<PurchaseOrderItem> items, String status, LocalDate receivedDate) {
+        PurchaseOrder order = new PurchaseOrder(id, supplierId, date);
+        order.items = new ArrayList<>(items);
+        order.status = OrderStatus.parse(status);
+        order.receivedDate = receivedDate;
+        if (status == null || !order.isValid()) {
+            throw new IllegalArgumentException("Invalid purchase order " + id);
+        }
+        return order;
     }
 }

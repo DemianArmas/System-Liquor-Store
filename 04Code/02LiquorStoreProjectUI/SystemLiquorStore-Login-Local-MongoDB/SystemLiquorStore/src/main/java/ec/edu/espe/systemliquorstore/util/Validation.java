@@ -8,10 +8,10 @@ public final class Validation {
     }
     public static double roundMoney(double value) {
         if (!isFinite(value)) {
-            throw new IllegalArgumentException("El resultado numérico no es válido.");
+            throw new IllegalArgumentException("Invalid numeric result.");
         }
         if (!isFinite(value * 100.0)) {
-            throw new IllegalArgumentException("El resultado es demasiado grande.");
+            throw new IllegalArgumentException("The result is too large.");
         }
         return Math.round(value * 100.0) / 100.0;
     }
@@ -48,8 +48,8 @@ public final class Validation {
         return text != null && !text.trim().isEmpty();
     }
 
-    public static boolean isValidCedula(String cedula) {
-        return cedula != null && cedula.matches("[0-9]{10}");
+    public static boolean isValidNationalId(String nationalId) {
+        return nationalId != null && nationalId.matches("[0-9]{10}");
     }
 }
 

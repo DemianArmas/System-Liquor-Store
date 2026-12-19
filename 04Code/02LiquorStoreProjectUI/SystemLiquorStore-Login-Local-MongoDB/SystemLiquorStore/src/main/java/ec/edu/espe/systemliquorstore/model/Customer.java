@@ -1,72 +1,68 @@
 package ec.edu.espe.systemliquorstore.model;
 
-import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.time.LocalDate;
 import java.util.List;
 
 public class Customer {
-    @SerializedName("idCliente")
     private int customerId;
-    @SerializedName("nombre")
     private String name;
-    @SerializedName("cedula")
-    private String cedula;
+    private String nationalId;
 
     public Customer(int customerId, String name) {
         this(customerId, name, null);
     }
 
-    public Customer(int customerId, String name, String cedula) {
+    public Customer(int customerId, String name, String nationalId) {
         if (customerId <= 0 || !Validation.isText(name)) {
-            throw new IllegalArgumentException("El cliente debe tener un identificador positivo y un nombre.");
+            throw new IllegalArgumentException("Enter a positive customer ID and a name.");
         }
         this.customerId = customerId;
         this.name = name.trim();
-        setCedula(cedula);
+        setNationalId(nationalId);
     }
 
     public Sale createCreditSale(int id, LocalDate date, String seller) {
-        Sale sale = new Sale(id, date, seller, "CREDIT");
+        Sale sale = new Sale(id, date, seller, PaymentType.CREDIT.name());
         sale.assignCustomer(this);
         return sale;
     }
 
     public double getOutstandingBalance(List<Sale> sales, List<CustomerPayment> payments) {
         if (sales == null || payments == null) {
-            throw new IllegalArgumentException("Las listas de ventas y pagos son necesarias.");
+            throw new IllegalArgumentException("Sales and payments are required.");
         }
         double creditSales = 0;
         double paidAmount = 0;
         for (Sale sale : sales) {
             if (sale == null) {
-                throw new IllegalArgumentException("La lista de ventas contiene un registro no valido.");
+                throw new IllegalArgumentException("Invalid sale in list.");
             }
             if (sale.isCompleted() && sale.getCustomerId() == customerId
-                    && "CREDIT".equals(sale.getPaymentType())) {
+                    && sale.paymentType() == PaymentType.CREDIT) {
                 if (!sale.isValid()) {
-                    throw new IllegalArgumentException("Existe una venta a credito no valida.");
+                    throw new IllegalArgumentException("Invalid credit sale.");
                 }
                 creditSales += sale.getTotalAmount();
                 if (!Validation.isFinite(creditSales)) {
-                    throw new IllegalArgumentException("El total de ventas a credito es demasiado grande.");
+                    throw new IllegalArgumentException("Credit sales total is too large.");
                 }
             }
         }
         for (CustomerPayment payment : payments) {
             if (payment == null || !payment.isValid()) {
-                throw new IllegalArgumentException("La lista de pagos contiene un registro no valido.");
+                throw new IllegalArgumentException("Invalid payment in list.");
             }
             if (payment.getCustomerId() == customerId) {
                 paidAmount += payment.getAmount();
                 if (!Validation.isFinite(paidAmount)) {
-                    throw new IllegalArgumentException("El total de pagos es demasiado grande.");
+                    throw new IllegalArgumentException("Payment total is too large.");
                 }
             }
         }
         double balance = Validation.roundMoney(creditSales - paidAmount);
         if (balance < 0) {
-            throw new IllegalStateException("Los pagos registrados superan la deuda del cliente.");
+            throw new IllegalStateException("Payments exceed the outstanding debt.");
         }
         return balance;
     }
@@ -75,33 +71,9 @@ public class Customer {
         return new CustomerPayment(id, customerId, date, amount);
     }
 
-    public void registerPayment(CustomerPayment payment, List<Sale> sales,
-            List<CustomerPayment> payments) {
-        if (payment == null || !payment.isValid() || payment.getCustomerId() != customerId) {
-            throw new IllegalArgumentException("El pago debe ser valido y pertenecer al cliente seleccionado.");
-        }
-        if (payments == null || sales == null) {
-            throw new IllegalArgumentException("Las listas de ventas y pagos son necesarias.");
-        }
-        for (CustomerPayment existing : payments) {
-            if (existing == null || !existing.isValid()) {
-                throw new IllegalArgumentException("La lista de pagos contiene un registro no valido.");
-            }
-            if (existing.getPaymentId() == payment.getPaymentId()) {
-                throw new IllegalArgumentException("Ya existe un pago con ese identificador.");
-            }
-        }
-        double balance = getOutstandingBalance(sales, payments);
-        if (payment.getAmount() > balance) {
-            throw new IllegalArgumentException("El pago no puede superar el saldo pendiente de USD "
-                    + String.format(java.util.Locale.US, "%.2f", balance) + ".");
-        }
-        payments.add(payment);
-    }
-
     public boolean isValid() {
         return customerId > 0 && Validation.isText(name)
-                && (getCedula().isEmpty() || Validation.isValidCedula(getCedula()));
+                && (getNationalId().isEmpty() || Validation.isValidNationalId(getNationalId()));
     }
 
     public int getCustomerId() {
@@ -114,20 +86,20 @@ public class Customer {
 
     public void setName(String name) {
         if (!Validation.isText(name)) {
-            throw new IllegalArgumentException("El nombre del cliente no puede estar vacio.");
+            throw new IllegalArgumentException("Enter a customer name.");
         }
         this.name = name.trim();
     }
 
-    public String getCedula() {
-        return cedula == null ? "" : cedula;
+    public String getNationalId() {
+        return nationalId == null ? "" : nationalId;
     }
 
-    public void setCedula(String cedula) {
-        String value = cedula == null ? "" : cedula.trim();
-        if (!value.isEmpty() && !Validation.isValidCedula(value)) {
-            throw new IllegalArgumentException("La cédula debe tener 10 dígitos.");
+    public void setNationalId(String nationalId) {
+        String value = nationalId == null ? "" : nationalId.trim();
+        if (!value.isEmpty() && !Validation.isValidNationalId(value)) {
+            throw new IllegalArgumentException("The national ID must contain 10 digits.");
         }
-        this.cedula = value.isEmpty() ? null : value;
+        this.nationalId = value.isEmpty() ? null : value;
     }
 }

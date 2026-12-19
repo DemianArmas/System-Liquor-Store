@@ -1,25 +1,25 @@
 package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
+import ec.edu.espe.systemliquorstore.exception.DataAccessException;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.PurchaseOrder;
 import ec.edu.espe.systemliquorstore.model.PurchaseOrderItem;
 import ec.edu.espe.systemliquorstore.model.Supplier;
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.PurchaseOrderView;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import ec.edu.espe.systemliquorstore.view.PurchaseOrderFrame;
-import java.awt.Component;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class PurchaseOrderFrameController {
+public final class PurchaseOrderFrameController extends ScreenController {
 
-    private final ApplicationServices services;
-    private final StoreController store;
-    private PurchaseOrderFrame view;
+    private PurchaseOrderView view;
+    private Integer editingOrderId;
     private final List<PurchaseOrderItem> draftItems = new ArrayList<>();
 
     public PurchaseOrderFrameController() {
@@ -27,41 +27,52 @@ public final class PurchaseOrderFrameController {
     }
 
     public PurchaseOrderFrameController(ApplicationServices services) {
-        this.services = services;
-        this.store = new StoreController(services);
+        this(services, ApplicationController.navigator());
     }
 
-    public void initialize(PurchaseOrderFrame view) {
+    public PurchaseOrderFrameController(ApplicationServices services, Navigator navigator) {
+        super(services, navigator);
+    }
+
+    public void initialize(PurchaseOrderView view) {
         this.view = view;
         view.setOrderDate(Formatting.today());
         view.setReceiveDate(Formatting.today());
-        view.showSuppliers(store.getSuppliers());
-        view.showProducts(store.getProducts());
+        view.clearOptions();
+        for (Supplier supplier : services.suppliers().getSuppliers()) {
+            view.addSupplier(supplierLabel(supplier));
+        }
+        for (Product product : services.products().getProducts()) {
+            view.addProduct(product.getProductCode() + " - " + product.getName()
+                    + " (Cost: " + Formatting.decimal(product.getPurchaseCost()) + ")");
+        }
         refreshDraftTable();
         refreshOrdersTable();
     }
 
     public void returnToMenu() {
-        new MainMenuController(services).returnToMenu(view);
+        returnToMenu(view);
     }
 
     private void refreshDraftTable() {
         view.clearDraftRows();
         for (PurchaseOrderItem item : draftItems) {
-            Product product = store.findProduct(item.getProductCode());
+            Product product = services.products().findProduct(item.getProductCode());
             String name = product == null ? item.getProductCode() : product.getName();
             double cost = product == null ? 0 : product.getPurchaseCost();
-            view.addDraftRow(item, name, cost, cost * item.getQuantity());
+            view.addDraftRow(item.getProductCode(), name, item.getQuantity(),
+                    Formatting.decimal(cost), Formatting.decimal(services.purchaseOrders().lineCost(item)));
         }
-        view.showDraftTotal(calculateTotal(draftItems));
+        view.showDraftTotal(Formatting.money(services.purchaseOrders().totalCost(draftItems)));
     }
 
     private void refreshOrdersTable() {
         view.clearOrders();
-        for (PurchaseOrder order : store.getOrders()) {
-            Supplier supplier = store.findSupplier(order.getSupplierId());
+        for (PurchaseOrder order : services.purchaseOrders().getOrders()) {
+            Supplier supplier = services.suppliers().findSupplier(order.getSupplierId());
             String name = supplier == null ? String.valueOf(order.getSupplierId()) : supplier.getName();
-            view.addOrderRow(order, name, calculateTotal(order.getItems()));
+            view.addOrderRow(order.getOrderId(), order.getOrderDate(), name, order.getItems().size(),
+                    Formatting.decimal(services.purchaseOrders().totalCost(order.getItems())), order.getStatus(), order.getReceivedDate());
         }
     }
 
@@ -80,6 +91,8 @@ public final class PurchaseOrderFrameController {
 
     public void clearDraftForm() {
         clearDraft();
+        editingOrderId = null;
+        view.endEdit();
         view.clearQuantity();
         view.setOrderDate(Formatting.today());
         refreshDraftTable();
@@ -87,50 +100,40 @@ public final class PurchaseOrderFrameController {
 
     public void registerOrderForm() {
         if (registerOrder(view, view.selectedSupplierId(), Validation.parseDate(view.orderDate()))) {
-            view.clearQuantity();
-            view.setOrderDate(Formatting.today());
-            refreshDraftTable();
             refreshOrdersTable();
         }
     }
 
     public void receiveOrderForm() {
         Integer id = view.selectedOrderId();
+        if (editingOrderId != null && editingOrderId.equals(id)) {
+            dialogs.warn(view, "Save or cancel your changes before receiving this order.");
+            return;
+        }
         if (receiveOrder(view, id, Validation.parseDate(view.receiveDate()))) {
             refreshOrdersTable();
         }
     }
 
-    private double calculateTotal(List<PurchaseOrderItem> items) {
-        double total = 0.0;
-        for (PurchaseOrderItem item : items) {
-            Product product = store.findProduct(item.getProductCode());
-            if (product != null) {
-                total += product.getPurchaseCost() * item.getQuantity();
-            }
-        }
-        return total;
-    }
-
-    public boolean addDraftItem(Component parent, String code, String quantityText) {
+    public boolean addDraftItem(Screen parent, String code, String quantityText) {
         if (code == null) {
-            ViewDialogs.warn(parent, "Seleccione un producto.");
+            dialogs.warn(parent, "Select a product.");
             return false;
         }
         try {
             draftItems.add(new PurchaseOrderItem(code, Integer.parseInt(quantityText.trim())));
             return true;
         } catch (NumberFormatException exception) {
-            ViewDialogs.warn(parent, "La cantidad debe ser un número entero positivo.");
+            dialogs.warn(parent, "Enter a positive whole number.");
         } catch (IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
         }
         return false;
     }
 
-    public boolean removeDraftItem(Component parent, int row) {
+    public boolean removeDraftItem(Screen parent, int row) {
         if (row < 0 || row >= draftItems.size()) {
-            ViewDialogs.warn(parent, "Seleccione un ítem del borrador para quitar.");
+            dialogs.warn(parent, "Select a draft item to remove.");
             return false;
         }
         draftItems.remove(row);
@@ -141,52 +144,125 @@ public final class PurchaseOrderFrameController {
         draftItems.clear();
     }
 
-    public boolean registerOrder(Component parent, Integer supplierId, LocalDate date) {
+    public boolean registerOrder(Screen parent, Integer supplierId, LocalDate date) {
         if (supplierId == null) {
-            ViewDialogs.warn(parent, "Seleccione un proveedor registrado.");
+            dialogs.warn(parent, "Select a registered supplier.");
             return false;
         }
         if (!Validation.isValidDate(date)) {
-            ViewDialogs.warn(parent, "Ingrese una fecha de pedido válida (YYYY-MM-DD).");
+            dialogs.warn(parent, "Enter a valid order date (YYYY-MM-DD).");
             return false;
         }
         if (draftItems.isEmpty()) {
-            ViewDialogs.warn(parent, "Agregue al menos un producto al pedido.");
+            dialogs.warn(parent, "Add at least one product to the order.");
             return false;
         }
-        if (!ViewDialogs.confirm(parent, "¿Registrar pedido con " + draftItems.size() + " línea(s)?")) {
+        String action = editingOrderId == null ? "Register order" : "Save order #" + editingOrderId;
+        if (!dialogs.confirm(parent, action + " with " + draftItems.size() + " line(s)?")) {
             return false;
         }
         try {
-            PurchaseOrder created = store.registerOrder(supplierId, date, new ArrayList<>(draftItems));
-            draftItems.clear();
-            ViewDialogs.info(parent, "Pedido #" + created.getOrderId() + " registrado en estado PENDIENTE.");
+            PurchaseOrder saved = editingOrderId == null
+                    ? services.purchaseOrders().registerOrder(supplierId, date, draftItems)
+                    : services.purchaseOrders().updateOrder(editingOrderId, supplierId, date, draftItems);
+            clearDraftForm();
+            dialogs.info(parent, "Pending order #" + saved.getOrderId() + " saved.");
             return true;
+        } catch (DataAccessException exception) {
+            dialogs.databaseError(view, exception);
+            return false;
         } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
         }
     }
 
-    public boolean receiveOrder(Component parent, Integer orderId, LocalDate date) {
+    public boolean receiveOrder(Screen parent, Integer orderId, LocalDate date) {
         if (orderId == null) {
-            ViewDialogs.warn(parent, "Seleccione un pedido de la tabla inferior.");
+            dialogs.warn(parent, "Select an order from the table.");
             return false;
         }
         if (!Validation.isValidDate(date)) {
-            ViewDialogs.warn(parent, "Ingrese una fecha de recepción válida (YYYY-MM-DD).");
+            dialogs.warn(parent, "Enter a valid receipt date (YYYY-MM-DD).");
             return false;
         }
-        if (!ViewDialogs.confirm(parent, "¿Confirmar recepción del pedido #" + orderId + " e ingresar stock?")) {
+        if (!dialogs.confirm(parent, "Receive order #" + orderId + " and increase stock?")) {
             return false;
         }
         try {
-            store.receiveOrder(orderId, date);
-            ViewDialogs.info(parent, "Pedido #" + orderId + " recibido e inventario actualizado.");
+            services.purchaseOrders().receiveOrder(orderId, date);
+            dialogs.info(parent, "Order #" + orderId + " received and stock updated.");
             return true;
+        } catch (DataAccessException exception) {
+            dialogs.databaseError(view, exception);
+            return false;
         } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
         }
+    }
+
+    private PurchaseOrder selectedOrder(boolean pendingOnly) {
+        Integer id = view.selectedOrderId();
+        PurchaseOrder order = id == null ? null : services.purchaseOrders().findOrder(id);
+        if (order == null) {
+            dialogs.warn(view, "Select an order first.");
+            return null;
+        }
+        if (pendingOnly && !order.isPending()) {
+            dialogs.warn(view, "Received orders cannot be edited or deleted.");
+            return null;
+        }
+        return order;
+    }
+
+    public void showItems() {
+        PurchaseOrder order = selectedOrder(false);
+        if (order == null) {
+            return;
+        }
+        List<Object[]> rows = new ArrayList<>();
+        for (PurchaseOrderItem item : order.getItems()) {
+            Product product = services.products().findProduct(item.getProductCode());
+            rows.add(new Object[]{item.getProductCode(), product == null ? "Unavailable" : product.getName(),
+                    item.getQuantity()});
+        }
+        view.showItems("Order #" + order.getOrderId() + " - Items", rows);
+    }
+
+    public void editOrder() {
+        PurchaseOrder order = selectedOrder(true);
+        if (order == null || (!draftItems.isEmpty() && !dialogs.confirm(view, "Replace the current draft?"))) {
+            return;
+        }
+        Supplier supplier = services.suppliers().findSupplier(order.getSupplierId());
+        if (supplier == null) {
+            dialogs.warn(view, "The order supplier is unavailable.");
+            return;
+        }
+        editingOrderId = order.getOrderId();
+        draftItems.clear();
+        draftItems.addAll(order.getItems());
+        view.clearQuantity();
+        view.editOrder(supplierLabel(supplier), order.getOrderDate().toString(), "Save order #" + editingOrderId);
+        refreshDraftTable();
+    }
+
+    public void deleteOrder() {
+        PurchaseOrder order = selectedOrder(true);
+        if (order == null || !dialogs.confirm(view, "Delete pending order #" + order.getOrderId() + "?")) {
+            return;
+        }
+        dialogs.runAction(view, () -> {
+            services.purchaseOrders().deleteOrder(order.getOrderId());
+            if (Integer.valueOf(order.getOrderId()).equals(editingOrderId)) {
+                clearDraftForm();
+            }
+            refreshOrdersTable();
+        });
+    }
+
+    private String supplierLabel(Supplier supplier) {
+        return supplier.getSupplierId() + " - " + supplier.getName();
     }
 }

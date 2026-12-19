@@ -4,8 +4,10 @@ import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
 import ec.edu.espe.systemliquorstore.model.CashExpense;
 import ec.edu.espe.systemliquorstore.model.CustomerPayment;
 import ec.edu.espe.systemliquorstore.model.DailyCashRecord;
+import ec.edu.espe.systemliquorstore.model.PaymentType;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.StoreData;
+import ec.edu.espe.systemliquorstore.persistence.OperationsRepository;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.time.LocalDate;
 import java.util.List;
@@ -13,16 +15,26 @@ import java.util.List;
 public class DailyCashService {
     private final StoreData data;
 
+    private final OperationsRepository repository;
+
     public DailyCashService(StoreData data) {
+        this(data, null);
+    }
+
+    public DailyCashService(StoreData data, OperationsRepository repository) {
         this.data = data;
+        this.repository = repository;
     }
 
     public DailyCashRecord openCash(LocalDate date, double openingCash) {
         if (findByDate(date) != null) {
-            throw new BusinessRuleException("Ya existe un registro de caja abierta para la fecha " + date + ".");
+            throw new BusinessRuleException("Register already open for " + date + ".");
         }
         DailyCashRecord record = new DailyCashRecord(date, openingCash);
-        data.getCashRecords().add(record);
+        if (repository != null) {
+            repository.openCash(record);
+        }
+        data.addCashRecord(record);
         return record;
     }
 
@@ -40,11 +52,24 @@ public class DailyCashService {
 
     public CashExpense addExpense(LocalDate date, String description, double amount) {
         DailyCashRecord record = requireRecord(date);
+        if (repository != null) {
+            CashExpense expense = new CashExpense(description, amount);
+            if (!Validation.isFinite(record.getTotalExpenses() + amount)) {
+                throw new IllegalArgumentException("Expense total is too large.");
+            }
+            repository.addExpense(date, expense);
+        }
         return record.addExpense(description, amount);
     }
 
     public void recordCount(LocalDate date, double countedCash) {
         DailyCashRecord record = requireRecord(date);
+        if (!Validation.isMoney(countedCash) || countedCash < 0) {
+            throw new IllegalArgumentException("Enter a nonnegative amount with up to two decimal places.");
+        }
+        if (repository != null) {
+            repository.recordCount(date, countedCash);
+        }
         record.recordCount(countedCash);
     }
 
@@ -61,7 +86,7 @@ public class DailyCashService {
     public double getCashSalesTotalForDate(LocalDate date) {
         double total = 0.0;
         for (Sale sale : data.getSales()) {
-            if (sale.isCompleted() && "CASH".equals(sale.getPaymentType()) && sale.getDate().equals(date)) {
+            if (sale.isCompleted() && sale.paymentType() == PaymentType.CASH && sale.getDate().equals(date)) {
                 total += sale.getTotalAmount();
             }
         }
@@ -85,7 +110,7 @@ public class DailyCashService {
     private DailyCashRecord requireRecord(LocalDate date) {
         DailyCashRecord record = findByDate(date);
         if (record == null) {
-            throw new BusinessRuleException("No existe una caja abierta para la fecha " + date + ".");
+            throw new BusinessRuleException("No register open for " + date + ".");
         }
         return record;
     }

@@ -1,31 +1,34 @@
 package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
+import ec.edu.espe.systemliquorstore.exception.DataAccessException;
+import ec.edu.espe.systemliquorstore.model.AgePolicy;
 import ec.edu.espe.systemliquorstore.model.Customer;
+import ec.edu.espe.systemliquorstore.model.PaymentType;
 import ec.edu.espe.systemliquorstore.model.Product;
 import ec.edu.espe.systemliquorstore.model.Sale;
 import ec.edu.espe.systemliquorstore.model.SaleCart;
 import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.model.SaleTotals;
+import ec.edu.espe.systemliquorstore.model.Seller;
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.SaleView;
+import ec.edu.espe.systemliquorstore.port.SalesHistoryPanel;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import ec.edu.espe.systemliquorstore.view.SaleFrame;
-import java.awt.Component;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 
-public final class SaleFrameController {
+public final class SaleFrameController extends ScreenController {
 
-    private final StoreController store;
-    private final ApplicationServices services;
     private final SaleCart cart = new SaleCart();
     private final SalesHistoryController history;
-    private SaleFrame view;
+    private SaleView view;
     private LocalDate verifiedBirthDate;
 
     public SaleFrameController() {
@@ -33,12 +36,20 @@ public final class SaleFrameController {
     }
 
     public SaleFrameController(ApplicationServices services) {
-        this.services = services;
-        this.store = new StoreController(services);
-        this.history = new SalesHistoryController(services);
+        this(services, ApplicationController.navigator());
     }
 
-    public void initialize(SaleFrame view, SalesHistoryView historyView) {
+    public SaleFrameController(ApplicationServices services, Navigator navigator) {
+        this(services, navigator, SalesHistoryController::new);
+    }
+
+    public SaleFrameController(ApplicationServices services, Navigator navigator,
+            BiFunction<ApplicationServices, Navigator, SalesHistoryController> factory) {
+        super(services, navigator);
+        this.history = factory.apply(services, navigator);
+    }
+
+    public void initialize(SaleView view, SalesHistoryPanel historyView) {
         this.view = view;
         view.setDate(Formatting.today());
         view.resetDiscount();
@@ -48,7 +59,7 @@ public final class SaleFrameController {
     }
 
     public void returnToMenu() {
-        new MainMenuController(services).returnToMenu(view);
+        returnToMenu(view);
     }
 
     public void resetForm() {
@@ -63,16 +74,46 @@ public final class SaleFrameController {
 
     public void clearAgeVerification() {
         verifiedBirthDate = null;
-        view.showAgeStatus("Edad no verificada (Requerido 18+)", false);
+        view.showAgeStatus("Age not verified (18+ required)", false);
     }
 
     private void refreshCartAndTotals() {
-        List<SaleItem> items = getCartItems();
-        view.showCart(items, cart.summarize(items), cart.getDiscountPercentage());
+        List<SaleItem> items = services.sales().cartItems(cart);
+        view.clearCart();
+        for (SaleItem item : items) {
+            view.addCartRow(itemRow(item));
+        }
+        SaleTotals summary = cart.summarize(items);
+        String discount = "Discount (" + Formatting.percentage(cart.getDiscountPercentage()) + "): "
+                + Formatting.money(summary.discount());
+        String profit = Formatting.money(summary.profit()) + " (" + Formatting.decimal(summary.margin()) + "%)";
+        view.showTotals(Formatting.money(summary.subtotal()), discount, Formatting.money(summary.total()), profit);
+    }
+
+    static Object[] itemRow(SaleItem item) {
+        return new Object[]{item.getProductCode(), item.getProductName(), item.getQuantity(),
+                Formatting.decimal(item.getUnitSellingPrice()), Formatting.decimal(item.calculateSubtotal())};
     }
 
     private void refreshCombos() {
-        view.showOptions(!services.isSeller(), store.getCustomers(), store.getProducts());
+        boolean canSelectSeller = !services.isSeller();
+        String[] sellers = canSelectSeller ? new String[]{Seller.OWNER.name() + " - Owner", Seller.EMPLOYEE.name() + " - Employee"}
+                : new String[]{Seller.EMPLOYEE.name() + " - Employee"};
+        view.setSellers(sellers, canSelectSeller);
+        view.setPaymentTypes(new String[]{PaymentType.CASH.name() + " - Cash", PaymentType.CREDIT.name() + " - Credit"});
+        view.clearOptions();
+        view.addCustomer("0 - Walk-in customer");
+        for (Customer customer : services.customers().getCustomers()) {
+            String label = customer.getCustomerId() + " - " + customer.getName();
+            if (!customer.getNationalId().isEmpty()) {
+                label += " (" + customer.getNationalId() + ")";
+            }
+            view.addCustomer(label);
+        }
+        for (Product product : services.products().getProducts()) {
+            view.addProduct(product.getProductCode() + " - " + product.getName()
+                    + " (Stock: " + product.getStock() + " | " + Formatting.money(product.getSellingPrice()) + ")");
+        }
     }
 
     public void verifyAgeForm() {
@@ -101,8 +142,9 @@ public final class SaleFrameController {
     }
 
     public void completeSaleForm() {
+        Integer customerId = view.customerId();
         Sale completed = completeSale(view, Validation.parseDate(view.date()), view.seller(),
-                view.paymentType(), view.customerId());
+                view.paymentType(), customerId == null ? 0 : customerId);
         if (completed != null) {
             resetForm();
             refreshCombos();
@@ -110,125 +152,85 @@ public final class SaleFrameController {
         }
     }
 
-    public List<SaleItem> getCartItems() {
-        List<SaleItem> items = new ArrayList<>();
-        for (SaleCart.Line line : cart.getLines()) {
-            Product product = store.findProduct(line.productCode());
-            if (product != null) {
-                items.add(new SaleItem(product.getProductCode(), product.getName(), line.quantity(),
-                        product.getPurchaseCost(), product.getSellingPrice()));
-            }
-        }
-        return items;
-    }
-
-    public boolean addProduct(Component parent, String code, String quantityText) {
+    public boolean addProduct(Screen parent, String code, String quantityText) {
         if (code == null) {
-            ViewDialogs.warn(parent, "Seleccione un producto disponible.");
+            dialogs.warn(parent, "Select an available product.");
             return false;
         }
         try {
             int quantity = Integer.parseInt(quantityText.trim());
-            Product product = store.findProduct(code);
+            Product product = services.products().findProduct(code);
             if (product == null) {
-                ViewDialogs.warn(parent, "El producto no existe.");
+                dialogs.warn(parent, "Product not found.");
                 return false;
             }
             cart.add(product, quantity);
             return true;
         } catch (NumberFormatException exception) {
-            ViewDialogs.warn(parent, "Ingrese una cantidad entera válida.");
+            dialogs.warn(parent, "Enter a valid whole number.");
             return false;
         } catch (IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
         }
     }
 
-    public boolean removeProduct(Component parent, int row) {
+    public boolean removeProduct(Screen parent, int row) {
         try {
             cart.remove(row);
             return true;
         } catch (IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
         }
     }
 
-    public boolean applyDiscount(Component parent, String percentageText) {
+    public boolean applyDiscount(Screen parent, String percentageText) {
         try {
             double percentage = Double.parseDouble(percentageText.trim());
             cart.applyDiscount(percentage);
             return true;
         } catch (NumberFormatException exception) {
-            ViewDialogs.warn(parent, "Ingrese un porcentaje de descuento numérico válido.");
+            dialogs.warn(parent, "Enter a valid discount percentage.");
             return false;
         } catch (IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
         }
     }
 
-    public String verifyAge(Component parent, LocalDate date, LocalDate birthDate) {
+    public String verifyAge(Screen parent, LocalDate date, LocalDate birthDate) {
         try {
             if (!Validation.isValidDate(date)) {
-                throw new IllegalArgumentException("Ingrese una fecha de venta válida (YYYY-MM-DD).");
+                throw new IllegalArgumentException("Enter a valid sale date (YYYY-MM-DD).");
             }
-            Sale temporary = new Sale(1, date, "OWNER", "CASH");
-            int age = temporary.calculateAge(birthDate);
-            temporary.confirmAge(birthDate);
+            int age = AgePolicy.requireAdult(date, birthDate);
             verifiedBirthDate = birthDate;
-            return "Edad verificada: " + age + " años (Apto 18+)";
+            return "Age verified: " + age + " years (18+)";
         } catch (IllegalArgumentException | BusinessRuleException exception) {
             verifiedBirthDate = null;
-            ViewDialogs.warn(parent, exception.getMessage());
-            return "No apto: " + exception.getMessage();
+            dialogs.warn(parent, exception.getMessage());
+            return "Not eligible: " + exception.getMessage();
         }
     }
 
-    public Sale completeSale(Component parent, LocalDate date, String seller, String paymentType, Integer customerId) {
-        if (cart.isEmpty()) {
-            ViewDialogs.warn(parent, "Agregue al menos un producto al detalle de venta.");
-            return null;
-        }
+    public Sale completeSale(Screen parent, LocalDate date, String seller, String paymentType, Integer customerId) {
         try {
-            Sale draft = store.createDraftSale(date, seller, paymentType, customerId);
-            for (SaleCart.Line line : cart.getLines()) {
-                store.addProductToSale(draft, line.productCode(), line.quantity());
-            }
-            if (cart.getDiscountPercentage() > 0) {
-                draft.applyDiscount(cart.getDiscountPercentage());
-            }
-            if (verifiedBirthDate != null) {
-                draft.confirmAge(verifiedBirthDate);
-            } else {
-                throw new BusinessRuleException("Debe verificar que el cliente tenga al menos 18 años antes de completar la venta.");
-            }
-            if (!ViewDialogs.confirm(parent, "¿Completar venta por " + Formatting.money(draft.calculateTotal()) + "?")) {
+            Sale draft = services.sales().prepareSale(cart, date, seller, paymentType, customerId, verifiedBirthDate);
+            if (!dialogs.confirm(parent, "Complete the sale for " + Formatting.money(draft.calculateTotal()) + "?")) {
                 return null;
             }
-            store.completeSale(draft);
-            String invoiceNotice = "";
-            if (draft.calculateTotal() >= 50.0) {
-                try {
-                    Customer customer = draft.getCustomerId() > 0 ? store.findCustomer(draft.getCustomerId()) : null;
-                    String name = customer == null ? "Consumidor Final" : customer.getName();
-                    Path invoice = store.generateInvoice(draft, name);
-                    invoiceNotice = "\nFactura PDF automática: " + invoice.toAbsolutePath();
-                } catch (IOException | RuntimeException invoiceError) {
-                    invoiceNotice = "\nLa venta quedó guardada, pero no se pudo generar su factura PDF: " + invoiceError.getMessage();
-                }
-            }
-            ViewDialogs.info(parent, "Venta #" + draft.getSaleId() + " registrada. Total: "
+            services.sales().completeSale(draft);
+            String invoiceNotice = automaticInvoiceNotice(draft);
+            dialogs.info(parent, "Sale #" + draft.getSaleId() + " recorded. Total: "
                     + Formatting.money(draft.calculateTotal())
-                    + " | Ganancia bruta: " + Formatting.money(draft.calculateGrossProfit()) + invoiceNotice);
+                    + " | Gross profit: " + Formatting.money(draft.calculateGrossProfit()) + invoiceNotice);
             resetSale();
             return draft;
         } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
-        } catch (RuntimeException exception) {
-            ViewDialogs.warn(parent, "No se pudo guardar la venta en MongoDB. Verifique la conexión y vuelva a intentar.\n"
-                    + exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
+        } catch (DataAccessException exception) {
+            dialogs.databaseError(parent, exception);
         }
         return null;
     }
@@ -236,5 +238,19 @@ public final class SaleFrameController {
     public void resetSale() {
         cart.clear();
         verifiedBirthDate = null;
+    }
+
+    private String automaticInvoiceNotice(Sale sale) {
+        if (!services.invoices().requiresInvoice(sale)) {
+            return "";
+        }
+        try {
+            Customer customer = services.customers().findCustomer(sale.getCustomerId());
+            String name = customer == null ? "Walk-in customer" : customer.getName();
+            Path invoice = services.invoices().generate(sale, name);
+            return "\nAutomatic PDF invoice: " + invoice.toAbsolutePath();
+        } catch (IOException | RuntimeException exception) {
+            return "\nSale saved. Could not generate PDF invoice: " + exception.getMessage();
+        }
     }
 }

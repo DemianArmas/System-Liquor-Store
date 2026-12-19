@@ -1,19 +1,18 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.ReportFrameController;
+import ec.edu.espe.systemliquorstore.port.ReportView;
 import ec.edu.espe.systemliquorstore.ui.CalendarInput;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.ComponentStyles;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
 import ec.edu.espe.systemliquorstore.ui.TableSorting;
-import ec.edu.espe.systemliquorstore.util.Formatting;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
-import java.util.List;
-import java.util.Locale;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -22,7 +21,7 @@ import javax.swing.JPanel;
 import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableModel;
 
-public class ReportFrame extends javax.swing.JFrame {
+public class ReportFrame extends javax.swing.JFrame implements ReportView {
 
     private final ReportFrameController controller;
     private JComboBox<String> cmbPdfType;
@@ -70,47 +69,40 @@ public class ReportFrame extends javax.swing.JFrame {
         return cmbPdfType.getSelectedIndex();
     }
 
-    public void showSummary(int salesCount, double totalSales, double grossProfit, double margin) {
-        lblSalesCount.setText("Ventas Completadas: " + salesCount);
-        lblTotalSales.setText("Ingresos Netos: " + Formatting.money(totalSales));
-        lblGrossProfit.setText("Ganancia Bruta: " + Formatting.money(grossProfit));
-        lblMargin.setText("Margen Promedio: " + String.format(Locale.US, "%.2f%%", margin));
+    public void showSummary(int salesCount, String revenue, String profit, String margin) {
+        lblSalesCount.setText("Completed sales: " + salesCount);
+        lblTotalSales.setText("Net revenue: " + revenue);
+        lblGrossProfit.setText("Gross profit: " + profit);
+        lblMargin.setText("Average margin: " + margin);
     }
 
     public void clearBestSellers() {
         ((DefaultTableModel) tblBestSellers.getModel()).setRowCount(0);
     }
 
-    public void addBestSeller(int position, String code, String name, int units, double revenue, double profit) {
+    public void addBestSeller(int position, String code, String name, int units, String revenue,
+            String profit) {
         ((DefaultTableModel) tblBestSellers.getModel()).addRow(new Object[]{
-            position, code, name, units, String.format(Locale.US, "%.2f", revenue), String.format(Locale.US, "%.2f", profit)
-        });
+                position, code, name, units, revenue, profit});
     }
 
     private void configureWindow() {
         CalendarInput.install(txtStartDate);
         CalendarInput.install(txtEndDate);
-        InputHints.install(txtExportDir, "Carpeta de destino", "Escribe una carpeta de destino o selecciónala con Examinar.");
+        InputHints.install(txtExportDir, "Destination folder", "Enter a folder or select Browse.");
         TableSorting.install(tblBestSellers, 0, 3, 4, 5);
-        InputHints.describe(btnRefreshReportButton, "Actualiza el resumen con el rango de fechas seleccionado.");
-        InputHints.describe(btnChooseDirButton, "Selecciona la carpeta donde se guardarán los reportes.");
-        InputHints.describe(btnExportInventoryButton, "Guarda y abre el CSV de inventario.");
-        InputHints.describe(btnExportSalesButton, "Guarda y abre el CSV de ventas del período.");
-        InputHints.describe(btnExportBalancesButton, "Guarda y abre el CSV de saldos pendientes.");
-        InputHints.describe(btnBackButton, "Regresa al menú principal.");
+        InputHints.describe(btnRefreshReportButton, "Refresh this period's summary.");
+        InputHints.describe(btnChooseDirButton, "Select an export folder.");
+        InputHints.describe(btnExportInventoryButton, "Save and open the inventory CSV.");
+        InputHints.describe(btnExportSalesButton, "Save and open the sales CSV.");
+        InputHints.describe(btnExportBalancesButton, "Save and open customer balances.");
+        InputHints.describe(btnBackButton, "Return to the main menu.");
         setLocationRelativeTo(null);
         setExtendedState(MAXIMIZED_BOTH);
         getRootPane().setDefaultButton(btnRefreshReportButton);
     }
 
     private void configureTable() {
-        tblBestSellers.setModel(new DefaultTableModel(
-                new String[]{"#", "Código", "Producto", "Unidades", "Ingresos (USD)", "Ganancia (USD)"}, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        });
         tblBestSellers.setRowHeight(28);
         tblBestSellers.setShowVerticalLines(false);
         tblBestSellers.getColumnModel().getColumn(0).setMaxWidth(44);
@@ -123,7 +115,7 @@ public class ReportFrame extends javax.swing.JFrame {
         Color ink = new Color(20, 41, 59);
         Color teal = new Color(10, 102, 91);
         Color canvas = new Color(239, 244, 248);
-        lblHeader.setText("Reportes y exportación");
+        lblHeader.setText("Reports and exports");
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
         lblHeader.setOpaque(true);
         lblHeader.setBackground(ink);
@@ -140,15 +132,7 @@ public class ReportFrame extends javax.swing.JFrame {
         dates.add(txtEndDate);
         dates.add(btnRefreshReportButton);
 
-        JPanel metrics = new JPanel(new GridLayout(1, 4, 8, 0));
-        metrics.setOpaque(false);
-        for (JLabel label : List.of(lblSalesCount, lblTotalSales, lblGrossProfit, lblMargin)) {
-            label.setOpaque(true);
-            label.setBackground(Color.WHITE);
-            label.setForeground(ink);
-            label.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-            metrics.add(label);
-        }
+        JPanel metrics = ComponentStyles.metricRow(ink, lblSalesCount, lblTotalSales, lblGrossProfit, lblMargin);
 
         JPanel filters = new JPanel(new BorderLayout(0, 8));
         filters.setOpaque(false);
@@ -156,10 +140,10 @@ public class ReportFrame extends javax.swing.JFrame {
         filters.add(metrics, BorderLayout.CENTER);
 
         cmbPdfType = new JComboBox<>();
-        JLabel pdfLabel = new JLabel("Reporte PDF");
+        JLabel pdfLabel = new JLabel("PDF report");
         pdfLabel.setLabelFor(cmbPdfType);
-        JButton pdfButton = new JButton("Exportar PDF");
-        InputHints.describe(pdfButton, "Guarda y abre el PDF del reporte seleccionado.");
+        JButton pdfButton = new JButton("Export PDF");
+        InputHints.describe(pdfButton, "Save and open the selected report.");
         pdfButton.setUI(new javax.swing.plaf.basic.BasicButtonUI());
         pdfButton.setBackground(teal);
         pdfButton.setForeground(Color.WHITE);
@@ -169,9 +153,9 @@ public class ReportFrame extends javax.swing.JFrame {
         pdfButton.setFont(pdfButton.getFont().deriveFont(Font.BOLD));
         pdfButton.addActionListener(event -> controller.exportSelectedPdf());
 
-        lblExportDir.setText("Carpeta");
+        lblExportDir.setText("Folder");
         txtExportDir.setColumns(30);
-        JLabel tableTitle = new JLabel("Productos más vendidos");
+        JLabel tableTitle = new JLabel("Best-selling products");
         tableTitle.setFont(tableTitle.getFont().deriveFont(Font.BOLD, 15f));
         tableTitle.setBorder(BorderFactory.createEmptyBorder(0, 2, 8, 0));
         JPanel table = new JPanel(new BorderLayout());
@@ -183,18 +167,18 @@ public class ReportFrame extends javax.swing.JFrame {
 
         JPanel export = new JPanel(new GridLayout(3, 1));
         export.setBackground(Color.WHITE);
-        export.setBorder(BorderFactory.createTitledBorder("Exportar registros"));
-        export.add(actionRow(lblExportDir, txtExportDir, btnChooseDirButton));
-        export.add(actionRow(pdfLabel, cmbPdfType, pdfButton));
-        btnExportInventoryButton.setText("Inventario CSV");
-        btnExportSalesButton.setText("Ventas CSV");
-        btnExportBalancesButton.setText("Saldos de clientes CSV");
-        export.add(actionRow(btnExportInventoryButton, btnExportSalesButton, btnExportBalancesButton));
+        export.setBorder(BorderFactory.createTitledBorder("Export records"));
+        export.add(ComponentStyles.actionRow(lblExportDir, txtExportDir, btnChooseDirButton));
+        export.add(ComponentStyles.actionRow(pdfLabel, cmbPdfType, pdfButton));
+        btnExportInventoryButton.setText("Inventory CSV");
+        btnExportSalesButton.setText("Sales CSV");
+        btnExportBalancesButton.setText("Customer balances CSV");
+        export.add(ComponentStyles.actionRow(btnExportInventoryButton, btnExportSalesButton, btnExportBalancesButton));
 
         JPanel footer = new JPanel(new BorderLayout(0, 8));
         footer.setOpaque(false);
         footer.add(export, BorderLayout.CENTER);
-        JPanel navigation = actionRow(btnBackButton);
+        JPanel navigation = ComponentStyles.actionRow(btnBackButton);
         navigation.setOpaque(false);
         footer.add(navigation, BorderLayout.SOUTH);
 
@@ -208,22 +192,14 @@ public class ReportFrame extends javax.swing.JFrame {
         root.add(lblHeader, BorderLayout.NORTH);
         root.add(content, BorderLayout.CENTER);
         setContentPane(root);
-        setTitle("Licorería El Gato - Reportes y exportación");
+        setTitle("Licorería El Gato - Reports and exports");
         setResizable(true);
         pack();
         setMinimumSize(getPreferredSize());
     }
 
-    private JPanel actionRow(java.awt.Component... components) {
-        JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
-        row.setOpaque(false);
-        for (var component : components) {
-            row.add(component);
-        }
-        return row;
-    }
-
     @SuppressWarnings("unchecked")
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -251,7 +227,7 @@ public class ReportFrame extends javax.swing.JFrame {
         btnBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Reportes y Exportación");
+        setTitle("Licorería El Gato - Reports and exports");
         setResizable(false);
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -259,23 +235,23 @@ public class ReportFrame extends javax.swing.JFrame {
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblHeader.setText("Reportes de Ventas y Exportación");
+        lblHeader.setText("Sales reports and exports");
 
         pnlFilter.setBackground(new java.awt.Color(255, 255, 255));
-        pnlFilter.setBorder(javax.swing.BorderFactory.createTitledBorder("Filtro de Período"));
+        pnlFilter.setBorder(javax.swing.BorderFactory.createTitledBorder("Date range"));
 
         lblStartDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblStartDate.setText("Fecha Inicio (YYYY-MM-DD):");
+        lblStartDate.setText("Start (YYYY-MM-DD):");
 
         txtStartDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblEndDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblEndDate.setText("Fecha Fin (YYYY-MM-DD):");
+        lblEndDate.setText("End (YYYY-MM-DD):");
 
         txtEndDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnRefreshReportButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnRefreshReportButton.setText("Actualizar Reporte");
+        btnRefreshReportButton.setText("Refresh report");
         btnRefreshReportButton.setFocusPainted(false);
         btnRefreshReportButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -284,16 +260,16 @@ public class ReportFrame extends javax.swing.JFrame {
         });
 
         lblSalesCount.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblSalesCount.setText("Ventas Completadas: 0");
+        lblSalesCount.setText("Completed sales: 0");
 
         lblTotalSales.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblTotalSales.setText("Ingresos Netos: USD 0.00");
+        lblTotalSales.setText("Net revenue: USD 0.00");
 
         lblGrossProfit.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblGrossProfit.setText("Ganancia Bruta: USD 0.00");
+        lblGrossProfit.setText("Gross profit: USD 0.00");
 
         lblMargin.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblMargin.setText("Margen Promedio: 0.00%");
+        lblMargin.setText("Average margin: 0.00%");
 
         javax.swing.GroupLayout pnlFilterLayout = new javax.swing.GroupLayout(pnlFilter);
         pnlFilter.setLayout(pnlFilterLayout);
@@ -332,14 +308,14 @@ public class ReportFrame extends javax.swing.JFrame {
         );
 
         pnlBestSellers.setBackground(new java.awt.Color(255, 255, 255));
-        pnlBestSellers.setBorder(javax.swing.BorderFactory.createTitledBorder("Productos Más Vendidos"));
+        pnlBestSellers.setBorder(javax.swing.BorderFactory.createTitledBorder("Best-selling products"));
 
         tblBestSellers.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "#", "Código", "Producto", "Unidades", "Ingresos (USD)", "Ganancia (USD)"
+                "#", "Code", "Product", "Units", "Revenue (USD)", "Profit (USD)"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -365,14 +341,14 @@ public class ReportFrame extends javax.swing.JFrame {
         );
 
         pnlExport.setBackground(new java.awt.Color(255, 255, 255));
-        pnlExport.setBorder(javax.swing.BorderFactory.createTitledBorder("Exportación de Reportes CSV"));
+        pnlExport.setBorder(javax.swing.BorderFactory.createTitledBorder("Export CSV reports"));
 
         lblExportDir.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblExportDir.setText("Carpeta Destino:");
+        lblExportDir.setText("Destination folder:");
 
         txtExportDir.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnChooseDirButton.setText("Examinar...");
+        btnChooseDirButton.setText("Browse...");
         btnChooseDirButton.setFocusPainted(false);
         btnChooseDirButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -380,7 +356,7 @@ public class ReportFrame extends javax.swing.JFrame {
             }
         });
 
-        btnExportInventoryButton.setText("Exportar Inventario CSV");
+        btnExportInventoryButton.setText("Export inventory CSV");
         btnExportInventoryButton.setFocusPainted(false);
         btnExportInventoryButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -388,7 +364,7 @@ public class ReportFrame extends javax.swing.JFrame {
             }
         });
 
-        btnExportSalesButton.setText("Exportar Ventas CSV");
+        btnExportSalesButton.setText("Export sales CSV");
         btnExportSalesButton.setFocusPainted(false);
         btnExportSalesButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -396,7 +372,7 @@ public class ReportFrame extends javax.swing.JFrame {
             }
         });
 
-        btnExportBalancesButton.setText("Exportar Saldos Clientes CSV");
+        btnExportBalancesButton.setText("Export customer balances CSV");
         btnExportBalancesButton.setFocusPainted(false);
         btnExportBalancesButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -432,7 +408,7 @@ public class ReportFrame extends javax.swing.JFrame {
         );
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setText("Back to menu");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -477,32 +453,33 @@ public class ReportFrame extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }
+    }//GEN-END:initComponents
 
-    private void refreshReportButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void refreshReportButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_refreshReportButtonActionPerformed
         controller.refresh();
-    }
+    }//GEN-LAST:event_refreshReportButtonActionPerformed
 
-    private void chooseDirButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void chooseDirButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_chooseDirButtonActionPerformed
         controller.chooseExportDirectoryForm();
-    }
+    }//GEN-LAST:event_chooseDirButtonActionPerformed
 
-    private void exportInventoryButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void exportInventoryButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exportInventoryButtonActionPerformed
         controller.exportInventoryForm();
-    }
+    }//GEN-LAST:event_exportInventoryButtonActionPerformed
 
-    private void exportSalesButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void exportSalesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exportSalesButtonActionPerformed
         controller.exportSalesForm();
-    }
+    }//GEN-LAST:event_exportSalesButtonActionPerformed
 
-    private void exportBalancesButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void exportBalancesButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_exportBalancesButtonActionPerformed
         controller.exportBalancesForm();
-    }
+    }//GEN-LAST:event_exportBalancesButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         controller.returnToMenu();
-    }
+    }//GEN-LAST:event_backButtonActionPerformed
 
+    //GEN-BEGIN:variables
     private javax.swing.JButton btnBackButton;
     private javax.swing.JButton btnChooseDirButton;
     private javax.swing.JButton btnExportBalancesButton;
@@ -526,4 +503,5 @@ public class ReportFrame extends javax.swing.JFrame {
     private javax.swing.JTextField txtEndDate;
     private javax.swing.JTextField txtExportDir;
     private javax.swing.JTextField txtStartDate;
+    //GEN-END:variables
 }

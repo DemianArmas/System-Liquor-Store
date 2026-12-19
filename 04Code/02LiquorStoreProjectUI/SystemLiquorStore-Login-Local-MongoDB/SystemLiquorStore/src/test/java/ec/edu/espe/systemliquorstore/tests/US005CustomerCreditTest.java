@@ -37,12 +37,12 @@ public class US005CustomerCreditTest {
         Sale firstSale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         firstSale.addProduct(product, 3);
         firstSale.confirmAge(LocalDate.parse("1990-05-10"));
-        firstSale.complete(products, movements);
+        StoreFixture.complete(firstSale, products, movements);
         sales.add(firstSale);
         Sale secondSale = instance.createCreditSale(2, LocalDate.parse("2026-10-25"), "OWNER");
         secondSale.addProduct(product, 2);
         secondSale.confirmAge(LocalDate.parse("1990-05-10"));
-        secondSale.complete(products, movements);
+        StoreFixture.complete(secondSale, products, movements);
         sales.add(secondSale);
         Sale draft = instance.createCreditSale(3, LocalDate.parse("2026-10-25"), "OWNER");
         draft.addProduct(product, 1);
@@ -69,7 +69,7 @@ public class US005CustomerCreditTest {
         cashSale.assignCustomer(instance);
         cashSale.addProduct(product, 2);
         cashSale.confirmAge(LocalDate.parse("1990-05-10"));
-        cashSale.complete(products, movements);
+        StoreFixture.complete(cashSale, products, movements);
         sales.add(cashSale);
 
         double expResult = 0.00;
@@ -92,10 +92,10 @@ public class US005CustomerCreditTest {
         Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
         sale.confirmAge(LocalDate.parse("1990-05-10"));
-        sale.complete(products, movements);
+        StoreFixture.complete(sale, products, movements);
         sales.add(sale);
         CustomerPayment payment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 10.00);
-        instance.registerPayment(payment, sales, payments);
+        StoreFixture.registerPayment(instance, payment, sales, payments);
 
         double expResult = 20.00;
         double result = instance.getOutstandingBalance(sales, payments);
@@ -118,10 +118,10 @@ public class US005CustomerCreditTest {
         Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
         sale.confirmAge(LocalDate.parse("1990-05-10"));
-        sale.complete(products, movements);
+        StoreFixture.complete(sale, products, movements);
         sales.add(sale);
         CustomerPayment payment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 30.00);
-        instance.registerPayment(payment, sales, payments);
+        StoreFixture.registerPayment(instance, payment, sales, payments);
 
         double expResult = 0.00;
         double result = instance.getOutstandingBalance(sales, payments);
@@ -142,14 +142,14 @@ public class US005CustomerCreditTest {
         Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
         sale.confirmAge(LocalDate.parse("1990-05-10"));
-        sale.complete(products, movements);
+        StoreFixture.complete(sale, products, movements);
         sales.add(sale);
         CustomerPayment payment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 30.01);
         boolean expResult = true;
         boolean result = false;
 
         try {
-            instance.registerPayment(payment, sales, payments);
+            StoreFixture.registerPayment(instance, payment, sales, payments);
         } catch (IllegalArgumentException exception) {
             result = true;
         }
@@ -196,19 +196,19 @@ public class US005CustomerCreditTest {
         Sale firstSale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         firstSale.addProduct(product, 3);
         firstSale.confirmAge(LocalDate.parse("1990-05-10"));
-        firstSale.complete(products, movements);
+        StoreFixture.complete(firstSale, products, movements);
         sales.add(firstSale);
         Sale secondSale = secondCustomer.createCreditSale(2, LocalDate.parse("2026-10-25"), "OWNER");
         secondSale.addProduct(product, 2);
         secondSale.confirmAge(LocalDate.parse("1990-05-10"));
-        secondSale.complete(products, movements);
+        StoreFixture.complete(secondSale, products, movements);
         sales.add(secondSale);
         CustomerPayment payment = secondCustomer.createPayment(1, LocalDate.parse("2026-10-25"), 5.00);
         boolean expResult = true;
         boolean result = false;
 
         try {
-            instance.registerPayment(payment, sales, payments);
+            StoreFixture.registerPayment(instance, payment, sales, payments);
         } catch (IllegalArgumentException exception) {
             result = true;
         }
@@ -235,16 +235,16 @@ public class US005CustomerCreditTest {
         Sale sale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         sale.addProduct(product, 3);
         sale.confirmAge(LocalDate.parse("1990-05-10"));
-        sale.complete(products, movements);
+        StoreFixture.complete(sale, products, movements);
         sales.add(sale);
         CustomerPayment firstPayment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 5.00);
-        instance.registerPayment(firstPayment, sales, payments);
+        StoreFixture.registerPayment(instance, firstPayment, sales, payments);
         CustomerPayment secondPayment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 4.00);
         boolean expResult = true;
         boolean result = false;
 
         try {
-            instance.registerPayment(secondPayment, sales, payments);
+            StoreFixture.registerPayment(instance, secondPayment, sales, payments);
         } catch (IllegalArgumentException exception) {
             result = true;
         }
@@ -270,17 +270,17 @@ public class US005CustomerCreditTest {
         Sale firstSale = instance.createCreditSale(1, LocalDate.parse("2026-10-25"), "OWNER");
         firstSale.addProduct(product, 3);
         firstSale.confirmAge(LocalDate.parse("1990-05-10"));
-        firstSale.complete(products, movements);
+        StoreFixture.complete(firstSale, products, movements);
         sales.add(firstSale);
         Sale secondSale = secondCustomer.createCreditSale(2, LocalDate.parse("2026-10-25"), "OWNER");
         secondSale.addProduct(product, 2);
         secondSale.confirmAge(LocalDate.parse("1990-05-10"));
-        secondSale.complete(products, movements);
+        StoreFixture.complete(secondSale, products, movements);
         sales.add(secondSale);
         CustomerPayment firstPayment = instance.createPayment(1, LocalDate.parse("2026-10-25"), 5.00);
         CustomerPayment secondPayment = secondCustomer.createPayment(2, LocalDate.parse("2026-10-25"), 7.00);
-        instance.registerPayment(firstPayment, sales, payments);
-        secondCustomer.registerPayment(secondPayment, sales, payments);
+        StoreFixture.registerPayment(instance, firstPayment, sales, payments);
+        StoreFixture.registerPayment(secondCustomer, secondPayment, sales, payments);
 
         double expResult = 25.00;
         double result = instance.getOutstandingBalance(sales, payments);

@@ -2,7 +2,7 @@
 <Form version="1.3" maxVersion="1.9" type="org.netbeans.modules.form.forminfo.JFrameFormInfo">
   <Properties>
     <Property name="defaultCloseOperation" type="int" value="3" />
-    <Property name="title" type="java.lang.String" value="Licorería El Gato - Inventario" />
+    <Property name="title" type="java.lang.String" value="Licorería El Gato - Inventory" />
     <Property name="resizable" type="boolean" value="false" />
   </Properties>
   <SyntheticProperties>
@@ -79,7 +79,7 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblHeader">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Control de Inventario y Alertas" />
+            <Property name="text" type="java.lang.String" value="Inventory and stock alerts" />
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="20" style="1" />
             </Property>
@@ -96,7 +96,7 @@
             </Property>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                <TitledBorder title="Registrar Movimiento Manual de Stock" />
+                <TitledBorder title="Manual stock movement" />
               </Border>
             </Property>
           </Properties>
@@ -146,7 +146,7 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblProduct">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Producto:" />
+                <Property name="text" type="java.lang.String" value="Product:" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="0" />
                 </Property>
@@ -161,7 +161,7 @@
             </Component>
             <Component class="javax.swing.JLabel" name="lblQuantity">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Cantidad:" />
+                <Property name="text" type="java.lang.String" value="Quantity:" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="0" />
                 </Property>
@@ -177,7 +177,7 @@
             </Component>
             <Component class="javax.swing.JLabel" name="lblDate">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Fecha:" />
+                <Property name="text" type="java.lang.String" value="Date:" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="13" style="0" />
                 </Property>
@@ -192,7 +192,7 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnEntryButton">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Registrar Entrada" />
+                <Property name="text" type="java.lang.String" value="Record entry" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="12" style="1" />
                 </Property>
@@ -204,7 +204,7 @@
             </Component>
             <Component class="javax.swing.JButton" name="btnExitButton">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Registrar Salida" />
+                <Property name="text" type="java.lang.String" value="Record exit" />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="12" style="0" />
                 </Property>
@@ -223,7 +223,7 @@
             </Property>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                <TitledBorder title="Alertas de Stock Bajo" />
+                <TitledBorder title="Low stock alerts" />
               </Border>
             </Property>
           </Properties>
@@ -255,7 +255,7 @@
           <SubComponents>
             <Component class="javax.swing.JLabel" name="lblLowStockStatus">
               <Properties>
-                <Property name="text" type="java.lang.String" value="Sin alertas: todos los productos superan su stock mínimo." />
+                <Property name="text" type="java.lang.String" value="No alerts. All products are above minimum stock." />
                 <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                   <Font name="Segoe UI" size="12" style="1" />
                 </Property>
@@ -263,7 +263,18 @@
             </Component>
             <Container class="javax.swing.JScrollPane" name="scrLowStock">
               <SubComponents>
-                <Component class="javax.swing.JTable" name="tblLowStock" />
+                <Component class="javax.swing.JTable" name="tblLowStock">
+                  <Properties>
+                    <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                      <Table columnCount="4" rowCount="0">
+                        <Column editable="false" title="Code" type="java.lang.Object" />
+                        <Column editable="false" title="Product" type="java.lang.Object" />
+                        <Column editable="false" title="Current stock" type="java.lang.Object" />
+                        <Column editable="false" title="Minimum stock" type="java.lang.Object" />
+                      </Table>
+                    </Property>
+                  </Properties>
+                </Component>
               </SubComponents>
               <AuxValues>
                 <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true" />
@@ -279,7 +290,7 @@
             </Property>
             <Property name="border" type="javax.swing.border.Border" editor="org.netbeans.modules.form.editors2.BorderEditor">
               <Border info="org.netbeans.modules.form.compat2.border.TitledBorderInfo">
-                <TitledBorder title="Historial de Movimientos de Inventario" />
+                <TitledBorder title="Stock movement history" />
               </Border>
             </Property>
           </Properties>
@@ -306,7 +317,21 @@
           <SubComponents>
             <Container class="javax.swing.JScrollPane" name="scrMovements">
               <SubComponents>
-                <Component class="javax.swing.JTable" name="tblMovements" />
+                <Component class="javax.swing.JTable" name="tblMovements">
+                  <Properties>
+                    <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
+                      <Table columnCount="7" rowCount="0">
+                        <Column editable="false" title="ID" type="java.lang.Object" />
+                        <Column editable="false" title="Date" type="java.lang.Object" />
+                        <Column editable="false" title="Code" type="java.lang.Object" />
+                        <Column editable="false" title="Product" type="java.lang.Object" />
+                        <Column editable="false" title="Type" type="java.lang.Object" />
+                        <Column editable="false" title="Quantity" type="java.lang.Object" />
+                        <Column editable="false" title="Source" type="java.lang.Object" />
+                      </Table>
+                    </Property>
+                  </Properties>
+                </Component>
               </SubComponents>
               <AuxValues>
                 <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true" />
@@ -317,7 +342,7 @@
         </Container>
         <Component class="javax.swing.JButton" name="btnBackButton">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Volver al Menú" />
+            <Property name="text" type="java.lang.String" value="Back to menu" />
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="13" style="0" />
             </Property>

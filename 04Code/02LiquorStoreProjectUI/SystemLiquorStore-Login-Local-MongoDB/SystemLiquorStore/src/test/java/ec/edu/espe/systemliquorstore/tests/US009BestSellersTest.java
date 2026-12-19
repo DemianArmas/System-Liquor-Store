@@ -20,7 +20,7 @@ public class US009BestSellersTest {
         sale.confirmAge(LocalDate.parse("1990-01-01"));
         List<Product> products = new ArrayList<>();
         products.add(product);
-        sale.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale, products, new ArrayList<>());
         sales.add(sale);
         int sold = product.getUnitsSold(sales, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"));
         assertEquals(5, sold);
@@ -36,7 +36,7 @@ public class US009BestSellersTest {
         sale.confirmAge(LocalDate.parse("1990-01-01"));
         List<Product> products = new ArrayList<>();
         products.add(product);
-        sale.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale, products, new ArrayList<>());
         sales.add(sale);
         int sold = product.getUnitsSold(sales, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"));
         assertEquals(5, sold);
@@ -52,7 +52,7 @@ public class US009BestSellersTest {
         sale.confirmAge(LocalDate.parse("1990-01-01"));
         List<Product> products = new ArrayList<>();
         products.add(product);
-        sale.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale, products, new ArrayList<>());
         sales.add(sale);
         int sold = product.getUnitsSold(sales, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"));
         assertEquals(5, sold);
@@ -68,7 +68,7 @@ public class US009BestSellersTest {
         sale.confirmAge(LocalDate.parse("1990-01-01"));
         List<Product> products = new ArrayList<>();
         products.add(product);
-        sale.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale, products, new ArrayList<>());
         sales.add(sale);
         int sold = product.getUnitsSold(sales, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"));
         assertEquals(0, sold);
@@ -84,12 +84,12 @@ public class US009BestSellersTest {
         Sale sale1 = new Sale(1, LocalDate.parse("2026-10-10"), "OWNER", "CASH");
         sale1.addProduct(product, 3);
         sale1.confirmAge(LocalDate.parse("1990-01-01"));
-        sale1.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale1, products, new ArrayList<>());
         sales.add(sale1);
         Sale sale2 = new Sale(2, LocalDate.parse("2026-10-15"), "OWNER", "CASH");
         sale2.addProduct(product, 4);
         sale2.confirmAge(LocalDate.parse("1990-01-01"));
-        sale2.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale2, products, new ArrayList<>());
         sales.add(sale2);
         int sold = product.getUnitsSold(sales, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"));
         assertEquals(7, sold);
@@ -134,7 +134,7 @@ public class US009BestSellersTest {
         sale.confirmAge(LocalDate.parse("1990-01-01"));
         List<Product> products = new ArrayList<>();
         products.add(product);
-        sale.complete(products, new ArrayList<>());
+        StoreFixture.complete(sale, products, new ArrayList<>());
         sales.add(sale);
         int sold = product.getUnitsSold(sales, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-31"));
         assertEquals(2, sold);

@@ -30,7 +30,7 @@ public final class TableSorting {
             sorter.setComparator(column, Comparator.comparingDouble(TableSorting::numericValue));
         }
         table.setRowSorter(sorter);
-        table.getTableHeader().setToolTipText("Haz clic para ordenar. Vuelve a hacer clic para invertir el orden.");
+        table.getTableHeader().setToolTipText("Click to sort. Click again to reverse the order.");
         return sorter;
     }
 
@@ -68,5 +68,10 @@ public final class TableSorting {
     private static double numericValue(Object value) {
         if (value instanceof Number number) return number.doubleValue();
         return Double.parseDouble(value.toString().replace("%", ""));
+    }
+
+    public static int selectedId(JTable table) {
+        Object value = selectedValue(table, 0);
+        return value instanceof Number number ? number.intValue() : -1;
     }
 }

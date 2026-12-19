@@ -1,25 +1,24 @@
 package ec.edu.espe.systemliquorstore.controller;
 
-import ec.edu.espe.systemliquorstore.persistence.UserRepository;
+import ec.edu.espe.systemliquorstore.port.Destination;
+import ec.edu.espe.systemliquorstore.port.LoginView;
+import ec.edu.espe.systemliquorstore.port.Navigator;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.service.LocalAuthenticator;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
-import ec.edu.espe.systemliquorstore.view.LoginFrame;
-import ec.edu.espe.systemliquorstore.view.MainMenuFrame;
-import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
 import java.util.Arrays;
 import java.util.Optional;
-import org.bson.Document;
 
-public final class LoginController {
-    private final ApplicationServices services;
+public final class LoginController extends ScreenController {
 
     public LoginController() {
         this(ApplicationServices.inMemory());
     }
 
     public LoginController(ApplicationServices services) {
-        this.services = services;
+        this(services, ApplicationController.navigator());
+    }
+
+    public LoginController(ApplicationServices services, Navigator navigator) {
+        super(services, navigator);
     }
 
     public boolean authenticate(String username, char[] password) {
@@ -27,35 +26,19 @@ public final class LoginController {
     }
 
     public Optional<String> authenticateRole(String username, char[] password) {
-        UserRepository users = services.users();
-        if (users == null || username == null || username.isBlank() || password == null || password.length == 0) {
-            return Optional.empty();
-        }
-        Document account = users.findByUsername(username.trim()).orElse(null);
-        if (account == null || !"PBKDF2WithHmacSHA256".equals(account.get("passwordAlgorithm"))
-                || !(account.get("iterations") instanceof Number rounds)
-                || !(account.get("passwordSalt") instanceof String salt)
-                || !(account.get("passwordHash") instanceof String hash)
-                || !(account.get("roleId") instanceof String role)
-                || !("admin".equals(role) || "seller".equals(role))) {
-            return Optional.empty();
-        }
-        if (!LocalAuthenticator.passwordMatches(password, salt, hash, rounds.intValue())) {
-            return Optional.empty();
-        }
-        return users.findRoleById(role).map(record -> role);
+        return services.authenticateRole(username, password);
     }
 
-    public void attemptLogin(LoginFrame view) {
+    public void attemptLogin(LoginView view) {
         String username = view.username();
         char[] password = view.password();
         String normalizedUsername = username.trim();
         if (normalizedUsername.isEmpty() || password.length == 0) {
             Arrays.fill(password, '\0');
             view.clearPassword();
-            ViewDialogs.warn(view,
-                    "Por favor, ingrese su usuario y contraseña.",
-                    "Campos incompletos");
+            dialogs.warn(view,
+                    "Enter your username and password.",
+                    "Missing details");
             return;
         }
 
@@ -63,9 +46,9 @@ public final class LoginController {
         try {
             role = authenticateRole(normalizedUsername, password);
         } catch (RuntimeException exception) {
-            ViewDialogs.error(view,
-                    "No se pudo validar el acceso. Verifique la conexión con MongoDB.",
-                    "Error de acceso");
+            dialogs.error(view,
+                    "Could not sign in. Check the MongoDB connection.",
+                    "Sign-in error");
             return;
         } finally {
             Arrays.fill(password, '\0');
@@ -73,19 +56,17 @@ public final class LoginController {
         }
 
         if (role.isEmpty()) {
-            ViewDialogs.error(view,
-                    "Verifique el usuario, la contraseña y que la cuenta tenga un perfil habilitado.",
-                    "Acceso denegado");
+            dialogs.error(view,
+                    "Check the username and password and make sure the account is active.",
+                    "Access denied");
             view.focusUsername();
             return;
         }
 
-        new MainMenuFrame(new MainMenuController(services.withRole(role.get()))).setVisible(true);
-        view.dispose();
+        navigator.show(view, Destination.MAIN_MENU, services.withAccount(role.get(), normalizedUsername));
     }
 
-    public void returnToWelcome(LoginFrame view) {
-        new WelcomeFrame(new WelcomeFrameController(services)).setVisible(true);
-        view.dispose();
+    public void returnToWelcome(LoginView view) {
+        navigator.show(view, Destination.WELCOME, services);
     }
 }

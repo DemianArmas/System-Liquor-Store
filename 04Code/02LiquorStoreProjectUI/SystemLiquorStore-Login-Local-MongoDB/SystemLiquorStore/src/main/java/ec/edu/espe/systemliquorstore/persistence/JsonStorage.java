@@ -20,6 +20,7 @@ import java.time.LocalDate;
 public class JsonStorage {
     private final Path directory;
     private final Gson gson;
+    private final JsonFieldNames fieldNames = new JsonFieldNames();
     private static final String[] FILE_NAMES = {
         "products.json", "stock_movements.json", "suppliers.json", "purchase_orders.json",
         "sales.json", "customers.json", "customer_payments.json", "cash_records.json"
@@ -33,6 +34,7 @@ public class JsonStorage {
         JsonSerializer<LocalDate> writer = (date, type, context) -> new JsonPrimitive(date.toString());
         JsonDeserializer<LocalDate> reader = (json, type, context) -> LocalDate.parse(json.getAsString());
         gson = new GsonBuilder()
+                .setFieldNamingStrategy(fieldNames)
                 .registerTypeAdapter(LocalDate.class, writer)
                 .registerTypeAdapter(LocalDate.class, reader)
                 .setPrettyPrinting()
@@ -60,18 +62,19 @@ public class JsonStorage {
                 String json = Files.readString(directory.resolve(FILE_NAMES[i]), StandardCharsets.UTF_8);
                 JsonElement list = JsonParser.parseString(json);
                 if (!list.isJsonArray()) {
-                    throw new IOException("Se esperaba una lista en " + FILE_NAMES[i] + ".");
+                    throw new IOException("Expected a list in " + FILE_NAMES[i] + ".");
                 }
                 root.add(LIST_NAMES[i], list);
             }
+            fieldNames.normalizeSales(root);
             translateValues(root, false);
             StoreData data = gson.fromJson(root, StoreData.class);
             validateData(data);
             return data;
         } catch (IOException exception) {
-            throw new IOException("No se pudieron leer los archivos JSON: " + exception.getMessage(), exception);
+            throw new IOException("Could not read JSON files: " + exception.getMessage(), exception);
         } catch (RuntimeException exception) {
-            throw new IOException("Los archivos JSON contienen datos o un formato incorrecto.", exception);
+            throw new IOException("Invalid JSON data or format.", exception);
         }
     }
 
@@ -110,7 +113,7 @@ public class JsonStorage {
                     exception.addSuppressed(restoreException);
                 }
             }
-            throw new IOException("No se pudieron guardar los archivos JSON. Revise la carpeta de datos.", exception);
+            throw new IOException("Could not write JSON files. Check the data directory.", exception);
         } finally {
             for (Path file : temporaryFiles) {
                 if (file != null) {
@@ -130,7 +133,7 @@ public class JsonStorage {
 
     private void validateData(StoreData data) throws IOException {
         if (data == null) {
-            throw new IOException("No hay datos para guardar.");
+            throw new IOException("No data to save.");
         }
         String error = data.getValidationError();
         if (!error.isEmpty()) {

@@ -1,0 +1,6 @@
+package ec.edu.espe.systemliquorstore.port;
+
+public enum Destination {
+    WELCOME, LOGIN, MAIN_MENU, USERS, PRODUCTS, SUPPLIERS, CUSTOMERS, PAYMENTS,
+    INVENTORY, LOW_STOCK, MOVEMENTS, SALES, HISTORY, ORDERS, DAILY_CASH, REPORTS
+}

@@ -1,35 +1,37 @@
 package ec.edu.espe.systemliquorstore.controller;
 
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.ReportView;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.service.ReportService.BestSellerRow;
 import ec.edu.espe.systemliquorstore.service.ReportService.PdfType;
 import ec.edu.espe.systemliquorstore.service.ReportService.PeriodSummary;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
+import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import ec.edu.espe.systemliquorstore.view.ReportFrame;
-import java.awt.Component;
 import java.awt.Desktop;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 
-public final class ReportFrameController {
+public final class ReportFrameController extends ScreenController {
 
-    private final ApplicationServices services;
-    private final StoreController store;
-    private ReportFrame view;
+    private ReportView view;
 
     public ReportFrameController() {
         this(ApplicationServices.inMemory());
     }
 
     public ReportFrameController(ApplicationServices services) {
-        this.services = services;
-        this.store = new StoreController(services);
+        this(services, ApplicationController.navigator());
     }
 
-    public void initialize(ReportFrame view) {
+    public ReportFrameController(ApplicationServices services, Navigator navigator) {
+        super(services, navigator);
+    }
+
+    public void initialize(ReportView view) {
         this.view = view;
         LocalDate today = LocalDate.now();
         view.setPeriod(today.withDayOfMonth(1).toString(), today.toString());
@@ -47,18 +49,18 @@ public final class ReportFrameController {
             return;
         }
         PeriodSummary summary = report.summary();
-        view.showSummary(summary.salesCount(), summary.totalSales(), summary.totalGrossProfit(),
-                summary.averageMarginPercentage());
+        view.showSummary(summary.salesCount(), Formatting.money(summary.totalSales()),
+                Formatting.money(summary.totalGrossProfit()), Formatting.decimal(summary.averageMarginPercentage()) + "%");
         view.clearBestSellers();
         int position = 1;
         for (BestSellerRow row : report.bestSellers()) {
             view.addBestSeller(position++, row.productCode(), row.productName(), row.unitsSold(),
-                    row.totalRevenue(), row.totalGrossProfit());
+                    Formatting.decimal(row.totalRevenue()), Formatting.decimal(row.totalGrossProfit()));
         }
     }
 
     public void chooseExportDirectoryForm() {
-        String directory = ViewDialogs.chooseExportDirectory(view);
+        String directory = dialogs.chooseExportDirectory(view);
         if (directory != null) {
             view.setExportDirectory(directory);
         }
@@ -85,7 +87,7 @@ public final class ReportFrameController {
     }
 
     public void exportFromMenu(ReportExportAction export) {
-        String directory = ViewDialogs.chooseExportDirectory(view);
+        String directory = dialogs.chooseExportDirectory(view);
         if (directory == null) {
             return;
         }
@@ -101,55 +103,55 @@ public final class ReportFrameController {
     }
 
     public void returnToMenu() {
-        new MainMenuController(services).returnToMenu(view);
+        returnToMenu(view);
     }
 
     public record PeriodReport(PeriodSummary summary, List<BestSellerRow> bestSellers) {
     }
 
-    public PeriodReport loadPeriod(Component parent, LocalDate start, LocalDate end) {
+    public PeriodReport loadPeriod(Screen parent, LocalDate start, LocalDate end) {
         try {
-            return new PeriodReport(store.summarizePeriod(start, end), store.getBestSellers(start, end));
+            return new PeriodReport(services.reports().summarizePeriod(start, end), services.reports().getBestSellers(start, end));
         } catch (IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return null;
         }
     }
 
-    public void exportPdf(Component parent, PdfType type, String directory, LocalDate start, LocalDate end) {
-        exportAndOpen(parent, "No se pudo exportar el PDF",
-                () -> store.exportPdf(type, directory, start, end));
+    public void exportPdf(Screen parent, PdfType type, String directory, LocalDate start, LocalDate end) {
+        exportAndOpen(parent, "Could not export PDF",
+                () -> services.reports().exportPdf(type, directory, start, end));
     }
 
-    public void exportInventory(Component parent, String directory) {
-        exportAndOpen(parent, "No se pudo exportar el inventario",
-                () -> store.exportInventoryCsv(directory));
+    public void exportInventory(Screen parent, String directory) {
+        exportAndOpen(parent, "Could not export inventory",
+                () -> services.reports().exportInventoryCsv(directory));
     }
 
-    public void exportSales(Component parent, String directory, LocalDate start, LocalDate end) {
-        exportAndOpen(parent, "No se pudo exportar las ventas",
-                () -> store.exportSalesCsv(directory, start, end));
+    public void exportSales(Screen parent, String directory, LocalDate start, LocalDate end) {
+        exportAndOpen(parent, "Could not export sales",
+                () -> services.reports().exportSalesCsv(directory, start, end));
     }
 
-    public void exportBalances(Component parent, String directory) {
-        exportAndOpen(parent, "No se pudo exportar los saldos",
-                () -> store.exportCustomerBalancesCsv(directory));
+    public void exportBalances(Screen parent, String directory) {
+        exportAndOpen(parent, "Could not export balances",
+                () -> services.reports().exportCustomerBalancesCsv(directory));
     }
 
-    private void exportAndOpen(Component parent, String failureMessage, ReportExport exporter) {
+    private void exportAndOpen(Screen parent, String failureMessage, ReportExport exporter) {
         Path file;
         try {
             file = exporter.save().toAbsolutePath().normalize();
         } catch (IOException | IllegalArgumentException exception) {
-            ViewDialogs.warn(parent, failureMessage + ": " + exception.getMessage());
+            dialogs.warn(parent, failureMessage + ": " + exception.getMessage());
             return;
         }
 
         try {
             openReport(file);
         } catch (IOException | IllegalArgumentException | UnsupportedOperationException | SecurityException exception) {
-            ViewDialogs.warn(parent, "El reporte se guardó, pero no se pudo abrir automáticamente.\n"
-                    + "Puedes abrirlo desde esta ubicación:\n" + file);
+            dialogs.warn(parent, "The report was saved but could not be opened automatically.\n"
+                    + "Open it from this location:\n" + file);
         }
     }
 

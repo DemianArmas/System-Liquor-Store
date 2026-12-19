@@ -1,10 +1,11 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.LoginController;
+import ec.edu.espe.systemliquorstore.port.LoginView;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
 
-public class LoginFrame extends javax.swing.JFrame {
+public class LoginFrame extends javax.swing.JFrame implements LoginView {
 
     private final LoginController controller;
 
@@ -36,10 +37,10 @@ public class LoginFrame extends javax.swing.JFrame {
     }
 
     private void configureWindow() {
-        InputHints.describe(btnLoginButton, "Inicia sesión con el usuario y la contraseña ingresados.");
-        InputHints.describe(btnBackButton, "Regresa a la pantalla de bienvenida.");
-        InputHints.install(txtUsername, "Usuario", "Escribe tu usuario de acceso.");
-        InputHints.install(pwdPassword, "Contraseña", "Escribe tu contraseña.");
+        InputHints.describe(btnLoginButton, "Sign in with your username and password.");
+        InputHints.describe(btnBackButton, "Return to the welcome screen.");
+        InputHints.install(txtUsername, "Username", "Enter your username.");
+        InputHints.install(pwdPassword, "Password", "Enter your password.");
         setLocationRelativeTo(null);
         getRootPane().setDefaultButton(btnLoginButton);
     }
@@ -60,7 +61,7 @@ public class LoginFrame extends javax.swing.JFrame {
         lblStatus = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Inicio de Sesión");
+        setTitle("Licorería El Gato - Sign in");
         setResizable(false);
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -73,20 +74,20 @@ public class LoginFrame extends javax.swing.JFrame {
         lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 14));
         lblSubtitle.setForeground(new java.awt.Color(73, 80, 87));
         lblSubtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblSubtitle.setText("Inicio de Sesión");
+        lblSubtitle.setText("Sign in");
 
         lblUsername.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblUsername.setText("Usuario:");
+        lblUsername.setText("Username:");
 
         txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblPasswordLabel.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblPasswordLabel.setText("Contraseña:");
+        lblPasswordLabel.setText("Password:");
 
         pwdPassword.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnBackButton.setText("Volver");
+        btnBackButton.setText("Back");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -95,7 +96,7 @@ public class LoginFrame extends javax.swing.JFrame {
         });
 
         btnLoginButton.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        btnLoginButton.setText("Ingresar");
+        btnLoginButton.setText("Sign in");
         btnLoginButton.setFocusPainted(false);
         btnLoginButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -106,7 +107,7 @@ public class LoginFrame extends javax.swing.JFrame {
         lblStatus.setFont(new java.awt.Font("Segoe UI", 2, 11));
         lblStatus.setForeground(new java.awt.Color(108, 117, 125));
         lblStatus.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblStatus.setText("Acceso local de usuario.");
+        lblStatus.setText("Use your store account.");
 
         javax.swing.GroupLayout mainPanelLayout = new javax.swing.GroupLayout(pnlMainPanel);
         pnlMainPanel.setLayout(mainPanelLayout);

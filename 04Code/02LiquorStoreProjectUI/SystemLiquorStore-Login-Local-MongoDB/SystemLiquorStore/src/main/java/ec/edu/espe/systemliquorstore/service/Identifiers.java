@@ -10,7 +10,7 @@ final class Identifiers {
     static int nextAfter(IntStream usedIds) {
         int largestId = usedIds.max().orElse(0);
         if (largestId == Integer.MAX_VALUE) {
-            throw new BusinessRuleException("No quedan identificadores disponibles.");
+            throw new BusinessRuleException("No identifiers available.");
         }
         return largestId + 1;
     }

@@ -38,7 +38,7 @@ public class US004SalesTest {
         Sale instance = new Sale(1, LocalDate.parse("2026-10-25"), "OWNER", "CASH");
         instance.addProduct(beer, 2);
         instance.confirmAge(LocalDate.parse("1990-05-10"));
-        instance.complete(products, movements);
+        StoreFixture.complete(instance, products, movements);
         int expResult = 18;
         int result = beer.getStock();
         assertEquals(expResult, result);
@@ -63,7 +63,7 @@ public class US004SalesTest {
         instance.addProduct(beer, 2);
         instance.addProduct(beer, 3);
         instance.confirmAge(LocalDate.parse("1990-05-10"));
-        instance.complete(products, movements);
+        StoreFixture.complete(instance, products, movements);
         int expResult = 10;
         int result = beer.getStock();
         assertEquals(expResult, result);
@@ -90,7 +90,7 @@ public class US004SalesTest {
         instance.addProduct(beer, 3);
         instance.confirmAge(LocalDate.parse("1990-05-10"));
 
-        instance.complete(products, movements);
+        StoreFixture.complete(instance, products, movements);
 
         assertFalse(instance.isCompleted());
         assertEquals(4, beer.getStock());
@@ -112,7 +112,7 @@ public class US004SalesTest {
         boolean expResult = true;
         boolean result = false;
         try {
-            instance.complete(products, movements);
+            StoreFixture.complete(instance, products, movements);
         } catch (IllegalStateException exception) {
             result = true;
         }
@@ -158,11 +158,11 @@ public class US004SalesTest {
         Sale instance = new Sale(1, LocalDate.parse("2026-10-25"), "OWNER", "CASH");
         instance.addProduct(beer, 2);
         instance.confirmAge(LocalDate.parse("1990-05-10"));
-        instance.complete(products, movements);
+        StoreFixture.complete(instance, products, movements);
         boolean expResult = true;
         boolean result = false;
         try {
-            instance.complete(products, movements);
+            StoreFixture.complete(instance, products, movements);
         } catch (IllegalStateException exception) {
             result = true;
         }
@@ -184,7 +184,7 @@ public class US004SalesTest {
         Sale instance = new Sale(1, LocalDate.parse("2026-10-25"), "OWNER", "CASH");
         instance.addProduct(beer, 1);
         instance.confirmAge(LocalDate.parse("1990-05-10"));
-        instance.complete(products, movements);
+        StoreFixture.complete(instance, products, movements);
         beer.updatePrices(9.00, 12.00);
         beer.setName("Updated Beer");
         SaleItem item = instance.getItems().get(0);
@@ -211,7 +211,7 @@ public class US004SalesTest {
         instance.addProduct(wine, 1);
         instance.confirmAge(LocalDate.parse("1990-05-10"));
 
-        instance.complete(products, movements);
+        StoreFixture.complete(instance, products, movements);
 
         assertFalse(instance.isCompleted());
         assertEquals(20, beer.getStock());

@@ -1,46 +1,50 @@
 package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.model.Customer;
+import ec.edu.espe.systemliquorstore.model.PaymentType;
 import ec.edu.espe.systemliquorstore.model.Sale;
+import ec.edu.espe.systemliquorstore.model.SaleItem;
+import ec.edu.espe.systemliquorstore.model.Seller;
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.SalesHistoryPanel;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.ui.SalesHistoryView;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import java.awt.Component;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
-import javax.swing.JFrame;
 
-public final class SalesHistoryController {
+public final class SalesHistoryController extends ScreenController {
 
-    private final StoreController store;
-    private final ApplicationServices services;
     private LocalDate activeSalesDate;
-    private JFrame parent;
-    private SalesHistoryView view;
+    private Screen parent;
+    private SalesHistoryPanel view;
     private Runnable onSaleDeleted;
     private List<Sale> displayedSales = List.of();
 
     public SalesHistoryController(ApplicationServices services) {
-        this.services = services;
-        this.store = new StoreController(services);
+        this(services, ApplicationController.navigator());
     }
 
-    public void initialize(JFrame parent, SalesHistoryView view, Runnable onSaleDeleted) {
+    public SalesHistoryController(ApplicationServices services, Navigator navigator) {
+        super(services, navigator);
+    }
+
+    public void initialize(Screen parent, SalesHistoryPanel view, Runnable onSaleDeleted) {
         this.parent = parent;
         this.view = view;
         this.onSaleDeleted = onSaleDeleted;
-        view.bind(this);
+        view.bind(this::showSelectedSaleDetails, this::searchByDate, this::clearSearch,
+                this::invoiceSelected, this::deleteSelected);
         view.setDeleteVisible(services.isAdministrator());
-        view.clearDetails("Seleccione una venta para ver sus datos completos.");
+        view.clearDetails("Select a sale to view its details.");
         refresh();
     }
 
     public void returnToMenu() {
-        new MainMenuController(services).returnToMenu(parent);
+        returnToMenu(parent);
     }
 
     private Sale selectedSale() {
@@ -50,38 +54,45 @@ public final class SalesHistoryController {
 
     private String customerName(Sale sale) {
         if (sale.getCustomerId() <= 0) {
-            return "Consumidor Final";
+            return "Walk-in customer";
         }
-        Customer customer = store.findCustomer(sale.getCustomerId());
-        return customer == null ? "Cliente #" + sale.getCustomerId() : customer.getName();
+        Customer customer = services.customers().findCustomer(sale.getCustomerId());
+        return customer == null ? "Customer #" + sale.getCustomerId() : customer.getName();
     }
 
     void refresh() {
         view.clearSales();
         displayedSales = activeSalesDate == null
-                ? store.getCompletedSales()
-                : store.getCompletedSalesByDate(activeSalesDate);
+                ? services.sales().getCompletedSales()
+                : services.sales().getCompletedSalesByDate(activeSalesDate);
         for (Sale sale : displayedSales) {
-            view.addSale(sale, customerName(sale));
+            String seller = sale.seller() == Seller.OWNER ? "Owner" : "Employee";
+            String payment = sale.paymentType() == PaymentType.CASH ? "Cash" : "Credit";
+            view.addSale(sale.getSaleId(), sale.getDate(), seller, payment, customerName(sale),
+                    Formatting.percentage(sale.getDiscountPercentage()), Formatting.decimal(sale.getTotalAmount()),
+                    Formatting.decimal(sale.calculateGrossProfit()));
         }
         if (displayedSales.isEmpty()) {
-            view.clearDetails("No hay ventas para la fecha indicada.");
+            view.clearDetails("No sales on this date.");
         }
     }
 
     public void showSelectedSaleDetails() {
         Sale sale = selectedSale();
         if (sale == null) {
-            view.clearDetails("Seleccione una venta para ver sus datos completos.");
+            view.clearDetails("Select a sale to view its details.");
             return;
         }
-        view.showDetails(sale, customerName(sale), services.isAdministrator());
+        view.showDetails(saleSummary(sale), services.isAdministrator());
+        for (SaleItem item : sale.getItems()) {
+            view.addItem(SaleFrameController.itemRow(item));
+        }
     }
 
     public void searchByDate() {
         LocalDate date = Validation.parseDate(view.searchDate());
         if (!Validation.isValidDate(date)) {
-            ViewDialogs.warn(parent, "Ingrese una fecha válida con formato YYYY-MM-DD.");
+            dialogs.warn(parent, "Enter a date in YYYY-MM-DD format.");
             return;
         }
         activeSalesDate = date;
@@ -95,12 +106,12 @@ public final class SalesHistoryController {
         activeSalesDate = null;
         view.clearSearchDate();
         refresh();
-        view.clearDetails("Seleccione una venta para ver sus datos completos.");
+        view.clearDetails("Select a sale to view its details.");
     }
 
     public void invoiceSelected() {
         Sale sale = selectedSale();
-        generateInvoice(parent, sale, sale == null ? "Consumidor Final" : customerName(sale));
+        generateInvoice(parent, sale, sale == null ? "Walk-in customer" : customerName(sale));
     }
 
     public void deleteSelected() {
@@ -109,43 +120,54 @@ public final class SalesHistoryController {
                 onSaleDeleted.run();
             }
             refresh();
-            view.clearDetails("La venta fue eliminada.");
+            view.clearDetails("Sale deleted.");
         }
     }
 
-    public void generateInvoice(Component parent, Sale sale, String customerName) {
+    public void generateInvoice(Screen parent, Sale sale, String customerName) {
         if (sale == null) {
             return;
         }
         try {
-            Path invoice = store.generateInvoice(sale, customerName);
-            ViewDialogs.info(parent, "Factura PDF generada:\n" + invoice.toAbsolutePath());
+            Path invoice = services.invoices().generate(sale, customerName);
+            dialogs.info(parent, "PDF invoice created:\n" + invoice.toAbsolutePath());
         } catch (IOException | RuntimeException exception) {
-            ViewDialogs.warn(parent, "No se pudo generar la factura PDF: " + exception.getMessage());
+            dialogs.warn(parent, "Could not generate PDF invoice: " + exception.getMessage());
         }
     }
 
-    public boolean deleteSale(Component parent, Sale sale) {
+    public boolean deleteSale(Screen parent, Sale sale) {
         if (!services.isAdministrator()) {
-            ViewDialogs.warn(parent, "Solo el administrador puede eliminar ventas.");
+            dialogs.warn(parent, "Only administrators can delete sales.");
             return false;
         }
         if (sale == null) {
-            ViewDialogs.warn(parent, "Seleccione una venta del historial.");
+            dialogs.warn(parent, "Select a sale from the history.");
             return false;
         }
-        String message = "¿Eliminar la venta #" + sale.getSaleId() + " por " + Formatting.money(sale.getTotalAmount())
-                + "?\nSe eliminará su factura de los registros y se devolverán las unidades al inventario.";
-        if (!ViewDialogs.confirm(parent, message)) {
+        String message = "Delete sale #" + sale.getSaleId() + " for " + Formatting.money(sale.getTotalAmount())
+                + "?\nStock will be restored.";
+        if (!dialogs.confirm(parent, message)) {
             return false;
         }
         try {
-            store.deleteSale(sale.getSaleId());
-            ViewDialogs.info(parent, "Venta eliminada y existencias restauradas.");
+            services.sales().deleteSale(sale.getSaleId());
+            dialogs.info(parent, "Sale deleted and stock restored.");
             return true;
         } catch (RuntimeException exception) {
-            ViewDialogs.warn(parent, "No se pudo eliminar la venta: " + exception.getMessage());
+            dialogs.warn(parent, "Could not delete sale: " + exception.getMessage());
             return false;
         }
+    }
+
+    private String saleSummary(Sale sale) {
+        return "Sale #" + sale.getSaleId() + "    Date: " + sale.getDate()
+                + "\nSeller: " + sale.getSeller() + "    Payment: " + sale.getPaymentType()
+                + "\nCustomer: " + customerName(sale) + "    Age verified: " + (sale.isAgeVerified() ? "Yes" : "No")
+                + "\nSubtotal: " + Formatting.money(sale.getSubtotal())
+                + "    Discount: " + Formatting.percentage(sale.getDiscountPercentage())
+                + " (" + Formatting.money(sale.getDiscountAmount()) + ")"
+                + "    Total: " + Formatting.money(sale.getTotalAmount())
+                + "    Gross profit: " + Formatting.money(sale.calculateGrossProfit());
     }
 }

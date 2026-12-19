@@ -56,7 +56,7 @@ public class US003SupplierOrderTest {
         List<Product> products = new ArrayList<>();
         products.add(product);
         List<StockMovement> movements = new ArrayList<>();
-        order.receive(products, movements, LocalDate.parse("2026-10-26"));
+        StoreFixture.receive(order, products, movements, LocalDate.parse("2026-10-26"));
         assertEquals("RECEIVED", order.getStatus());
         assertEquals(15, product.getStock());
     }
@@ -73,7 +73,7 @@ public class US003SupplierOrderTest {
         boolean expResult = true;
         boolean result = false;
         try {
-            order.receive(products, movements, LocalDate.parse("2026-10-24"));
+            StoreFixture.receive(order, products, movements, LocalDate.parse("2026-10-24"));
         } catch (IllegalArgumentException ex) {
             result = true;
         }
@@ -89,11 +89,11 @@ public class US003SupplierOrderTest {
         List<Product> products = new ArrayList<>();
         products.add(product);
         List<StockMovement> movements = new ArrayList<>();
-        order.receive(products, movements, LocalDate.parse("2026-10-26"));
+        StoreFixture.receive(order, products, movements, LocalDate.parse("2026-10-26"));
         boolean expResult = true;
         boolean result = false;
         try {
-            order.receive(products, movements, LocalDate.parse("2026-10-27"));
+            StoreFixture.receive(order, products, movements, LocalDate.parse("2026-10-27"));
         } catch (IllegalStateException ex) {
             result = true;
         }
@@ -115,7 +115,7 @@ public class US003SupplierOrderTest {
         List<Product> products = new ArrayList<>();
         products.add(product);
         List<StockMovement> movements = new ArrayList<>();
-        order.receive(products, movements, LocalDate.parse("2026-10-26"));
+        StoreFixture.receive(order, products, movements, LocalDate.parse("2026-10-26"));
         boolean expResult = true;
         boolean result = false;
         try {

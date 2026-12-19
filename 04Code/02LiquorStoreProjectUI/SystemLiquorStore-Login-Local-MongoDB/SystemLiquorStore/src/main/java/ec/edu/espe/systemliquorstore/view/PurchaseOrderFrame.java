@@ -1,21 +1,18 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.PurchaseOrderFrameController;
-import ec.edu.espe.systemliquorstore.model.Product;
-import ec.edu.espe.systemliquorstore.model.PurchaseOrder;
-import ec.edu.espe.systemliquorstore.model.PurchaseOrderItem;
-import ec.edu.espe.systemliquorstore.model.Supplier;
+import ec.edu.espe.systemliquorstore.port.PurchaseOrderView;
 import ec.edu.espe.systemliquorstore.ui.CalendarInput;
 import ec.edu.espe.systemliquorstore.ui.ComboSelection;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.RecordActions;
 import ec.edu.espe.systemliquorstore.ui.TableSorting;
-import ec.edu.espe.systemliquorstore.util.Formatting;
+import java.time.LocalDate;
 import java.util.List;
-import java.util.Locale;
 import javax.swing.table.DefaultTableModel;
 
-public class PurchaseOrderFrame extends javax.swing.JFrame {
+public class PurchaseOrderFrame extends javax.swing.JFrame implements PurchaseOrderView {
 
     private final PurchaseOrderFrameController controller;
 
@@ -30,6 +27,9 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         configureWindow();
         TableSorting.singleSelection(tblDraftItems);
         TableSorting.singleSelection(tblOrders);
+        RecordActions.addBar(this, RecordActions.button("View items", controller::showItems),
+                RecordActions.button("Edit pending order", controller::editOrder),
+                RecordActions.button("Delete pending order", controller::deleteOrder));
         controller.initialize(this);
     }
 
@@ -70,63 +70,56 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
     }
 
     public Integer selectedOrderId() {
-        Object id = TableSorting.selectedValue(tblOrders, 0);
-        return id == null ? null : Integer.valueOf(id.toString());
+        return (Integer) TableSorting.selectedValue(tblOrders, 0);
     }
 
-    public void showSuppliers(List<Supplier> suppliers) {
+    public void addSupplier(String label) {
+        cmbSupplier.addItem(label);
+    }
+
+    public void addProduct(String label) {
+        cmbProduct.addItem(label);
+    }
+
+    public void clearOptions() {
         cmbSupplier.removeAllItems();
-        for (Supplier supplier : suppliers) {
-            cmbSupplier.addItem(supplier.getSupplierId() + " - " + supplier.getName());
-        }
-    }
-
-    public void showProducts(List<Product> products) {
         cmbProduct.removeAllItems();
-        for (Product product : products) {
-            cmbProduct.addItem(product.getProductCode() + " - " + product.getName()
-                    + " (Costo: " + String.format(Locale.US, "%.2f", product.getPurchaseCost()) + ")");
-        }
     }
 
     public void clearDraftRows() {
         ((DefaultTableModel) tblDraftItems.getModel()).setRowCount(0);
     }
 
-    public void addDraftRow(PurchaseOrderItem item, String name, double cost, double subtotal) {
-        ((DefaultTableModel) tblDraftItems.getModel()).addRow(new Object[]{
-            item.getProductCode(), name, item.getQuantity(),
-            String.format(Locale.US, "%.2f", cost), String.format(Locale.US, "%.2f", subtotal)
-        });
+    public void addDraftRow(String code, String product, int quantity, String cost, String subtotal) {
+        ((DefaultTableModel) tblDraftItems.getModel()).addRow(new Object[]{code, product, quantity, cost, subtotal});
     }
 
-    public void showDraftTotal(double total) {
-        lblDraftTotal.setText("Total estimado del pedido: " + Formatting.money(total));
+    public void showDraftTotal(String total) {
+        lblDraftTotal.setText("Estimated order total: " + total);
     }
 
     public void clearOrders() {
         ((DefaultTableModel) tblOrders.getModel()).setRowCount(0);
     }
 
-    public void addOrderRow(PurchaseOrder order, String supplierName, double total) {
+    public void addOrderRow(int id, LocalDate orderDate, String supplier, int lines, String total,
+            String status, LocalDate receivedDate) {
         ((DefaultTableModel) tblOrders.getModel()).addRow(new Object[]{
-            order.getOrderId(), order.getOrderDate(), supplierName, order.getItems().size(),
-            String.format(Locale.US, "%.2f", total), order.isPending() ? "PENDIENTE" : "RECIBIDO"
-        });
+                id, orderDate, supplier, lines, total, status, receivedDate});
     }
 
     private void configureWindow() {
         CalendarInput.install(txtOrderDate);
         CalendarInput.install(txtReceiveDate);
-        InputHints.install(txtQuantity, "Ej. 6", "Ingresa cuántas unidades quieres pedir de este producto.");
+        InputHints.install(txtQuantity, "e.g. 6", "Enter the quantity to order.");
         TableSorting.install(tblDraftItems, 2, 3, 4);
         TableSorting.install(tblOrders, 0, 3, 4);
-        InputHints.describe(btnAddItemButton, "Agrega el producto y la cantidad al borrador del pedido.");
-        InputHints.describe(btnRemoveItemButton, "Quita del borrador el ítem seleccionado.");
-        InputHints.describe(btnRegisterOrderButton, "Registra el pedido del proveedor seleccionado.");
-        InputHints.describe(btnClearDraftButton, "Vacía el borrador del pedido.");
-        InputHints.describe(btnReceiveOrderButton, "Marca el pedido seleccionado como recibido y actualiza el stock.");
-        InputHints.describe(btnBackButton, "Regresa al menú principal.");
+        InputHints.describe(btnAddItemButton, "Add this product and quantity to the draft.");
+        InputHints.describe(btnRemoveItemButton, "Remove the selected draft line.");
+        InputHints.describe(btnRegisterOrderButton, "Save this purchase order.");
+        InputHints.describe(btnClearDraftButton, "Clear the draft.");
+        InputHints.describe(btnReceiveOrderButton, "Receive this order and update stock.");
+        InputHints.describe(btnBackButton, "Return to the main menu.");
         setLocationRelativeTo(null);
         setResizable(true);
         setExtendedState(MAXIMIZED_BOTH);
@@ -164,7 +157,7 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         btnBackButton = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Pedidos a Proveedores");
+        setTitle("Licorería El Gato - Purchase orders");
         setResizable(false);
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
@@ -172,33 +165,33 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        lblHeader.setText("Pedidos a Proveedores y Recepción");
+        lblHeader.setText("Purchase orders and receiving");
 
         pnlCreate.setBackground(new java.awt.Color(255, 255, 255));
-        pnlCreate.setBorder(javax.swing.BorderFactory.createTitledBorder("Nuevo Pedido a Proveedor"));
+        pnlCreate.setBorder(javax.swing.BorderFactory.createTitledBorder("New purchase order"));
 
         lblSupplier.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblSupplier.setText("Proveedor:");
+        lblSupplier.setText("Supplier:");
 
         cmbSupplier.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblOrderDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblOrderDate.setText("Fecha Pedido:");
+        lblOrderDate.setText("Order date:");
 
         txtOrderDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblProduct.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblProduct.setText("Producto:");
+        lblProduct.setText("Product:");
 
         cmbProduct.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         lblQuantity.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblQuantity.setText("Cantidad:");
+        lblQuantity.setText("Quantity:");
 
         txtQuantity.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnAddItemButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnAddItemButton.setText("Agregar Ítem");
+        btnAddItemButton.setText("Add item");
         btnAddItemButton.setFocusPainted(false);
         btnAddItemButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -207,7 +200,7 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         });
 
         btnRemoveItemButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnRemoveItemButton.setText("Quitar Ítem");
+        btnRemoveItemButton.setText("Remove item");
         btnRemoveItemButton.setFocusPainted(false);
         btnRemoveItemButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -220,7 +213,7 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
 
             },
             new String [] {
-                "Código", "Producto", "Cantidad", "Costo Unit. (USD)", "Subtotal (USD)"
+                "Code", "Product", "Quantity", "Unit cost (USD)", "Subtotal (USD)"
             }
         ) {
             boolean[] canEdit = new boolean [] {
@@ -234,10 +227,10 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         scrDraft.setViewportView(tblDraftItems);
 
         lblDraftTotal.setFont(new java.awt.Font("Segoe UI", 1, 13));
-        lblDraftTotal.setText("Total estimado del pedido: USD 0.00");
+        lblDraftTotal.setText("Estimated order total: USD 0.00");
 
         btnRegisterOrderButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnRegisterOrderButton.setText("Registrar Pedido");
+        btnRegisterOrderButton.setText("Register order");
         btnRegisterOrderButton.setFocusPainted(false);
         btnRegisterOrderButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -246,7 +239,7 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         });
 
         btnClearDraftButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
-        btnClearDraftButton.setText("Limpiar Borrador");
+        btnClearDraftButton.setText("Clear draft");
         btnClearDraftButton.setFocusPainted(false);
         btnClearDraftButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -319,18 +312,18 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         );
 
         pnlOrders.setBackground(new java.awt.Color(255, 255, 255));
-        pnlOrders.setBorder(javax.swing.BorderFactory.createTitledBorder("Pedidos Registrados y Recepción de Mercadería"));
+        pnlOrders.setBorder(javax.swing.BorderFactory.createTitledBorder("Orders and receiving"));
 
         tblOrders.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
 
             },
             new String [] {
-                "ID Pedido", "Fecha", "Proveedor", "Líneas", "Costo Total (USD)", "Estado"
+                "Order ID", "Order date", "Supplier", "Lines", "Total cost (USD)", "Status", "Received date"
             }
         ) {
             boolean[] canEdit = new boolean [] {
-                false, false, false, false, false, false
+                false, false, false, false, false, false, false
             };
 
             public boolean isCellEditable(int rowIndex, int columnIndex) {
@@ -340,12 +333,12 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         scrOrders.setViewportView(tblOrders);
 
         lblReceiveDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        lblReceiveDate.setText("Fecha Recepción:");
+        lblReceiveDate.setText("Received date:");
 
         txtReceiveDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
         btnReceiveOrderButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
-        btnReceiveOrderButton.setText("Recibir Pedido Seleccionado");
+        btnReceiveOrderButton.setText("Receive selected order");
         btnReceiveOrderButton.setFocusPainted(false);
         btnReceiveOrderButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -384,7 +377,7 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         );
 
         btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
-        btnBackButton.setText("Volver al Menú");
+        btnBackButton.setText("Back to menu");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -456,9 +449,9 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
         controller.receiveOrderForm();
     }//GEN-LAST:event_receiveOrderButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         controller.returnToMenu();
-    }
+    }//GEN-LAST:event_backButtonActionPerformed
 
     //GEN-BEGIN:variables
     private javax.swing.JButton btnAddItemButton;
@@ -487,4 +480,22 @@ public class PurchaseOrderFrame extends javax.swing.JFrame {
     private javax.swing.JComboBox<String> cmbSupplier;
     private javax.swing.JLabel lblSupplier;
     //GEN-END:variables
+
+    public void editOrder(String supplier, String date, String buttonText) {
+        cmbSupplier.setSelectedItem(supplier);
+        setOrderDate(date);
+        btnRegisterOrderButton.setText(buttonText);
+        btnClearDraftButton.setText("Cancel edit");
+        btnReceiveOrderButton.setEnabled(false);
+    }
+
+    public void endEdit() {
+        btnRegisterOrderButton.setText("Register order");
+        btnClearDraftButton.setText("Clear draft");
+        btnReceiveOrderButton.setEnabled(true);
+    }
+
+    public void showItems(String title, List<Object[]> rows) {
+        RecordActions.showTable(this, title, rows, "Code", "Product", "Quantity");
+    }
 }

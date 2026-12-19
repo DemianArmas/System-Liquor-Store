@@ -32,7 +32,7 @@ public class GuiServicesTest {
     public void rejectedExitChangesNothing() {
         assertThrows(IllegalArgumentException.class,
                 () -> services.inventory().registerExit("A1", 4, DATE));
-        assertEquals(3, services.store().findProduct("A1").getStock());
+        assertEquals(3, services.products().findProduct("A1").getStock());
         assertEquals(1, services.inventory().getMovements().size());
     }
 
@@ -50,7 +50,7 @@ public class GuiServicesTest {
         services.purchaseOrders().receiveOrder(1, DATE);
         assertThrows(IllegalStateException.class,
                 () -> services.purchaseOrders().receiveOrder(1, DATE));
-        assertEquals(8, services.store().findProduct("A1").getStock());
+        assertEquals(8, services.products().findProduct("A1").getStock());
     }
 
     @Test
@@ -63,7 +63,7 @@ public class GuiServicesTest {
     @Test
     public void deletedSupplierIdentifierIsNotReused() {
         int firstId = services.suppliers().registerSupplier("A", "1").getSupplierId();
-        services.store().deleteSupplier(firstId);
+        services.suppliers().deleteSupplier(firstId);
         assertEquals(firstId + 1, services.suppliers().registerSupplier("B", "2").getSupplierId());
     }
 
@@ -89,10 +89,10 @@ public class GuiServicesTest {
 
         assertThrows(IllegalStateException.class, () -> seller.deleteSale(sale.getSaleId()));
         assertThrows(IllegalStateException.class, () -> services.sales().deleteSale(sale.getSaleId()));
-        assertEquals(2, services.store().findProduct("A1").getStock());
+        assertEquals(2, services.products().findProduct("A1").getStock());
         assertEquals("EMPLOYEE", services.sales().findSale(sale.getSaleId()).getSeller());
         services.withRole("admin").sales().deleteSale(sale.getSaleId());
-        assertEquals(3, services.store().findProduct("A1").getStock());
+        assertEquals(3, services.products().findProduct("A1").getStock());
         assertEquals(0, services.sales().getCompletedSales().size());
     }
 

@@ -1,13 +1,13 @@
 package ec.edu.espe.systemliquorstore.controller;
 
+import ec.edu.espe.systemliquorstore.port.Destination;
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.WelcomeView;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.view.LoginFrame;
-import ec.edu.espe.systemliquorstore.view.WelcomeFrame;
 import javax.swing.Timer;
 
-public final class WelcomeFrameController {
+public final class WelcomeFrameController extends ScreenController {
     private static final int SPLASH_SECONDS = 4;
-    private final ApplicationServices services;
     private Timer timer;
     private int elapsedSeconds;
 
@@ -16,16 +16,20 @@ public final class WelcomeFrameController {
     }
 
     public WelcomeFrameController(ApplicationServices services) {
-        this.services = services;
+        this(services, ApplicationController.navigator());
     }
 
-    public void startCountdown(WelcomeFrame view) {
+    public WelcomeFrameController(ApplicationServices services, Navigator navigator) {
+        super(services, navigator);
+    }
+
+    public void startCountdown(WelcomeView view) {
         elapsedSeconds = 0;
-        view.showCountdown(0, SPLASH_SECONDS);
+        updateCountdown(view, SPLASH_SECONDS);
         timer = new Timer(1000, event -> {
             elapsedSeconds++;
             int remaining = SPLASH_SECONDS - elapsedSeconds;
-            view.showCountdown(elapsedSeconds, Math.max(remaining, 0));
+            updateCountdown(view, Math.max(remaining, 0));
             if (remaining <= 0) {
                 navigateToLogin(view);
             }
@@ -33,11 +37,16 @@ public final class WelcomeFrameController {
         timer.start();
     }
 
-    public void navigateToLogin(WelcomeFrame view) {
+    public void navigateToLogin(WelcomeView view) {
         if (timer != null) {
             timer.stop();
         }
-        new LoginFrame(new LoginController(services)).setVisible(true);
-        view.dispose();
+        navigator.show(view, Destination.LOGIN, services);
+    }
+
+    private void updateCountdown(WelcomeView view, int remaining) {
+        String unit = remaining == 1 ? " second." : " seconds.";
+        view.showCountdown(elapsedSeconds, SPLASH_SECONDS,
+                "Sign-in will open automatically in " + remaining + unit);
     }
 }

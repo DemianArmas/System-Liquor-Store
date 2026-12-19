@@ -19,7 +19,7 @@ public class CsvReportTest {
     @Test
     public void inventoryEscapesCommasAndQuotes() throws IOException {
         StoreData data = new StoreData();
-        data.getProducts().add(new Product("P1", "Ron, \"Especial\"", 5, 8, 2, 2));
+        data.addProduct(new Product("P1", "Ron, \"Especial\"", 5, 8, 2, 2));
         CsvReport report = new CsvReport(temporaryFolder.newFolder().toString());
 
         Path file = report.exportInventory(data);
@@ -27,27 +27,26 @@ public class CsvReportTest {
 
         assertTrue(csv.contains("\"Ron, \"\"Especial\"\"\""));
         assertTrue(csv.contains("\"5.00\",\"8.00\""));
-        assertTrue(csv.contains("\"Sí\""));
+        assertTrue(csv.contains("\"Yes\""));
     }
 
     @Test
     public void salesReportFiltersDatesAndKeepsDiscountedTotal() throws IOException {
         StoreData data = new StoreData();
         Product product = new Product("P1", "Vino", 5, 10, 10, 2);
-        data.getProducts().add(product);
+        data.addProduct(product);
         Sale sale = new Sale(1, LocalDate.parse("2026-10-25"), "OWNER", "CASH");
         sale.addProduct(product, 2);
         sale.applyDiscount(10);
         sale.confirmAge(LocalDate.parse("1990-01-01"));
-        sale.complete(data.getProducts(), data.getMovements());
-        data.getSales().add(sale);
+        StoreFixture.services(data).sales().completeSale(sale);
         CsvReport report = new CsvReport(temporaryFolder.newFolder().toString());
 
         Path file = report.exportSales(data, LocalDate.parse("2026-10-25"), LocalDate.parse("2026-10-25"));
         String csv = Files.readString(file, StandardCharsets.UTF_8);
 
         assertTrue(csv.contains("\"20.00\",\"2.00\",\"18.00\",\"8.00\""));
-        assertTrue(csv.contains("\"Propietario\",\"Contado\""));
+        assertTrue(csv.contains("\"Owner\",\"Cash\""));
         report.exportSales(data, LocalDate.parse("2026-10-01"), LocalDate.parse("2026-10-24"));
         assertEquals(1, Files.readAllLines(file, StandardCharsets.UTF_8).size());
     }

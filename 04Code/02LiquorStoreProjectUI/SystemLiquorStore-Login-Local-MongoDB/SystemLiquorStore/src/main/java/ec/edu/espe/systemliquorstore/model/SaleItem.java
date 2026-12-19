@@ -1,19 +1,13 @@
 package ec.edu.espe.systemliquorstore.model;
 
-import com.google.gson.annotations.SerializedName;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import java.util.Locale;
 
 public class SaleItem {
-    @SerializedName(value = "codigoProducto", alternate = {"productCode"})
     private String productCode;
-    @SerializedName(value = "nombreProducto", alternate = {"productName"})
     private String productName;
-    @SerializedName(value = "cantidad", alternate = {"quantity"})
     private int quantity;
-    @SerializedName(value = "costoUnitario", alternate = {"unitPurchaseCost"})
     private double unitPurchaseCost;
-    @SerializedName(value = "precioUnitario", alternate = {"unitSellingPrice"})
     private double unitSellingPrice;
 
     private SaleItem() { }
@@ -26,7 +20,7 @@ public class SaleItem {
                 || unitSellingPrice <= 0
                 || !Validation.isFinite(quantity * unitPurchaseCost)
                 || !Validation.isFinite(quantity * unitSellingPrice)) {
-            throw new IllegalArgumentException("Los datos del detalle de venta no son validos.");
+            throw new IllegalArgumentException("Invalid sale line.");
         }
         this.productCode = productCode.trim().toUpperCase(Locale.ROOT);
         this.productName = productName.trim();

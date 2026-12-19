@@ -1,50 +1,58 @@
 package ec.edu.espe.systemliquorstore.controller;
 
-import com.mongodb.MongoException;
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
+import ec.edu.espe.systemliquorstore.exception.DataAccessException;
 import ec.edu.espe.systemliquorstore.model.Customer;
+import ec.edu.espe.systemliquorstore.port.CustomerPaymentsPanel;
+import ec.edu.espe.systemliquorstore.port.CustomerView;
+import ec.edu.espe.systemliquorstore.port.Navigator;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
-import ec.edu.espe.systemliquorstore.ui.CustomerPaymentsView;
-import ec.edu.espe.systemliquorstore.ui.ViewDialogs;
 import ec.edu.espe.systemliquorstore.util.Validation;
-import ec.edu.espe.systemliquorstore.view.CustomerFrame;
-import java.awt.Component;
+import java.util.function.BiFunction;
 
-public final class CustomerFrameController {
+public final class CustomerFrameController extends ScreenController {
 
-    private final ApplicationServices services;
-    private final StoreController store;
     private final CustomerPaymentsController payments;
-    private CustomerFrame view;
+    private CustomerView view;
 
     public CustomerFrameController() {
         this(ApplicationServices.inMemory());
     }
 
     public CustomerFrameController(ApplicationServices services) {
-        this.services = services;
-        this.store = new StoreController(services);
-        this.payments = new CustomerPaymentsController(services);
+        this(services, ApplicationController.navigator());
     }
 
-    public void initialize(CustomerFrame view, CustomerPaymentsView paymentView) {
+    public CustomerFrameController(ApplicationServices services, Navigator navigator) {
+        this(services, navigator, CustomerPaymentsController::new);
+    }
+
+    public CustomerFrameController(ApplicationServices services, Navigator navigator,
+            BiFunction<ApplicationServices, Navigator, CustomerPaymentsController> factory) {
+        super(services, navigator);
+        this.payments = factory.apply(services, navigator);
+    }
+
+    public void initialize(CustomerView view, CustomerPaymentsPanel paymentView) {
         this.view = view;
-        payments.initialize(view, paymentView, view::showCustomer);
+        payments.initialize(view, paymentView,
+                customer -> view.showCustomer(customer.getName(), customer.getNationalId()));
     }
 
     public void returnToMenu() {
-        new MainMenuController(services).returnToMenu(view);
+        returnToMenu(view);
     }
 
     public void register() {
-        if (register(view, view.customerName(), view.cedula().trim())) {
+        if (register(view, view.customerName(), view.nationalId().trim())) {
             clear();
             payments.refresh();
         }
     }
 
     public void update() {
-        if (update(view, payments.selectedId(), view.customerName(), view.cedula().trim())) {
+        if (update(view, payments.selectedId(), view.customerName(), view.nationalId().trim())) {
             clear();
             payments.refresh();
         }
@@ -65,75 +73,75 @@ public final class CustomerFrameController {
         view.clearFields();
     }
 
-    private boolean register(Component parent, String name, String cedula) {
-        if (!validCustomerFields(parent, name, cedula)) {
+    private boolean register(Screen parent, String name, String nationalId) {
+        if (!validCustomerFields(parent, name, nationalId)) {
             return false;
         }
-        if (!ViewDialogs.confirm(parent, "¿Registrar cliente " + name.trim() + "?")) {
+        if (!dialogs.confirm(parent, "Register customer " + name.trim() + "?")) {
             return false;
         }
         try {
-            Customer customer = store.registerCustomer(name, cedula);
-            ViewDialogs.info(parent, "Cliente registrado con ID " + customer.getCustomerId() + ".");
+            Customer customer = services.customers().registerCustomer(name, nationalId);
+            dialogs.info(parent, "Customer registered with ID " + customer.getCustomerId() + ".");
             return true;
         } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
-        } catch (MongoException exception) {
-            ViewDialogs.warn(parent, "No se pudo registrar el cliente en MongoDB.");
+        } catch (DataAccessException exception) {
+            dialogs.warn(parent, "Could not register this customer in the database.");
             return false;
         }
     }
 
-    private boolean update(Component parent, int id, String name, String cedula) {
+    private boolean update(Screen parent, int id, String name, String nationalId) {
         if (!hasCustomer(id)) {
             return false;
         }
-        if (!validCustomerFields(parent, name, cedula)) {
+        if (!validCustomerFields(parent, name, nationalId)) {
             return false;
         }
-        if (!ViewDialogs.confirm(parent, "¿Actualizar datos del cliente #" + id + "?")) {
+        if (!dialogs.confirm(parent, "Update customer #" + id + "?")) {
             return false;
         }
         try {
-            store.updateCustomer(id, name, cedula);
-            ViewDialogs.info(parent, "Cliente actualizado correctamente.");
+            services.customers().updateCustomer(id, name, nationalId);
+            dialogs.info(parent, "Customer updated.");
             return true;
         } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
-        } catch (MongoException exception) {
-            ViewDialogs.warn(parent, "No se pudo actualizar el cliente en MongoDB.");
+        } catch (DataAccessException exception) {
+            dialogs.warn(parent, "Could not update this customer in the database.");
             return false;
         }
     }
 
-    private boolean validCustomerFields(Component parent, String name, String cedula) {
+    private boolean validCustomerFields(Screen parent, String name, String nationalId) {
         if (!Validation.isText(name)) {
-            ViewDialogs.warn(parent, "El nombre del cliente es obligatorio.");
+            dialogs.warn(parent, "Enter the customer's name.");
             return false;
         }
-        if (!cedula.isEmpty() && !Validation.isValidCedula(cedula)) {
-            ViewDialogs.warn(parent, "La cédula debe tener 10 dígitos.");
-            view.focusCedula();
+        if (!nationalId.isEmpty() && !Validation.isValidNationalId(nationalId)) {
+            dialogs.warn(parent, "The national ID must contain 10 digits.");
+            view.focusNationalId();
             return false;
         }
         return true;
     }
 
-    private boolean delete(Component parent, int id) {
-        if (!hasCustomer(id) || !ViewDialogs.confirm(parent, "¿Eliminar cliente #" + id + "?")) {
+    private boolean delete(Screen parent, int id) {
+        if (!hasCustomer(id) || !dialogs.confirm(parent, "Delete customer #" + id + "?")) {
             return false;
         }
         try {
-            store.deleteCustomer(id);
-            ViewDialogs.info(parent, "Cliente eliminado correctamente.");
+            services.customers().deleteCustomer(id);
+            dialogs.info(parent, "Customer deleted.");
             return true;
         } catch (IllegalArgumentException | BusinessRuleException exception) {
-            ViewDialogs.warn(parent, exception.getMessage());
+            dialogs.warn(parent, exception.getMessage());
             return false;
-        } catch (MongoException exception) {
-            ViewDialogs.warn(parent, "No se pudo eliminar el cliente en MongoDB.");
+        } catch (DataAccessException exception) {
+            dialogs.warn(parent, "Could not delete this customer in the database.");
             return false;
         }
     }
@@ -142,7 +150,15 @@ public final class CustomerFrameController {
         if (id >= 0) {
             return true;
         }
-        ViewDialogs.warn(view, "Seleccione un cliente de la tabla.");
+        dialogs.warn(view, "Select a customer first.");
         return false;
+    }
+
+    public void editPayment() {
+        payments.editPayment();
+    }
+
+    public void deletePayment() {
+        payments.deletePayment();
     }
 }

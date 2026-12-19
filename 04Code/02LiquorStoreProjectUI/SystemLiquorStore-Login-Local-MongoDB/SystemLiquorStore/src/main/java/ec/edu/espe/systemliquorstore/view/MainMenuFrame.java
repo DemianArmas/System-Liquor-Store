@@ -1,14 +1,16 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.MainMenuController;
+import ec.edu.espe.systemliquorstore.port.MainMenuView;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
+import ec.edu.espe.systemliquorstore.ui.ComponentStyles;
 import java.awt.Color;
 import javax.swing.JFrame;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 
-public final class MainMenuFrame extends JFrame {
+public final class MainMenuFrame extends JFrame implements MainMenuView {
 
     private final MainMenuController controller;
 
@@ -22,10 +24,7 @@ public final class MainMenuFrame extends JFrame {
         CompanyIcon.apply(this);
         configureMenuActions();
         configureHome();
-        mnbMain.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
-        for (java.awt.Component component : mnbMain.getComponents()) {
-            if (component instanceof javax.swing.JMenu menu) applyMenuFont(menu);
-        }
+        ComponentStyles.applyMenuFont(mnbMain, new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
         controller.initializeMenu(this);
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
@@ -42,18 +41,19 @@ public final class MainMenuFrame extends JFrame {
     }
 
     public void addCatalogMenuItem(String label, Runnable action, boolean enabled) {
-        addMenuAction(mnuCatalogos, label, action, enabled);
+        addMenuAction(mnuCatalogs, label, action, enabled);
     }
 
     public void addOperationMenuItem(String label, Runnable action, boolean enabled) {
-        addMenuAction(mnuOperaciones, label, action, enabled);
+        addMenuAction(mnuOperations, label, action, enabled);
     }
 
     public void addReportMenuItem(String label, Runnable action, boolean enabled) {
-        addMenuAction(mnuInformes, label, action, enabled);
+        addMenuAction(mnuReports, label, action, enabled);
     }
 
     @SuppressWarnings("unchecked")
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -61,26 +61,26 @@ public final class MainMenuFrame extends JFrame {
         lblTitle = new javax.swing.JLabel();
         lblSubtitle = new javax.swing.JLabel();
         mnbMain = new javax.swing.JMenuBar();
-        mnuSistema = new javax.swing.JMenu();
+        mnuSystem = new javax.swing.JMenu();
         mniLogout = new javax.swing.JMenuItem();
         mniExit = new javax.swing.JMenuItem();
-        mnuCatalogos = new javax.swing.JMenu();
+        mnuCatalogs = new javax.swing.JMenu();
         mniProducts = new javax.swing.JMenuItem();
         mniSuppliers = new javax.swing.JMenuItem();
         mniCustomers = new javax.swing.JMenuItem();
-        mnuOperaciones = new javax.swing.JMenu();
+        mnuOperations = new javax.swing.JMenu();
         mniInventory = new javax.swing.JMenuItem();
         mniSales = new javax.swing.JMenuItem();
-        mnuCompras = new javax.swing.JMenu();
+        mnuPurchases = new javax.swing.JMenu();
         mniPurchaseOrders = new javax.swing.JMenuItem();
-        mnuInformes = new javax.swing.JMenu();
+        mnuReports = new javax.swing.JMenu();
         mniDailyCash = new javax.swing.JMenuItem();
         mniReports = new javax.swing.JMenuItem();
-        mnuAyuda = new javax.swing.JMenu();
+        mnuHelp = new javax.swing.JMenu();
         mniAbout = new javax.swing.JMenuItem();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
-        setTitle("Licorería El Gato - Menú principal");
+        setTitle("Licorería El Gato - Main menu");
 
         pnlMainPanel.setBackground(new java.awt.Color(245, 247, 250));
 
@@ -93,7 +93,7 @@ public final class MainMenuFrame extends JFrame {
 
         lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 17));
         lblSubtitle.setForeground(new java.awt.Color(205, 225, 235));
-        lblSubtitle.setText("Inventario, ventas y clientes");
+        lblSubtitle.setText("Inventory, sales and customers");
 
         javax.swing.GroupLayout pnlWelcomeLayout = new javax.swing.GroupLayout(pnlWelcome);
         pnlWelcome.setLayout(pnlWelcomeLayout);
@@ -127,62 +127,62 @@ public final class MainMenuFrame extends JFrame {
             .addComponent(pnlWelcome, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
 
-        mnuSistema.setText("Sistema");
+        mnuSystem.setText("System");
 
-        mniLogout.setText("Cerrar sesión");
-        mnuSistema.add(mniLogout);
+        mniLogout.setText("Sign out");
+        mnuSystem.add(mniLogout);
 
-        mniExit.setText("Salir");
-        mnuSistema.add(mniExit);
+        mniExit.setText("Exit");
+        mnuSystem.add(mniExit);
 
-        mnbMain.add(mnuSistema);
+        mnbMain.add(mnuSystem);
 
-        mnuCatalogos.setText("Catálogos");
+        mnuCatalogs.setText("Catalogs");
 
-        mniProducts.setText("Productos");
-        mnuCatalogos.add(mniProducts);
+        mniProducts.setText("Products");
+        mnuCatalogs.add(mniProducts);
 
-        mniSuppliers.setText("Proveedores");
-        mnuCatalogos.add(mniSuppliers);
+        mniSuppliers.setText("Suppliers");
+        mnuCatalogs.add(mniSuppliers);
 
-        mniCustomers.setText("Clientes y créditos");
-        mnuCatalogos.add(mniCustomers);
+        mniCustomers.setText("Customers and credit");
+        mnuCatalogs.add(mniCustomers);
 
-        mnbMain.add(mnuCatalogos);
+        mnbMain.add(mnuCatalogs);
 
-        mnuOperaciones.setText("Operaciones");
+        mnuOperations.setText("Operations");
 
-        mniInventory.setText("Inventario");
-        mnuOperaciones.add(mniInventory);
+        mniInventory.setText("Inventory");
+        mnuOperations.add(mniInventory);
 
-        mniSales.setText("Ventas");
-        mnuOperaciones.add(mniSales);
+        mniSales.setText("Sales");
+        mnuOperations.add(mniSales);
 
-        mnuCompras.setText("Compras");
+        mnuPurchases.setText("Purchases");
 
-        mniPurchaseOrders.setText("Órdenes a proveedores");
-        mnuCompras.add(mniPurchaseOrders);
+        mniPurchaseOrders.setText("Purchase orders");
+        mnuPurchases.add(mniPurchaseOrders);
 
-        mnuOperaciones.add(mnuCompras);
+        mnuOperations.add(mnuPurchases);
 
-        mnbMain.add(mnuOperaciones);
+        mnbMain.add(mnuOperations);
 
-        mnuInformes.setText("Informes");
+        mnuReports.setText("Reports");
 
-        mniDailyCash.setText("Caja diaria");
-        mnuInformes.add(mniDailyCash);
+        mniDailyCash.setText("Daily cash");
+        mnuReports.add(mniDailyCash);
 
-        mniReports.setText("Reportes CSV y PDF");
-        mnuInformes.add(mniReports);
+        mniReports.setText("CSV and PDF reports");
+        mnuReports.add(mniReports);
 
-        mnbMain.add(mnuInformes);
+        mnbMain.add(mnuReports);
 
-        mnuAyuda.setText("Ayuda");
+        mnuHelp.setText("Help");
 
-        mniAbout.setText("Acerca de");
-        mnuAyuda.add(mniAbout);
+        mniAbout.setText("About");
+        mnuHelp.add(mniAbout);
 
-        mnbMain.add(mnuAyuda);
+        mnbMain.add(mnuHelp);
 
         setJMenuBar(mnbMain);
 
@@ -199,12 +199,12 @@ public final class MainMenuFrame extends JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }
+    }//GEN-END:initComponents
 
     private void configureHome() {
         Color ink = new Color(20, 41, 59);
         Color teal = new Color(10, 102, 91);
-        lblSubtitle.setText("Inventario, ventas y clientes");
+        lblSubtitle.setText("Inventory, sales and customers");
         pnlWelcome.setOpaque(false);
         lblTitle.setForeground(Color.WHITE);
         lblSubtitle.setForeground(new Color(205, 225, 235));
@@ -237,22 +237,15 @@ public final class MainMenuFrame extends JFrame {
         mniAbout.addActionListener(event -> controller.showAbout(this));
     }
 
-    private void applyMenuFont(JMenu menu) {
-        menu.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
-        for (java.awt.Component component : menu.getMenuComponents()) {
-            if (component instanceof JMenu submenu) applyMenuFont(submenu);
-            else if (component instanceof JMenuItem item) item.setFont(menu.getFont());
-        }
-    }
-
     private void addMenuAction(JMenu menu, String label, Runnable action, boolean enabled) {
         JMenuItem item = new JMenuItem(label);
-        item.setFont(new java.awt.Font("Segoe UI", java.awt.Font.PLAIN, 13));
+        item.setFont(menu.getFont());
         item.setEnabled(enabled);
         item.addActionListener(event -> action.run());
         menu.add(item);
     }
 
+    //GEN-BEGIN:variables
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JMenuBar mnbMain;
@@ -267,12 +260,13 @@ public final class MainMenuFrame extends JFrame {
     private javax.swing.JMenuItem mniReports;
     private javax.swing.JMenuItem mniSales;
     private javax.swing.JMenuItem mniSuppliers;
-    private javax.swing.JMenu mnuAyuda;
-    private javax.swing.JMenu mnuCatalogos;
-    private javax.swing.JMenu mnuCompras;
-    private javax.swing.JMenu mnuInformes;
-    private javax.swing.JMenu mnuOperaciones;
-    private javax.swing.JMenu mnuSistema;
+    private javax.swing.JMenu mnuHelp;
+    private javax.swing.JMenu mnuCatalogs;
+    private javax.swing.JMenu mnuPurchases;
+    private javax.swing.JMenu mnuReports;
+    private javax.swing.JMenu mnuOperations;
+    private javax.swing.JMenu mnuSystem;
     private javax.swing.JPanel pnlMainPanel;
     private javax.swing.JPanel pnlWelcome;
+    //GEN-END:variables
 }

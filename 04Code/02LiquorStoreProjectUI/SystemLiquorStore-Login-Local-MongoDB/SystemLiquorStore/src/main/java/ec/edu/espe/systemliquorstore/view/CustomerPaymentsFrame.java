@@ -1,9 +1,11 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.CustomerPaymentsController;
+import ec.edu.espe.systemliquorstore.port.Screen;
 import ec.edu.espe.systemliquorstore.ui.CompanyIcon;
 import ec.edu.espe.systemliquorstore.ui.CustomerPaymentsView;
 import ec.edu.espe.systemliquorstore.ui.InputHints;
+import ec.edu.espe.systemliquorstore.ui.RecordActions;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -16,30 +18,29 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
 
-public final class CustomerPaymentsFrame extends JFrame {
+public final class CustomerPaymentsFrame extends JFrame implements Screen {
 
-    private final JTable customers = readOnlyTable("ID", "Nombre", "Cédula", "Saldo pendiente (USD)");
-    private final JTable payments = readOnlyTable("Abono", "ID cliente", "Cliente", "Fecha", "Monto (USD)");
+    private final JTable customers = RecordActions.readOnlyTable("ID", "Name", "National ID", "Outstanding balance (USD)");
+    private final JTable payments = RecordActions.readOnlyTable("Payment", "Customer ID", "Customer", "Date", "Amount (USD)");
 
     public CustomerPaymentsFrame(CustomerPaymentsController controller) {
-        super("Licorería El Gato - Registro de abonos");
+        super("Licorería El Gato - Customer payments");
         CompanyIcon.apply(this);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
-        JLabel heading = new JLabel("Registro de abonos");
+        JLabel heading = new JLabel("Customer payments");
         heading.setFont(heading.getFont().deriveFont(Font.BOLD, 24f));
-        JLabel selectedCustomer = new JLabel("Seleccione un cliente de la tabla para registrar un abono.");
+        JLabel selectedCustomer = new JLabel("Select a customer from the table to record a payment.");
         JTextField date = new JTextField(12);
         JTextField amount = new JTextField(10);
-        JLabel dateLabel = new JLabel("Fecha del abono");
-        JLabel amountLabel = new JLabel("Monto (USD)");
+        JLabel dateLabel = new JLabel("Payment date");
+        JLabel amountLabel = new JLabel("Amount (USD)");
         dateLabel.setLabelFor(date);
         amountLabel.setLabelFor(amount);
-        JButton register = new JButton("Registrar abono");
-        JButton back = new JButton("Volver al menú");
-        InputHints.describe(register, "Registra el abono para el cliente seleccionado.");
+        JButton register = new JButton("Register payment");
+        JButton back = new JButton("Back to menu");
+        InputHints.describe(register, "Record a payment for the selected customer.");
 
         JPanel form = new JPanel(new FlowLayout(FlowLayout.LEADING, 10, 8));
         form.add(dateLabel);
@@ -48,14 +49,14 @@ public final class CustomerPaymentsFrame extends JFrame {
         form.add(amount);
         form.add(register);
         JPanel entry = new JPanel(new BorderLayout());
-        entry.setBorder(BorderFactory.createTitledBorder("Nuevo abono"));
+        entry.setBorder(BorderFactory.createTitledBorder("New payment"));
         entry.add(selectedCustomer, BorderLayout.NORTH);
         entry.add(form, BorderLayout.CENTER);
 
         JScrollPane customerList = new JScrollPane(customers);
-        customerList.setBorder(BorderFactory.createTitledBorder("Clientes y saldos"));
+        customerList.setBorder(BorderFactory.createTitledBorder("Customers and balances"));
         JScrollPane paymentList = new JScrollPane(payments);
-        paymentList.setBorder(BorderFactory.createTitledBorder("Abonos registrados"));
+        paymentList.setBorder(BorderFactory.createTitledBorder("Recorded payments"));
         JPanel lower = new JPanel(new BorderLayout(0, 10));
         lower.add(entry, BorderLayout.NORTH);
         lower.add(paymentList, BorderLayout.CENTER);
@@ -63,6 +64,8 @@ public final class CustomerPaymentsFrame extends JFrame {
         workspace.add(customerList);
         workspace.add(lower);
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+        actions.add(RecordActions.button("Edit payment", controller::editPayment));
+        actions.add(RecordActions.button("Delete payment", controller::deletePayment));
         actions.add(back);
 
         JPanel content = new JPanel(new BorderLayout(0, 12));
@@ -79,18 +82,5 @@ public final class CustomerPaymentsFrame extends JFrame {
         getRootPane().setDefaultButton(register);
         setSize(1080, 720);
         setExtendedState(MAXIMIZED_BOTH);
-    }
-
-    private static JTable readOnlyTable(String... columns) {
-        DefaultTableModel model = new DefaultTableModel(columns, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
-        JTable table = new JTable(model);
-        table.setFillsViewportHeight(true);
-        table.setRowHeight(25);
-        return table;
     }
 }
