@@ -1,23 +1,43 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.controller.WelcomeFrameController;
+import java.awt.Image;
+import java.net.URL;
+import javax.swing.ImageIcon;
 
 public class WelcomeFrame extends javax.swing.JFrame {
 
     private final WelcomeFrameController controller;
 
     public WelcomeFrame() {
-        this(ApplicationServices.inMemory());
+        this(new WelcomeFrameController());
     }
 
-    public WelcomeFrame(ApplicationServices services) {
-        this.controller = new WelcomeFrameController(services);
+    public WelcomeFrame(WelcomeFrameController controller) {
+        this.controller = controller;
         initComponents();
         CompanyIcon.apply(this);
         configureWindow();
-        controller.loadCompanyLogo(this, lblLogo);
-        controller.startCountdown(this, prgLoading, lblCountdown);
+        loadCompanyLogo();
+        controller.startCountdown(this);
+    }
+
+    private void loadCompanyLogo() {
+        URL url = getClass().getResource("/images/logo.jpg");
+        if (url == null) {
+            lblLogo.setText("[Logo Licorería El Gato]");
+            return;
+        }
+        lblLogo.setText("");
+        lblLogo.setIcon(new ImageIcon(new ImageIcon(url).getImage().getScaledInstance(220, 220, Image.SCALE_SMOOTH)));
+    }
+
+    public void showCountdown(int elapsed, int remaining) {
+        prgLoading.setMinimum(0);
+        prgLoading.setMaximum(elapsed + remaining);
+        prgLoading.setValue(elapsed);
+        lblCountdown.setText("El inicio de sesión se abrirá automáticamente en " + remaining
+                + (remaining == 1 ? " segundo." : " segundos."));
     }
 
     private void configureWindow() {
@@ -27,7 +47,7 @@ public class WelcomeFrame extends javax.swing.JFrame {
     }
 
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -44,7 +64,7 @@ public class WelcomeFrame extends javax.swing.JFrame {
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 22)); // NOI18N
+        lblWelcome.setFont(new java.awt.Font("Segoe UI", 1, 22));
         lblWelcome.setForeground(new java.awt.Color(33, 37, 41));
         lblWelcome.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblWelcome.setText("Bienvenido a la Licorería El Gato");
@@ -52,7 +72,7 @@ public class WelcomeFrame extends javax.swing.JFrame {
         lblLogo.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblLogo.setText("Cargando logotipo...");
 
-        btnContinueButton.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnContinueButton.setFont(new java.awt.Font("Segoe UI", 1, 14));
         btnContinueButton.setText("Continuar al Inicio de Sesión");
         btnContinueButton.setFocusPainted(false);
         btnContinueButton.addActionListener(new java.awt.event.ActionListener() {
@@ -61,7 +81,7 @@ public class WelcomeFrame extends javax.swing.JFrame {
             }
         });
 
-        lblCopyright.setFont(new java.awt.Font("Segoe UI", 0, 11)); // NOI18N
+        lblCopyright.setFont(new java.awt.Font("Segoe UI", 0, 11));
         lblCopyright.setForeground(new java.awt.Color(108, 117, 125));
         lblCopyright.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCopyright.setText("© 2026 Licorería El Gato. Todos los derechos reservados.");
@@ -112,17 +132,13 @@ public class WelcomeFrame extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
+    }//GEN-END:initComponents
 
     private void continueButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_continueButtonActionPerformed
         controller.navigateToLogin(this);
     }//GEN-LAST:event_continueButtonActionPerformed
 
-    public static void main(String[] args) {
-        ec.edu.espe.systemliquorstore.controller.ApplicationController.main(args);
-    }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    //GEN-BEGIN:variables
     private javax.swing.JButton btnContinueButton;
     private javax.swing.JLabel lblCountdown;
     private javax.swing.JLabel lblCopyright;
@@ -130,5 +146,5 @@ public class WelcomeFrame extends javax.swing.JFrame {
     private javax.swing.JPanel pnlMainPanel;
     private javax.swing.JProgressBar prgLoading;
     private javax.swing.JLabel lblWelcome;
-    // End of variables declaration//GEN-END:variables
+    //GEN-END:variables
 }

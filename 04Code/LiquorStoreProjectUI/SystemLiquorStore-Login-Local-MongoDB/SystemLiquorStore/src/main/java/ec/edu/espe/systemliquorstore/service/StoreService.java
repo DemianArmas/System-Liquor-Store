@@ -8,7 +8,6 @@ import ec.edu.espe.systemliquorstore.persistence.MongoSupplierRepository;
 import java.util.ArrayList;
 
 public class StoreService {
-    // Aggregation: these lists belong to the store and can exist without this service.
     private final StoreData data;
     private final MongoProductRepository productRepository;
     private final MongoSupplierRepository supplierRepository;
@@ -75,7 +74,6 @@ public class StoreService {
         if (product == null) {
             throw new BusinessRuleException("El producto no existe.");
         }
-        // Validate all values before changing the stored product.
         Product checked = new Product(code, name, cost, price, product.getStock(), minimumStock);
         product.setName(checked.getName());
         product.updatePrices(cost, price);

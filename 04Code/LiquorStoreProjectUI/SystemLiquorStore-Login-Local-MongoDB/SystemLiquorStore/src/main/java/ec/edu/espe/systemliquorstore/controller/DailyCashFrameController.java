@@ -1,48 +1,118 @@
 package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.exception.BusinessRuleException;
-import ec.edu.espe.systemliquorstore.model.CashExpense;
 import ec.edu.espe.systemliquorstore.model.DailyCashRecord;
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.util.Formatting;
 import ec.edu.espe.systemliquorstore.util.Validation;
 import ec.edu.espe.systemliquorstore.view.DailyCashFrame;
 import ec.edu.espe.systemliquorstore.view.ViewDialogs;
-import java.awt.Color;
-import java.util.Locale;
-import javax.swing.JLabel;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableModel;
 
 public final class DailyCashFrameController {
-    private final DailyCashFrame view; private final StoreController store;
-    private final JTextField date, opening, description, expenseAmount, counted;
-    private final JTable expensesTable; private final DefaultTableModel expensesModel;
-    private final JLabel status, openingSummary, cashSalesSummary, paymentsSummary, expensesSummary, expectedSummary, countedSummary, differenceSummary;
-    public DailyCashFrameController(ApplicationServices services, DailyCashFrame view, JTextField date, JTextField opening,
-            JTextField description, JTextField expenseAmount, JTextField counted, JTable expensesTable,
-            JLabel status, JLabel openingSummary, JLabel cashSalesSummary, JLabel paymentsSummary,
-            JLabel expensesSummary, JLabel expectedSummary, JLabel countedSummary, JLabel differenceSummary) {
-        this.store=new StoreController(services); this.view=view; this.date=date; this.opening=opening;
-        this.description=description; this.expenseAmount=expenseAmount; this.counted=counted; this.expensesTable=expensesTable;
-        this.status=status; this.openingSummary=openingSummary; this.cashSalesSummary=cashSalesSummary;
-        this.paymentsSummary=paymentsSummary; this.expensesSummary=expensesSummary; this.expectedSummary=expectedSummary;
-        this.countedSummary=countedSummary; this.differenceSummary=differenceSummary;
-        this.expensesModel=(DefaultTableModel)expensesTable.getModel();
+
+    private final ApplicationServices services;
+    private final StoreController store;
+    private DailyCashFrame view;
+
+    public DailyCashFrameController() {
+        this(ApplicationServices.inMemory());
     }
-    public void initialize() { expensesTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION); expensesTable.getTableHeader().setReorderingAllowed(false); date.setText(ViewDialogs.today()); refresh(); }
+
+    public DailyCashFrameController(ApplicationServices services) {
+        this.services = services;
+        this.store = new StoreController(services);
+    }
+
+    public void initialize(DailyCashFrame view) {
+        this.view = view;
+        view.setDate(Formatting.today());
+        refresh();
+    }
+
+    public void returnToMenu() {
+        new MainMenuController(services).returnToMenu(view);
+    }
+
     public void refresh() {
-        String d=date.getText().trim(); expensesModel.setRowCount(0); DailyCashRecord r=store.findCashByDate(d);
-        if(r==null){ status.setForeground(new Color(180,35,24)); status.setText("Estado: Caja no abierta para "+d); openingSummary.setText("Efectivo Inicial: USD 0.00"); cashSalesSummary.setText("Ventas Contado del Día: "+ViewDialogs.money(store.cashSales(d))); paymentsSummary.setText("Abonos Clientes del Día: "+ViewDialogs.money(store.customerPayments(d))); expensesSummary.setText("Total Gastos: USD 0.00"); expectedSummary.setText("Efectivo Esperado: USD 0.00"); countedSummary.setText("Efectivo Contado: No registrado"); differenceSummary.setText("Diferencia de Arqueo: Pendiente"); return; }
-        status.setForeground(new Color(25,135,84)); status.setText("Estado: Caja ABIERTA ("+r.getDate()+")");
-        double sales=store.cashSales(d), payments=store.customerPayments(d), expected=store.expectedCash(d);
-        openingSummary.setText("Efectivo Inicial: "+ViewDialogs.money(r.getOpeningCash())); cashSalesSummary.setText("Ventas Contado del Día: "+ViewDialogs.money(sales)); paymentsSummary.setText("Abonos Clientes del Día: "+ViewDialogs.money(payments)); expensesSummary.setText("Total Gastos: "+ViewDialogs.money(r.getTotalExpenses())); expectedSummary.setText("Efectivo Esperado: "+ViewDialogs.money(expected));
-        if(r.isCashCountRecorded()){ double diff=store.cashDifference(d); countedSummary.setText("Efectivo Contado: "+ViewDialogs.money(r.getCountedCash())); String tag=diff==0?" (Cuadrado)":(diff>0?" (Sobrante)":" (Faltante)"); differenceSummary.setText("Diferencia de Arqueo: "+ViewDialogs.money(diff)+tag); } else { countedSummary.setText("Efectivo Contado: Pendiente de arqueo"); differenceSummary.setText("Diferencia de Arqueo: Pendiente"); }
-        int i=0; for(CashExpense e:r.getExpenses()) expensesModel.addRow(new Object[]{++i,e.getDescription(),String.format(Locale.US,"%.2f",e.getAmount())});
+        String selectedDate = view.date().trim();
+        DailyCashRecord record = store.findCashByDate(selectedDate);
+        double sales = store.cashSales(selectedDate);
+        double payments = store.customerPayments(selectedDate);
+        if (record == null) {
+            view.showClosedCash(selectedDate, sales, payments);
+            return;
+        }
+        double expected = store.expectedCash(selectedDate);
+        Double difference = record.isCashCountRecorded() ? store.cashDifference(selectedDate) : null;
+        view.showOpenCash(record, sales, payments, expected, difference);
     }
-    public void openCash(){if(actionOpenCash()){opening.setText("");refresh();}}
-    private boolean actionOpenCash(){String d=date.getText().trim(); if(!Validation.isValidDate(d)){ViewDialogs.warn(view,"Ingrese una fecha válida (YYYY-MM-DD).");return false;} try{double a=Double.parseDouble(opening.getText().trim());if(!ViewDialogs.confirm(view,"¿Abrir caja para "+d+" con "+ViewDialogs.money(a)+"?"))return false;store.openCash(d,a);ViewDialogs.info(view,"Caja abierta correctamente para la fecha "+d+".");return true;}catch(NumberFormatException e){ViewDialogs.warn(view,"Ingrese un monto inicial numérico válido.");}catch(IllegalArgumentException|BusinessRuleException e){ViewDialogs.warn(view,e.getMessage());}return false;}
-    public void addExpense(){String d=date.getText().trim();if(!Validation.isText(description.getText())){ViewDialogs.warn(view,"La descripción del gasto es obligatoria.");return;}try{double a=Double.parseDouble(expenseAmount.getText().trim());if(!ViewDialogs.confirm(view,"¿Registrar gasto de "+ViewDialogs.money(a)+" en la caja del "+d+"?"))return;store.addExpense(d,description.getText(),a);ViewDialogs.info(view,"Gasto registrado correctamente.");description.setText("");expenseAmount.setText("");refresh();}catch(NumberFormatException e){ViewDialogs.warn(view,"Ingrese un monto numérico válido para el gasto.");}catch(IllegalArgumentException|BusinessRuleException e){ViewDialogs.warn(view,e.getMessage());}}
-    public void recordCount(){String d=date.getText().trim();try{double a=Double.parseDouble(counted.getText().trim());if(!ViewDialogs.confirm(view,"¿Registrar conteo físico de "+ViewDialogs.money(a)+" para "+d+"?"))return;store.recordCashCount(d,a);ViewDialogs.info(view,"Arqueo de caja registrado correctamente.");counted.setText("");refresh();}catch(NumberFormatException e){ViewDialogs.warn(view,"Ingrese un monto numérico válido para el efectivo contado.");}catch(IllegalArgumentException|BusinessRuleException e){ViewDialogs.warn(view,e.getMessage());}}
+
+    public void openCash() {
+        if (actionOpenCash()) {
+            view.clearOpening();
+            refresh();
+        }
+    }
+
+    private boolean actionOpenCash() {
+        String selectedDate = view.date().trim();
+        if (!Validation.isValidDate(selectedDate)) {
+            ViewDialogs.warn(view, "Ingrese una fecha válida (YYYY-MM-DD).");
+            return false;
+        }
+        try {
+            double amount = Double.parseDouble(view.openingCash().trim());
+            if (!ViewDialogs.confirm(view, "¿Abrir caja para " + selectedDate + " con " + Formatting.money(amount) + "?")) {
+                return false;
+            }
+            store.openCash(selectedDate, amount);
+            ViewDialogs.info(view, "Caja abierta correctamente para la fecha " + selectedDate + ".");
+            return true;
+        } catch (NumberFormatException exception) {
+            ViewDialogs.warn(view, "Ingrese un monto inicial numérico válido.");
+        } catch (IllegalArgumentException | BusinessRuleException exception) {
+            ViewDialogs.warn(view, exception.getMessage());
+        }
+        return false;
+    }
+
+    public void addExpense() {
+        String selectedDate = view.date().trim();
+        if (!Validation.isText(view.description())) {
+            ViewDialogs.warn(view, "La descripción del gasto es obligatoria.");
+            return;
+        }
+        try {
+            double amount = Double.parseDouble(view.expenseAmount().trim());
+            if (!ViewDialogs.confirm(view, "¿Registrar gasto de " + Formatting.money(amount) + " en la caja del " + selectedDate + "?")) {
+                return;
+            }
+            store.addExpense(selectedDate, view.description(), amount);
+            ViewDialogs.info(view, "Gasto registrado correctamente.");
+            view.clearExpense();
+            refresh();
+        } catch (NumberFormatException exception) {
+            ViewDialogs.warn(view, "Ingrese un monto numérico válido para el gasto.");
+        } catch (IllegalArgumentException | BusinessRuleException exception) {
+            ViewDialogs.warn(view, exception.getMessage());
+        }
+    }
+
+    public void recordCount() {
+        String selectedDate = view.date().trim();
+        try {
+            double amount = Double.parseDouble(view.countedCash().trim());
+            if (!ViewDialogs.confirm(view, "¿Registrar conteo físico de " + Formatting.money(amount) + " para " + selectedDate + "?")) {
+                return;
+            }
+            store.recordCashCount(selectedDate, amount);
+            ViewDialogs.info(view, "Arqueo de caja registrado correctamente.");
+            view.clearCount();
+            refresh();
+        } catch (NumberFormatException exception) {
+            ViewDialogs.warn(view, "Ingrese un monto numérico válido para el efectivo contado.");
+        } catch (IllegalArgumentException | BusinessRuleException exception) {
+            ViewDialogs.warn(view, exception.getMessage());
+        }
+    }
 }

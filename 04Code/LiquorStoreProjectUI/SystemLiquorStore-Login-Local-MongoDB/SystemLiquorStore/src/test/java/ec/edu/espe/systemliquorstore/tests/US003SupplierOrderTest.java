@@ -7,10 +7,6 @@ import ec.edu.espe.systemliquorstore.model.Supplier;
 import java.util.ArrayList;
 import org.junit.Test;
 import static org.junit.Assert.*;
-/**
- *
- * @author Enrique Ayala, Logical Lords, @ESPE
- */
 
 public class US003SupplierOrderTest {
     @Test public void testSupplier1() {

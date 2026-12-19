@@ -43,7 +43,6 @@ public class US006DailyCashTest {
     @Test 
     public void testUS006Case03AddExpenseRejectsThreeDecimalAmount() { 
         DailyCashRecord record = new DailyCashRecord("2026-10-24", 100.00); 
-        // Estudiante quitó validación (hará throw en la prueba)
         record.addExpense("Bolsas", 0.001); 
     } 
     

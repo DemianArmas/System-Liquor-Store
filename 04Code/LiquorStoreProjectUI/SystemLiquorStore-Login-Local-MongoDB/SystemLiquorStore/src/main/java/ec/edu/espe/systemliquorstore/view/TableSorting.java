@@ -4,16 +4,17 @@ import java.math.BigInteger;
 import java.util.Comparator;
 import java.util.List;
 import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 import javax.swing.RowSorter;
 import javax.swing.SortOrder;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 
-public final class TableSorting {
+final class TableSorting {
     private TableSorting() {
     }
 
-    public static TableRowSorter<TableModel> install(JTable table, int... numericColumns) {
+    static TableRowSorter<TableModel> install(JTable table, int... numericColumns) {
         TableRowSorter<TableModel> sorter = new TableRowSorter<>(table.getModel()) {
             @Override
             public void toggleSortOrder(int column) {
@@ -41,14 +42,31 @@ public final class TableSorting {
         return left.compareToIgnoreCase(right);
     }
 
-    public static int selectedModelRow(JTable table) {
+    static void singleSelection(JTable table) {
+        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        table.getTableHeader().setReorderingAllowed(false);
+    }
+
+    static void onSelection(JTable table, Runnable action) {
+        table.getSelectionModel().addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                action.run();
+            }
+        });
+    }
+
+    static Object selectedValue(JTable table, int column) {
+        int row = selectedModelRow(table);
+        return row < 0 ? null : table.getModel().getValueAt(row, column);
+    }
+
+    static int selectedModelRow(JTable table) {
         int row = table.getSelectedRow();
         return row < 0 ? -1 : table.convertRowIndexToModel(row);
     }
 
     private static double numericValue(Object value) {
         if (value instanceof Number number) return number.doubleValue();
-        // These columns display decimal values formatted with Locale.US.
         return Double.parseDouble(value.toString().replace("%", ""));
     }
 }

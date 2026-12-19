@@ -1,13 +1,44 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import java.awt.Component;
-import java.time.LocalDate;
-import java.util.Locale;
+import java.io.File;
+import java.util.Arrays;
+import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
+import javax.swing.JPasswordField;
 
 public final class ViewDialogs {
 
     private ViewDialogs() {
+    }
+
+    public static String requestConnection() {
+        JPasswordField field = new JPasswordField(34);
+        int choice = JOptionPane.showConfirmDialog(null, new Object[]{"URI de conexión de MongoDB", field},
+                "Conexión de Licorería El Gato", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (choice != JOptionPane.OK_OPTION) {
+            return null;
+        }
+        char[] value = field.getPassword();
+        try {
+            String entered = new String(value).strip();
+            return entered.isEmpty() ? null : entered;
+        } finally {
+            Arrays.fill(value, '\0');
+            field.setText("");
+        }
+    }
+
+    public static String chooseExportDirectory(Component parent) {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+        chooser.setCurrentDirectory(new File("."));
+        return chooser.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION
+                ? chooser.getSelectedFile().getAbsolutePath() : null;
+    }
+
+    public static void error(Component parent, String message, String title) {
+        JOptionPane.showMessageDialog(parent, message, title, JOptionPane.ERROR_MESSAGE);
     }
 
     public static boolean confirm(Component parent, String message) {
@@ -30,14 +61,10 @@ public final class ViewDialogs {
     }
 
     public static void warn(Component parent, String message) {
-        JOptionPane.showMessageDialog(parent, message, "Validación", JOptionPane.WARNING_MESSAGE);
+        warn(parent, message, "Validación");
     }
 
-    public static String money(double amount) {
-        return String.format(Locale.US, "USD %.2f", amount);
-    }
-
-    public static String today() {
-        return LocalDate.now().toString();
+    public static void warn(Component parent, String message, String title) {
+        JOptionPane.showMessageDialog(parent, message, title, JOptionPane.WARNING_MESSAGE);
     }
 }

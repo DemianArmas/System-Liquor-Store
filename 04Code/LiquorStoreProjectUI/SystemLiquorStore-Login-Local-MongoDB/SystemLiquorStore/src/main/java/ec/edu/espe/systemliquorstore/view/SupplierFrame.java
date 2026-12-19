@@ -1,25 +1,63 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.controller.SupplierFrameController;
-import javax.swing.SwingUtilities;
+import ec.edu.espe.systemliquorstore.model.Supplier;
+import java.util.List;
+import javax.swing.table.DefaultTableModel;
 
 public class SupplierFrame extends javax.swing.JFrame {
 
-    private final ApplicationServices services;
-    private SupplierFrameController actionController;
+    private final SupplierFrameController controller;
 
     public SupplierFrame() {
-        this(ApplicationServices.inMemory());
+        this(new SupplierFrameController());
     }
 
-    public SupplierFrame(ApplicationServices services) {
-        this.services = services;
+    public SupplierFrame(SupplierFrameController controller) {
+        this.controller = controller;
         initComponents();
         CompanyIcon.apply(this);
         configureWindow();
-        actionController = new SupplierFrameController(services, this, txtName, txtContact, tblSupplier);
-        actionController.initialize();
+        TableSorting.singleSelection(tblSupplier);
+        TableSorting.onSelection(tblSupplier, controller::selectSupplier);
+        controller.initialize(this);
+    }
+
+    public String supplierName() {
+        return txtName.getText();
+    }
+
+    public String contact() {
+        return txtContact.getText();
+    }
+
+    public int selectedSupplierId() {
+        Object id = TableSorting.selectedValue(tblSupplier, 0);
+        return id == null ? -1 : Integer.parseInt(id.toString());
+    }
+
+    public void showSupplier(Supplier supplier) {
+        txtName.setText(supplier.getName());
+        txtContact.setText(supplier.getContact());
+    }
+
+    public void clearFields() {
+        txtName.setText("");
+        txtContact.setText("");
+        tblSupplier.clearSelection();
+        txtName.requestFocus();
+    }
+
+    public void showSuppliers(List<Supplier> suppliers) {
+        DefaultTableModel tableModel = (DefaultTableModel) tblSupplier.getModel();
+        tableModel.setRowCount(0);
+        for (Supplier supplier : suppliers) {
+            tableModel.addRow(new Object[]{
+                supplier.getSupplierId(),
+                supplier.getName(),
+                supplier.getContact()
+            });
+        }
     }
 
     private void configureWindow() {
@@ -38,7 +76,7 @@ public class SupplierFrame extends javax.swing.JFrame {
     }
 
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -63,7 +101,7 @@ public class SupplierFrame extends javax.swing.JFrame {
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblHeader.setText("Gestión de Proveedores");
@@ -71,17 +109,17 @@ public class SupplierFrame extends javax.swing.JFrame {
         pnlForm.setBackground(new java.awt.Color(255, 255, 255));
         pnlForm.setBorder(javax.swing.BorderFactory.createTitledBorder("Datos del Proveedor"));
 
-        lblName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblName.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblName.setText("Nombre / Razón Social:");
 
-        txtName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtName.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        lblContact.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblContact.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblContact.setText("Contacto (Teléfono / Correo):");
 
-        txtContact.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtContact.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnRegisterButton.setText("Registrar");
         btnRegisterButton.setFocusPainted(false);
         btnRegisterButton.addActionListener(new java.awt.event.ActionListener() {
@@ -90,7 +128,7 @@ public class SupplierFrame extends javax.swing.JFrame {
             }
         });
 
-        btnUpdateButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnUpdateButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnUpdateButton.setText("Actualizar");
         btnUpdateButton.setFocusPainted(false);
         btnUpdateButton.addActionListener(new java.awt.event.ActionListener() {
@@ -99,7 +137,7 @@ public class SupplierFrame extends javax.swing.JFrame {
             }
         });
 
-        btnDeleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnDeleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnDeleteButton.setText("Eliminar");
         btnDeleteButton.setFocusPainted(false);
         btnDeleteButton.addActionListener(new java.awt.event.ActionListener() {
@@ -108,7 +146,7 @@ public class SupplierFrame extends javax.swing.JFrame {
             }
         });
 
-        btnClearButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnClearButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnClearButton.setText("Limpiar");
         btnClearButton.setFocusPainted(false);
         btnClearButton.addActionListener(new java.awt.event.ActionListener() {
@@ -188,11 +226,11 @@ public class SupplierFrame extends javax.swing.JFrame {
         });
         scrTableScrollPane.setViewportView(tblSupplier);
 
-        lblNotice.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
+        lblNotice.setFont(new java.awt.Font("Segoe UI", 2, 11));
         lblNotice.setForeground(new java.awt.Color(108, 117, 125));
         lblNotice.setText("Seleccione un proveedor de la tabla para actualizar sus datos.");
 
-        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
         btnBackButton.setText("Volver al Menú");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
@@ -246,33 +284,29 @@ public class SupplierFrame extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
+    }//GEN-END:initComponents
 
     private void registerButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerButtonActionPerformed
-        actionController.register();
+        controller.register();
     }//GEN-LAST:event_registerButtonActionPerformed
 
     private void updateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateButtonActionPerformed
-        actionController.update();
+        controller.update();
     }//GEN-LAST:event_updateButtonActionPerformed
 
     private void deleteButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteButtonActionPerformed
-        actionController.delete();
+        controller.delete();
     }//GEN-LAST:event_deleteButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
-        actionController.clear();
+        controller.clear();
     }//GEN-LAST:event_clearButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
-        new ec.edu.espe.systemliquorstore.controller.MainMenuController(services).returnToMenu(this);
-    }//GEN-LAST:event_backButtonActionPerformed
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new SupplierFrame().setVisible(true));
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        controller.returnToMenu();
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    //GEN-BEGIN:variables
     private javax.swing.JButton btnBackButton;
     private javax.swing.JButton btnClearButton;
     private javax.swing.JTextField txtContact;
@@ -288,5 +322,5 @@ public class SupplierFrame extends javax.swing.JFrame {
     private javax.swing.JScrollPane scrTableScrollPane;
     private javax.swing.JTable tblSupplier;
     private javax.swing.JButton btnUpdateButton;
-    // End of variables declaration//GEN-END:variables
+    //GEN-END:variables
 }

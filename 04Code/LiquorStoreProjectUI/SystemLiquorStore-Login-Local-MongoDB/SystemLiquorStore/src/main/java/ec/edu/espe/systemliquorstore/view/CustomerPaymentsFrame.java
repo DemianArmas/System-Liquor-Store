@@ -1,8 +1,6 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.controller.CustomerFrameController;
-import ec.edu.espe.systemliquorstore.controller.MainMenuController;
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.controller.CustomerPaymentsController;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -18,10 +16,11 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 public final class CustomerPaymentsFrame extends JFrame {
+
     private final JTable customers = readOnlyTable("ID", "Nombre", "Cédula", "Saldo pendiente (USD)");
     private final JTable payments = readOnlyTable("Abono", "ID cliente", "Cliente", "Fecha", "Monto (USD)");
 
-    public CustomerPaymentsFrame(ApplicationServices services) {
+    public CustomerPaymentsFrame(CustomerPaymentsController controller) {
         super("Licorería El Gato - Registro de abonos");
         CompanyIcon.apply(this);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
@@ -35,8 +34,6 @@ public final class CustomerPaymentsFrame extends JFrame {
         JLabel amountLabel = new JLabel("Monto (USD)");
         dateLabel.setLabelFor(date);
         amountLabel.setLabelFor(amount);
-        CalendarInput.install(date);
-        InputHints.install(amount, "Ej. 12.50", "Ingresa el abono en dólares. Ejemplo 12.50.");
         JButton register = new JButton("Registrar abono");
         JButton back = new JButton("Volver al menú");
         InputHints.describe(register, "Registra el abono para el cliente seleccionado.");
@@ -72,19 +69,17 @@ public final class CustomerPaymentsFrame extends JFrame {
         content.add(actions, BorderLayout.SOUTH);
         setContentPane(content);
 
-        TableSorting.install(customers, 0, 3);
-        TableSorting.install(payments, 0, 1, 4);
-        var controller = new CustomerFrameController(services, this, amount, date, selectedCustomer, customers, payments);
-        controller.initialize();
+        CustomerPaymentsView paymentsView = new CustomerPaymentsView(customers, payments, selectedCustomer, amount, date);
+        controller.initialize(this, paymentsView, null);
         register.addActionListener(event -> controller.registerPayment());
-        back.addActionListener(event -> new MainMenuController(services).returnToMenu(this));
+        back.addActionListener(event -> controller.returnToMenu());
         getRootPane().setDefaultButton(register);
         setSize(1080, 720);
         setExtendedState(MAXIMIZED_BOTH);
     }
 
     private static JTable readOnlyTable(String... columns) {
-        var model = new DefaultTableModel(columns, 0) {
+        DefaultTableModel model = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;

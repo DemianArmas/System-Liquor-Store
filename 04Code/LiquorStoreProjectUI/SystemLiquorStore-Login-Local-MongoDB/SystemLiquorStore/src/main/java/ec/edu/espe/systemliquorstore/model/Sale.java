@@ -63,7 +63,6 @@ public class Sale {
         this.completed = false;
     }
 
-    /** Rehydrates a completed sale whose header and detail rows are stored separately. */
     public static Sale restoreCompleted(int saleId, String date, String seller, String paymentType,
             int customerId, List<SaleItem> items, double subtotal, double discountPercentage,
             double discountAmount, double totalAmount, boolean ageVerified) {
@@ -312,7 +311,6 @@ public class Sale {
         }
     }
 
-    /** Restores a completed sale to a draft after its database transaction fails. */
     public void rollbackCompletion() {
         if (!completed) {
             throw new BusinessRuleException("La venta no est? completada y no requiere reversi?n.");

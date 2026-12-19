@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Landscape report with repeated column headings and wrapped values. */
 public final class PdfReport {
     private static final int WIDTH = 842;
     private static final int HEIGHT = 595;

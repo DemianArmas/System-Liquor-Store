@@ -62,7 +62,7 @@ public class US004SalesTest {
         instance.addProduct(beer, 3); 
         instance.confirmAge("1990-05-10"); 
         instance.complete(products, movements); 
-        int expResult = 10; // Error de estudiante (debería ser 15, calculó mal el stock en papel)
+        int expResult = 10;
         int result = beer.getStock(); 
         assertEquals(expResult, result); 
         assertEquals(5, instance.getProductQuantity("P001")); 
@@ -88,7 +88,6 @@ public class US004SalesTest {
         instance.addProduct(beer, 3); 
         instance.confirmAge("1990-05-10"); 
         
-        // Estudiante olvidó capturar el error; el test fallará por excepción.
         instance.complete(products, movements); 
         
         assertFalse(instance.isCompleted()); 

@@ -6,7 +6,6 @@ import javax.crypto.spec.PBEKeySpec;
 import java.util.Base64;
 import javax.crypto.SecretKeyFactory;
 
-/** Valida el acceso local de la aplicación, sin consultar MongoDB. */
 public final class LocalAuthenticator {
 
     private static final String VALID_USERNAME = "emayala3";

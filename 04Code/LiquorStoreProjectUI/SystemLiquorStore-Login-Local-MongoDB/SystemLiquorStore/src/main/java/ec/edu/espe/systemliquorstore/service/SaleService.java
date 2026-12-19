@@ -122,7 +122,6 @@ public class SaleService {
                 .collect(Collectors.toList());
     }
 
-    /** Removes a completed sale and returns its sold units to stock. */
     public void deleteSale(int saleId) {
         if (!"admin".equals(roleId)) {
             throw new BusinessRuleException("Solo el administrador puede eliminar ventas.");

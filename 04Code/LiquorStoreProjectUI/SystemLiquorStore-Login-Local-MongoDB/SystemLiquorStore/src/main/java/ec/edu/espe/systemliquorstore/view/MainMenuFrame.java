@@ -1,43 +1,54 @@
 package ec.edu.espe.systemliquorstore.view;
 
 import ec.edu.espe.systemliquorstore.controller.MainMenuController;
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import java.awt.Color;
-import java.awt.Font;
-import javax.swing.GroupLayout;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JMenu;
-import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.SwingConstants;
 
-/** Main application window with a conventional menu bar. */
 public final class MainMenuFrame extends JFrame {
+
     private final MainMenuController controller;
 
+    public MainMenuFrame() {
+        this(new MainMenuController());
+    }
 
-    public MainMenuFrame() { this(ApplicationServices.inMemory()); }
-
-    public MainMenuFrame(ApplicationServices services) {
-        controller = new MainMenuController(services);
+    public MainMenuFrame(MainMenuController controller) {
+        this.controller = controller;
         initComponents();
         CompanyIcon.apply(this);
-        configureMenuActions(services.canOpenAdministrationModules());
+        configureMenuActions();
         configureHome();
-        mniPurchaseOrders.setEnabled(services.canOpenAdministrationModules());
-        mniReports.setEnabled(services.canOpenAdministrationModules());
-        if (services.roleId() != null) {
-            lblSubtitle.setText(services.isAdministrator() ? "Perfil: Administrador" : "Perfil: Vendedor");
-        }
+        controller.initializeMenu(this);
         setJMenuBar(mnbMain);
         setLocationRelativeTo(null);
         setExtendedState(MAXIMIZED_BOTH);
     }
 
+    public void setProfileLabel(String text) {
+        lblSubtitle.setText(text);
+    }
+
+    public void setAdministrationEnabled(boolean enabled) {
+        mniPurchaseOrders.setEnabled(enabled);
+        mniReports.setEnabled(enabled);
+    }
+
+    public void addCatalogMenuItem(String label, Runnable action, boolean enabled) {
+        addMenuAction(mnuCatalogos, label, action, enabled);
+    }
+
+    public void addOperationMenuItem(String label, Runnable action, boolean enabled) {
+        addMenuAction(mnuOperaciones, label, action, enabled);
+    }
+
+    public void addReportMenuItem(String label, Runnable action, boolean enabled) {
+        addMenuAction(mnuInformes, label, action, enabled);
+    }
+
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -71,11 +82,11 @@ public final class MainMenuFrame extends JFrame {
         pnlWelcome.setBackground(new java.awt.Color(20, 41, 59));
         pnlWelcome.setBorder(javax.swing.BorderFactory.createEmptyBorder(24, 24, 24, 24));
 
-        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 32)); // NOI18N
+        lblTitle.setFont(new java.awt.Font("Segoe UI", 1, 32));
         lblTitle.setForeground(new java.awt.Color(255, 255, 255));
         lblTitle.setText("Licorería El Gato");
 
-        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 17)); // NOI18N
+        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 17));
         lblSubtitle.setForeground(new java.awt.Color(205, 225, 235));
         lblSubtitle.setText("Inventario, ventas y clientes");
 
@@ -183,7 +194,7 @@ public final class MainMenuFrame extends JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
+    }
 
     private void configureHome() {
         Color ink = new Color(20, 41, 59);
@@ -207,9 +218,9 @@ public final class MainMenuFrame extends JFrame {
         setContentPane(content);
     }
 
-    private void configureMenuActions(boolean canOpenAdministrationModules) {
+    private void configureMenuActions() {
         mniLogout.addActionListener(event -> controller.logout(this));
-        mniExit.addActionListener(event -> dispose());
+        mniExit.addActionListener(event -> controller.exit(this));
         mniProducts.addActionListener(event -> controller.openProducts(this));
         mniSuppliers.addActionListener(event -> controller.openSuppliers(this));
         mniCustomers.addActionListener(event -> controller.openCustomers(this));
@@ -219,19 +230,6 @@ public final class MainMenuFrame extends JFrame {
         mniDailyCash.addActionListener(event -> controller.openDailyCash(this));
         mniReports.addActionListener(event -> controller.openReports(this));
         mniAbout.addActionListener(event -> controller.showAbout(this));
-
-        addMenuAction(mnuCatalogos, "Registrar abono", () -> controller.openCustomerPayments(this), true);
-        addMenuAction(mnuOperaciones, "Alertas de stock bajo", () -> controller.openLowStock(this), true);
-        addMenuAction(mnuOperaciones, "Movimientos de inventario", () -> controller.openInventoryMovements(this), true);
-        addMenuAction(mnuOperaciones, "Historial de ventas", () -> controller.openSalesHistory(this), true);
-        addMenuAction(mnuInformes, "Exportar inventario CSV",
-                () -> controller.openReportExport(this, ReportFrame.MenuExport.INVENTORY_CSV), canOpenAdministrationModules);
-        addMenuAction(mnuInformes, "Exportar ventas del mes CSV",
-                () -> controller.openReportExport(this, ReportFrame.MenuExport.SALES_CSV), canOpenAdministrationModules);
-        addMenuAction(mnuInformes, "Exportar saldos de clientes CSV",
-                () -> controller.openReportExport(this, ReportFrame.MenuExport.BALANCES_CSV), canOpenAdministrationModules);
-        addMenuAction(mnuInformes, "Exportar resumen del mes PDF",
-                () -> controller.openReportExport(this, ReportFrame.MenuExport.PERIOD_PDF), canOpenAdministrationModules);
     }
 
     private void addMenuAction(JMenu menu, String label, Runnable action, boolean enabled) {
@@ -240,7 +238,7 @@ public final class MainMenuFrame extends JFrame {
         item.addActionListener(event -> action.run());
         menu.add(item);
     }
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JLabel lblTitle;
     private javax.swing.JMenuBar mnbMain;
@@ -263,9 +261,4 @@ public final class MainMenuFrame extends JFrame {
     private javax.swing.JMenu mnuSistema;
     private javax.swing.JPanel pnlMainPanel;
     private javax.swing.JPanel pnlWelcome;
-    // End of variables declaration//GEN-END:variables
-
 }
-
-
-

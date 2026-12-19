@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Shared report rows, with the column headings in the first row. */
 public final class ReportRows {
     private ReportRows() { }
 

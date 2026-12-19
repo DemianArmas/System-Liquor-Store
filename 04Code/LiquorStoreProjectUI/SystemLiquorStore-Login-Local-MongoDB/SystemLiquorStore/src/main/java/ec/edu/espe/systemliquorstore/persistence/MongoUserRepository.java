@@ -17,7 +17,6 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 import org.bson.Document;
 
-/** Stores salted, one-way password hashes in the users collection. */
 public final class MongoUserRepository implements AutoCloseable {
     private static final String INITIAL_USERNAME = "emayala3";
     private static final String INITIAL_SALT = "3MwVA4MX/MtMcLO9fmsivA==";
@@ -55,7 +54,6 @@ public final class MongoUserRepository implements AutoCloseable {
                 Updates.setOnInsert("passwordHash", INITIAL_HASH),
                 Updates.setOnInsert("iterations", ITERATIONS),
                 Updates.setOnInsert("roleId", "admin")), new UpdateOptions().upsert(true));
-        // Assign a role only to the original, recognizable bootstrap account.
         users.updateOne(Filters.and(initialUser, Filters.exists("roleId", false),
                 Filters.eq("passwordSalt", INITIAL_SALT), Filters.eq("passwordHash", INITIAL_HASH)),
                 Updates.set("roleId", "admin"));

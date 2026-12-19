@@ -1,27 +1,106 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.controller.DailyCashFrameController;
-import javax.swing.SwingUtilities;
+import ec.edu.espe.systemliquorstore.model.CashExpense;
+import ec.edu.espe.systemliquorstore.model.DailyCashRecord;
+import ec.edu.espe.systemliquorstore.util.Formatting;
+import java.awt.Color;
+import java.util.Locale;
+import javax.swing.table.DefaultTableModel;
 
 public class DailyCashFrame extends javax.swing.JFrame {
 
-    private final ApplicationServices services;
-    private DailyCashFrameController actionController;
+    private final DailyCashFrameController controller;
 
     public DailyCashFrame() {
-        this(ApplicationServices.inMemory());
+        this(new DailyCashFrameController());
     }
 
-    public DailyCashFrame(ApplicationServices services) {
-        this.services = services;
+    public DailyCashFrame(DailyCashFrameController controller) {
+        this.controller = controller;
         initComponents();
         CompanyIcon.apply(this);
         configureWindow();
-        actionController = new DailyCashFrameController(services, this, txtDate, txtOpeningCash, txtExpenseDescription,
-                txtExpenseAmount, txtCountedCash, tblExpenses, lblStatus, lblOpeningSummary, lblCashSalesSummary,
-                lblPaymentsSummary, lblExpensesSummary, lblExpectedCashSummary, lblCountedCashSummary, lblDifferenceSummary);
-        actionController.initialize();
+        TableSorting.singleSelection(tblExpenses);
+        controller.initialize(this);
+    }
+
+    public String date() {
+        return txtDate.getText();
+    }
+
+    public String openingCash() {
+        return txtOpeningCash.getText();
+    }
+
+    public String description() {
+        return txtExpenseDescription.getText();
+    }
+
+    public String expenseAmount() {
+        return txtExpenseAmount.getText();
+    }
+
+    public String countedCash() {
+        return txtCountedCash.getText();
+    }
+
+    public void setDate(String date) {
+        txtDate.setText(date);
+    }
+
+    public void clearOpening() {
+        txtOpeningCash.setText("");
+    }
+
+    public void clearExpense() {
+        txtExpenseDescription.setText("");
+        txtExpenseAmount.setText("");
+    }
+
+    public void clearCount() {
+        txtCountedCash.setText("");
+    }
+
+    public void showClosedCash(String selectedDate, double sales, double payments) {
+        ((DefaultTableModel) tblExpenses.getModel()).setRowCount(0);
+        lblStatus.setForeground(new Color(180, 35, 24));
+        lblStatus.setText("Estado: Caja no abierta para " + selectedDate);
+        lblOpeningSummary.setText("Efectivo Inicial: USD 0.00");
+        lblCashSalesSummary.setText("Ventas Contado del Día: " + Formatting.money(sales));
+        lblPaymentsSummary.setText("Abonos Clientes del Día: " + Formatting.money(payments));
+        lblExpensesSummary.setText("Total Gastos: USD 0.00");
+        lblExpectedCashSummary.setText("Efectivo Esperado: USD 0.00");
+        lblCountedCashSummary.setText("Efectivo Contado: No registrado");
+        lblDifferenceSummary.setText("Diferencia de Arqueo: Pendiente");
+    }
+
+    public void showOpenCash(DailyCashRecord record, double sales, double payments, double expected, Double difference) {
+        DefaultTableModel expensesModel = (DefaultTableModel) tblExpenses.getModel();
+        expensesModel.setRowCount(0);
+        lblStatus.setForeground(new Color(25, 135, 84));
+        lblStatus.setText("Estado: Caja ABIERTA (" + record.getDate() + ")");
+        lblOpeningSummary.setText("Efectivo Inicial: " + Formatting.money(record.getOpeningCash()));
+        lblCashSalesSummary.setText("Ventas Contado del Día: " + Formatting.money(sales));
+        lblPaymentsSummary.setText("Abonos Clientes del Día: " + Formatting.money(payments));
+        lblExpensesSummary.setText("Total Gastos: " + Formatting.money(record.getTotalExpenses()));
+        lblExpectedCashSummary.setText("Efectivo Esperado: " + Formatting.money(expected));
+        if (difference != null) {
+            lblCountedCashSummary.setText("Efectivo Contado: " + Formatting.money(record.getCountedCash()));
+            String tag = difference == 0 ? " (Cuadrado)" : (difference > 0 ? " (Sobrante)" : " (Faltante)");
+            lblDifferenceSummary.setText("Diferencia de Arqueo: " + Formatting.money(difference) + tag);
+        } else {
+            lblCountedCashSummary.setText("Efectivo Contado: Pendiente de arqueo");
+            lblDifferenceSummary.setText("Diferencia de Arqueo: Pendiente");
+        }
+        int rowIndex = 0;
+        for (CashExpense expense : record.getExpenses()) {
+            expensesModel.addRow(new Object[]{
+                ++rowIndex,
+                expense.getDescription(),
+                String.format(Locale.US, "%.2f", expense.getAmount())
+            });
+        }
     }
 
     private void configureWindow() {
@@ -43,7 +122,7 @@ public class DailyCashFrame extends javax.swing.JFrame {
     }
 
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -83,7 +162,7 @@ public class DailyCashFrame extends javax.swing.JFrame {
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblHeader.setText("Cierre y Arqueo de Caja Diaria");
@@ -91,12 +170,12 @@ public class DailyCashFrame extends javax.swing.JFrame {
         pnlOpen.setBackground(new java.awt.Color(255, 255, 255));
         pnlOpen.setBorder(javax.swing.BorderFactory.createTitledBorder("Apertura y Consulta de Caja por Fecha"));
 
-        lblDate.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblDate.setText("Fecha:");
 
-        txtDate.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnLoadDateButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnLoadDateButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnLoadDateButton.setText("Consultar");
         btnLoadDateButton.setFocusPainted(false);
         btnLoadDateButton.addActionListener(new java.awt.event.ActionListener() {
@@ -105,12 +184,12 @@ public class DailyCashFrame extends javax.swing.JFrame {
             }
         });
 
-        lblOpeningCash.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblOpeningCash.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblOpeningCash.setText("Efectivo Inicial (USD):");
 
-        txtOpeningCash.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtOpeningCash.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnOpenCashButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnOpenCashButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnOpenCashButton.setText("Abrir Caja");
         btnOpenCashButton.setFocusPainted(false);
         btnOpenCashButton.addActionListener(new java.awt.event.ActionListener() {
@@ -119,7 +198,7 @@ public class DailyCashFrame extends javax.swing.JFrame {
             }
         });
 
-        lblStatus.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblStatus.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblStatus.setText("Estado de caja");
 
         javax.swing.GroupLayout openPanelLayout = new javax.swing.GroupLayout(pnlOpen);
@@ -164,17 +243,17 @@ public class DailyCashFrame extends javax.swing.JFrame {
         pnlOperations.setBackground(new java.awt.Color(255, 255, 255));
         pnlOperations.setBorder(javax.swing.BorderFactory.createTitledBorder("Gastos Menores y Conteo Físico"));
 
-        lblExpenseDescription.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblExpenseDescription.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblExpenseDescription.setText("Descripción Gasto:");
 
-        txtExpenseDescription.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtExpenseDescription.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        lblExpenseAmount.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblExpenseAmount.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblExpenseAmount.setText("Monto (USD):");
 
-        txtExpenseAmount.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtExpenseAmount.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnAddExpenseButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnAddExpenseButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnAddExpenseButton.setText("Registrar Gasto");
         btnAddExpenseButton.setFocusPainted(false);
         btnAddExpenseButton.addActionListener(new java.awt.event.ActionListener() {
@@ -183,12 +262,12 @@ public class DailyCashFrame extends javax.swing.JFrame {
             }
         });
 
-        lblCountedCash.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCountedCash.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblCountedCash.setText("Efectivo Contado Físicamente (USD):");
 
-        txtCountedCash.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtCountedCash.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnRecordCountButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRecordCountButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnRecordCountButton.setText("Registrar Conteo Físico");
         btnRecordCountButton.setFocusPainted(false);
         btnRecordCountButton.addActionListener(new java.awt.event.ActionListener() {
@@ -244,25 +323,25 @@ public class DailyCashFrame extends javax.swing.JFrame {
         pnlSummary.setBackground(new java.awt.Color(255, 255, 255));
         pnlSummary.setBorder(javax.swing.BorderFactory.createTitledBorder("Resumen de Movimientos y Cuadre de Caja"));
 
-        lblOpeningSummary.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblOpeningSummary.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblOpeningSummary.setText("Efectivo Inicial: USD 0.00");
 
-        lblCashSalesSummary.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCashSalesSummary.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblCashSalesSummary.setText("Ventas Contado del Día: USD 0.00");
 
-        lblPaymentsSummary.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPaymentsSummary.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblPaymentsSummary.setText("Abonos Clientes del Día: USD 0.00");
 
-        lblExpensesSummary.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblExpensesSummary.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblExpensesSummary.setText("Total Gastos: USD 0.00");
 
-        lblExpectedCashSummary.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblExpectedCashSummary.setFont(new java.awt.Font("Segoe UI", 1, 13));
         lblExpectedCashSummary.setText("Efectivo Esperado: USD 0.00");
 
-        lblCountedCashSummary.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCountedCashSummary.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblCountedCashSummary.setText("Efectivo Contado: No registrado");
 
-        lblDifferenceSummary.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        lblDifferenceSummary.setFont(new java.awt.Font("Segoe UI", 1, 13));
         lblDifferenceSummary.setText("Diferencia de Arqueo: Pendiente");
 
         tblExpenses.setModel(new javax.swing.table.DefaultTableModel(
@@ -324,7 +403,7 @@ public class DailyCashFrame extends javax.swing.JFrame {
                 .addContainerGap(12, Short.MAX_VALUE))
         );
 
-        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
         btnBackButton.setText("Volver al Menú");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
@@ -378,33 +457,29 @@ public class DailyCashFrame extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
+    }//GEN-END:initComponents
 
     private void loadDateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loadDateButtonActionPerformed
-        actionController.refresh();
+        controller.refresh();
     }//GEN-LAST:event_loadDateButtonActionPerformed
 
     private void openCashButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_openCashButtonActionPerformed
-        actionController.openCash();
+        controller.openCash();
     }//GEN-LAST:event_openCashButtonActionPerformed
 
     private void addExpenseButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_addExpenseButtonActionPerformed
-        actionController.addExpense();
+        controller.addExpense();
     }//GEN-LAST:event_addExpenseButtonActionPerformed
 
     private void recordCountButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_recordCountButtonActionPerformed
-        actionController.recordCount();
+        controller.recordCount();
     }//GEN-LAST:event_recordCountButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
-        new ec.edu.espe.systemliquorstore.controller.MainMenuController(services).returnToMenu(this);
-    }//GEN-LAST:event_backButtonActionPerformed
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new DailyCashFrame().setVisible(true));
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        controller.returnToMenu();
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    //GEN-BEGIN:variables
     private javax.swing.JButton btnAddExpenseButton;
     private javax.swing.JButton btnBackButton;
     private javax.swing.JLabel lblCashSalesSummary;
@@ -435,5 +510,5 @@ public class DailyCashFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnRecordCountButton;
     private javax.swing.JLabel lblStatus;
     private javax.swing.JPanel pnlSummary;
-    // End of variables declaration//GEN-END:variables
+    //GEN-END:variables
 }

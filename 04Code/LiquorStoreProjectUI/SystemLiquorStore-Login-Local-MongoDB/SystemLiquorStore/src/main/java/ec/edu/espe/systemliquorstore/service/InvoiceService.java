@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Creates a compact one-page-or-more PDF invoice using the standard PDF fonts. */
 public final class InvoiceService {
 
 

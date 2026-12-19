@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.bson.Document;
 
-/** MongoDB adapter for the existing sales header and saleItems collections. */
 public final class MongoSalesRepository implements AutoCloseable {
     private final MongoClient client;
     private final MongoCollection<Document> sales;
@@ -39,7 +38,6 @@ public final class MongoSalesRepository implements AutoCloseable {
                 new IndexOptions().name("ix_sale_items_sale_id"));
     }
 
-    /** Reads both Atlas layouts: separate saleItems rows and legacy embedded detalles. */
     public List<Sale> findAll() {
         List<Sale> result = new ArrayList<>();
         for (Document header : sales.find().sort(Indexes.ascending("saleId", "idVenta"))) {
@@ -81,7 +79,6 @@ public final class MongoSalesRepository implements AutoCloseable {
         return highest;
     }
 
-    /** Writes a sale header and its line items atomically with stock updates. */
     public void insertCompleted(Sale sale, List<Product> updatedProducts) {
         if (sale == null || !sale.isCompleted() || !sale.isValid() || updatedProducts == null) {
             throw new IllegalArgumentException("Solo se pueden guardar ventas completas y válidas.");
@@ -134,7 +131,6 @@ public final class MongoSalesRepository implements AutoCloseable {
         }
     }
 
-    /** Deletes a sale header and all separated lines while restoring its stock in one transaction. */
     public void deleteCompleted(Sale sale, List<Product> restoredProducts) {
         if (sale == null || !sale.isCompleted() || restoredProducts == null) {
             throw new IllegalArgumentException("Seleccione una venta completada para eliminar.");

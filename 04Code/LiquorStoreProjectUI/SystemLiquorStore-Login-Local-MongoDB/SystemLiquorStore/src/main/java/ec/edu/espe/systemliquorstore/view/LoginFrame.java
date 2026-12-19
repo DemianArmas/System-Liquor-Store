@@ -1,24 +1,36 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.controller.LoginController;
-import javax.swing.SwingUtilities;
 
 public class LoginFrame extends javax.swing.JFrame {
 
-    private final ApplicationServices services;
     private final LoginController controller;
 
     public LoginFrame() {
-        this(ApplicationServices.inMemory());
+        this(new LoginController());
     }
 
-    public LoginFrame(ApplicationServices services) {
-        this.services = services;
-        this.controller = new LoginController(services);
+    public LoginFrame(LoginController controller) {
+        this.controller = controller;
         initComponents();
         CompanyIcon.apply(this);
         configureWindow();
+    }
+
+    public String username() {
+        return txtUsername.getText();
+    }
+
+    public char[] password() {
+        return pwdPassword.getPassword();
+    }
+
+    public void clearPassword() {
+        pwdPassword.setText("");
+    }
+
+    public void focusUsername() {
+        txtUsername.requestFocusInWindow();
     }
 
     private void configureWindow() {
@@ -31,7 +43,7 @@ public class LoginFrame extends javax.swing.JFrame {
     }
 
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -51,27 +63,27 @@ public class LoginFrame extends javax.swing.JFrame {
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblCompany.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblCompany.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblCompany.setForeground(new java.awt.Color(33, 37, 41));
         lblCompany.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblCompany.setText("Licorería El Gato");
 
-        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        lblSubtitle.setFont(new java.awt.Font("Segoe UI", 0, 14));
         lblSubtitle.setForeground(new java.awt.Color(73, 80, 87));
         lblSubtitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblSubtitle.setText("Inicio de Sesión");
 
-        lblUsername.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblUsername.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblUsername.setText("Usuario:");
 
-        txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtUsername.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        lblPasswordLabel.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPasswordLabel.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblPasswordLabel.setText("Contraseña:");
 
-        pwdPassword.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        pwdPassword.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
         btnBackButton.setText("Volver");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
@@ -80,7 +92,7 @@ public class LoginFrame extends javax.swing.JFrame {
             }
         });
 
-        btnLoginButton.setFont(new java.awt.Font("Segoe UI", 1, 13)); // NOI18N
+        btnLoginButton.setFont(new java.awt.Font("Segoe UI", 1, 13));
         btnLoginButton.setText("Ingresar");
         btnLoginButton.setFocusPainted(false);
         btnLoginButton.addActionListener(new java.awt.event.ActionListener() {
@@ -89,7 +101,7 @@ public class LoginFrame extends javax.swing.JFrame {
             }
         });
 
-        lblStatus.setFont(new java.awt.Font("Segoe UI", 2, 11)); // NOI18N
+        lblStatus.setFont(new java.awt.Font("Segoe UI", 2, 11));
         lblStatus.setForeground(new java.awt.Color(108, 117, 125));
         lblStatus.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblStatus.setText("Acceso local de usuario.");
@@ -155,21 +167,17 @@ public class LoginFrame extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
+    }//GEN-END:initComponents
 
     private void loginButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_loginButtonActionPerformed
-        controller.attemptLogin(this, txtUsername, pwdPassword);
+        controller.attemptLogin(this);
     }//GEN-LAST:event_loginButtonActionPerformed
 
     private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
         controller.returnToWelcome(this);
     }//GEN-LAST:event_backButtonActionPerformed
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new LoginFrame().setVisible(true));
-    }
-
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    //GEN-BEGIN:variables
     private javax.swing.JButton btnBackButton;
     private javax.swing.JLabel lblCompany;
     private javax.swing.JButton btnLoginButton;
@@ -180,5 +188,5 @@ public class LoginFrame extends javax.swing.JFrame {
     private javax.swing.JLabel lblSubtitle;
     private javax.swing.JTextField txtUsername;
     private javax.swing.JLabel lblUsername;
-    // End of variables declaration//GEN-END:variables
+    //GEN-END:variables
 }

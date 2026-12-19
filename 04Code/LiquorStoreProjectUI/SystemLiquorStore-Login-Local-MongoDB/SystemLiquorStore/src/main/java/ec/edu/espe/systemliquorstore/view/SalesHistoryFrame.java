@@ -1,8 +1,6 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.controller.MainMenuController;
-import ec.edu.espe.systemliquorstore.controller.SaleFrameController;
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
+import ec.edu.espe.systemliquorstore.controller.SalesHistoryController;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -19,17 +17,17 @@ import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 
 public final class SalesHistoryFrame extends JFrame {
+
     private final JTable sales = readOnlyTable("N.º", "Fecha", "Vendedor", "Pago", "Cliente",
             "Desc. %", "Total (USD)", "Ganancia (USD)");
     private final JTable details = readOnlyTable("Código", "Producto", "Cantidad", "P. unitario", "Importe");
 
-    public SalesHistoryFrame(ApplicationServices services) {
+    public SalesHistoryFrame(SalesHistoryController controller) {
         super("Licorería El Gato - Historial de ventas");
         CompanyIcon.apply(this);
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
 
         JTextField date = new JTextField(12);
-        CalendarInput.install(date);
         JButton search = new JButton("Buscar");
         JButton clear = new JButton("Mostrar todas");
         JButton invoice = new JButton("Generar factura PDF");
@@ -67,7 +65,7 @@ public final class SalesHistoryFrame extends JFrame {
 
         JPanel actions = new JPanel(new FlowLayout(FlowLayout.TRAILING));
         actions.add(invoice);
-        if (services.isAdministrator()) actions.add(delete);
+        actions.add(delete);
         actions.add(back);
 
         JPanel content = new JPanel(new BorderLayout(0, 12));
@@ -77,28 +75,21 @@ public final class SalesHistoryFrame extends JFrame {
         content.add(actions, BorderLayout.SOUTH);
         setContentPane(content);
 
-        TableSorting.install(sales, 0, 5, 6, 7);
-        TableSorting.install(details, 2, 3, 4);
         InputHints.describe(search, "Muestra las ventas registradas en la fecha elegida.");
         InputHints.describe(clear, "Quita el filtro de fecha.");
         InputHints.describe(invoice, "Genera la factura PDF de la venta seleccionada.");
         InputHints.describe(delete, "Elimina la venta seleccionada y devuelve sus unidades al inventario.");
 
-        var controller = new SaleFrameController(services);
-        controller.bindHistory(this, date, sales, details, summary, invoice, delete, null);
-        controller.initializeHistory();
-        search.addActionListener(event -> controller.searchByDate());
-        clear.addActionListener(event -> controller.clearSearch());
-        invoice.addActionListener(event -> controller.invoiceSelected());
-        delete.addActionListener(event -> controller.deleteSelected());
-        back.addActionListener(event -> new MainMenuController(services).returnToMenu(this));
+        SalesHistoryView history = new SalesHistoryView(date, sales, details, summary, search, clear, invoice, delete);
+        controller.initialize(this, history, null);
+        back.addActionListener(event -> controller.returnToMenu());
         getRootPane().setDefaultButton(search);
         setSize(1080, 720);
         setExtendedState(MAXIMIZED_BOTH);
     }
 
     private static JTable readOnlyTable(String... columns) {
-        var model = new DefaultTableModel(columns, 0) {
+        DefaultTableModel model = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;

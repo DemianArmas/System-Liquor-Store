@@ -2,58 +2,108 @@ package ec.edu.espe.systemliquorstore.controller;
 
 import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.service.ReportService.BestSellerRow;
-import ec.edu.espe.systemliquorstore.service.ReportService.PeriodSummary;
 import ec.edu.espe.systemliquorstore.service.ReportService.PdfType;
-import ec.edu.espe.systemliquorstore.view.ViewDialogs;
+import ec.edu.espe.systemliquorstore.service.ReportService.PeriodSummary;
 import ec.edu.espe.systemliquorstore.view.ReportFrame;
+import ec.edu.espe.systemliquorstore.view.ViewDialogs;
 import java.awt.Component;
 import java.awt.Desktop;
-import java.util.Locale;
-import java.time.LocalDate;
-import javax.swing.JLabel;
-import javax.swing.JTable;
-import javax.swing.JTextField;
-import javax.swing.table.DefaultTableModel;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
-import javax.swing.JFileChooser;
 
-/** Handles report queries, export actions, and their user feedback. */
 public final class ReportFrameController {
+
+    private final ApplicationServices services;
     private final StoreController store;
     private ReportFrame view;
-    private JTextField startField, endField;
-    private JLabel salesCount, totalSales, grossProfit, margin;
-    private DefaultTableModel sellersModel;
 
-    public ReportFrameController(ApplicationServices services) { store = new StoreController(services); }
+    public ReportFrameController() {
+        this(ApplicationServices.inMemory());
+    }
 
-    public void bind(ReportFrame view, JTextField start, JTextField end, JLabel salesCount, JLabel totalSales,
-            JLabel grossProfit, JLabel margin, JTable sellersTable) {
-        this.view=view; this.startField=start; this.endField=end; this.salesCount=salesCount;
-        this.totalSales=totalSales; this.grossProfit=grossProfit; this.margin=margin;
-        sellersModel=(DefaultTableModel)sellersTable.getModel();
+    public ReportFrameController(ApplicationServices services) {
+        this.services = services;
+        this.store = new StoreController(services);
+    }
+
+    public void initialize(ReportFrame view) {
+        this.view = view;
+        LocalDate today = LocalDate.now();
+        view.setPeriod(today.withDayOfMonth(1).toString(), today.toString());
+        view.setExportDirectory("reports");
+        for (PdfType type : PdfType.values()) {
+            view.addPdfType(type.toString());
+        }
+        refresh();
     }
 
     public void refresh() {
-        PeriodReport report=loadPeriod(view,startField.getText().trim(),endField.getText().trim());
-        if(report==null)return;
-        var summary=report.summary(); salesCount.setText("Ventas Completadas: "+summary.salesCount());
-        totalSales.setText("Ingresos Netos: "+ViewDialogs.money(summary.totalSales()));
-        grossProfit.setText("Ganancia Bruta: "+ViewDialogs.money(summary.totalGrossProfit()));
-        margin.setText("Margen Promedio: "+String.format(Locale.US,"%.2f%%",summary.averageMarginPercentage()));
-        sellersModel.setRowCount(0); var rows=report.bestSellers();
-        for(int i=0;i<rows.size();i++){var row=rows.get(i);sellersModel.addRow(new Object[]{i+1,row.productCode(),row.productName(),row.unitsSold(),String.format(Locale.US,"%.2f",row.totalRevenue()),String.format(Locale.US,"%.2f",row.totalGrossProfit())});}
+        PeriodReport report = loadPeriod(view, view.startDate().trim(), view.endDate().trim());
+        if (report == null) {
+            return;
+        }
+        PeriodSummary summary = report.summary();
+        view.showSummary(summary.salesCount(), summary.totalSales(), summary.totalGrossProfit(),
+                summary.averageMarginPercentage());
+        view.clearBestSellers();
+        int position = 1;
+        for (BestSellerRow row : report.bestSellers()) {
+            view.addBestSeller(position++, row.productCode(), row.productName(), row.unitsSold(),
+                    row.totalRevenue(), row.totalGrossProfit());
+        }
     }
 
-    public void initialize(JTextField exportDirectory) {
-        LocalDate today=LocalDate.now(); startField.setText(today.withDayOfMonth(1).toString());
-        endField.setText(today.toString()); exportDirectory.setText("reports"); refresh();
+    public void chooseExportDirectoryForm() {
+        String directory = ViewDialogs.chooseExportDirectory(view);
+        if (directory != null) {
+            view.setExportDirectory(directory);
+        }
     }
 
-    public record PeriodReport(PeriodSummary summary, List<BestSellerRow> bestSellers) { }
+    public void exportSelectedPdf() {
+        exportPdf(view, PdfType.values()[view.selectedPdfIndex()],
+                view.exportDirectory().trim(),
+                view.startDate().trim(),
+                view.endDate().trim());
+    }
+
+    public void exportInventoryForm() {
+        exportInventory(view, view.exportDirectory().trim());
+    }
+
+    public void exportSalesForm() {
+        exportSales(view, view.exportDirectory().trim(),
+                view.startDate().trim(), view.endDate().trim());
+    }
+
+    public void exportBalancesForm() {
+        exportBalances(view, view.exportDirectory().trim());
+    }
+
+    public void exportFromMenu(ReportExportAction export) {
+        String directory = ViewDialogs.chooseExportDirectory(view);
+        if (directory == null) {
+            return;
+        }
+        view.setExportDirectory(directory);
+        String start = view.startDate().trim();
+        String end = view.endDate().trim();
+        switch (export) {
+            case INVENTORY_CSV -> exportInventory(view, directory);
+            case SALES_CSV -> exportSales(view, directory, start, end);
+            case BALANCES_CSV -> exportBalances(view, directory);
+            case PERIOD_PDF -> exportPdf(view, PdfType.PERIOD, directory, start, end);
+        }
+    }
+
+    public void returnToMenu() {
+        new MainMenuController(services).returnToMenu(view);
+    }
+
+    public record PeriodReport(PeriodSummary summary, List<BestSellerRow> bestSellers) {
+    }
 
     public PeriodReport loadPeriod(Component parent, String start, String end) {
         try {
@@ -62,14 +112,6 @@ public final class ReportFrameController {
             ViewDialogs.warn(parent, exception.getMessage());
             return null;
         }
-    }
-
-    public String chooseExportDirectory(Component parent) {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-        chooser.setCurrentDirectory(new File("."));
-        return chooser.showOpenDialog(parent) == JFileChooser.APPROVE_OPTION
-                ? chooser.getSelectedFile().getAbsolutePath() : null;
     }
 
     public void exportPdf(Component parent, PdfType type, String directory, String start, String end) {

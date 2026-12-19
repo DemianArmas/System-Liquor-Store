@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Writes page streams with the standard PDF fonts and WinAnsi text. */
 public final class PdfDocument {
     private static final Charset WIN_ANSI = Charset.forName("windows-1252");
 
@@ -16,7 +15,7 @@ public final class PdfDocument {
     public static byte[] write(List<byte[]> pages, int width, int height) throws IOException {
         int objectCount = 5 + pages.size() * 2;
         List<byte[]> objects = new ArrayList<>();
-        objects.add(null); // PDF object IDs are one-based.
+        objects.add(null);
         objects.add(ascii("<< /Type /Catalog /Pages 2 0 R >>"));
         StringBuilder kids = new StringBuilder();
         for (int pageIndex = 0; pageIndex < pages.size(); pageIndex++) {

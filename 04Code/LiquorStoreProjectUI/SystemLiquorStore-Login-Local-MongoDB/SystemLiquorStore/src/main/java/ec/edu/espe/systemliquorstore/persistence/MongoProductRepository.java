@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.bson.Document;
 
-/** MongoDB persistence adapter for the products collection. */
 public final class MongoProductRepository implements AutoCloseable {
     private final MongoClient client;
     private final MongoCollection<Document> products;

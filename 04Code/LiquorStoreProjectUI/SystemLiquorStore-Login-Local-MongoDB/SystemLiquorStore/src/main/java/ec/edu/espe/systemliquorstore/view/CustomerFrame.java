@@ -1,36 +1,56 @@
 package ec.edu.espe.systemliquorstore.view;
 
-import ec.edu.espe.systemliquorstore.service.ApplicationServices;
 import ec.edu.espe.systemliquorstore.controller.CustomerFrameController;
-import javax.swing.SwingUtilities;
+import ec.edu.espe.systemliquorstore.model.Customer;
 
 public class CustomerFrame extends javax.swing.JFrame {
 
-    private final ApplicationServices services;
-    private CustomerFrameController actionController;
+    private final CustomerFrameController controller;
 
     public CustomerFrame() {
-        this(ApplicationServices.inMemory());
+        this(new CustomerFrameController());
     }
 
-    public CustomerFrame(ApplicationServices services) {
-        this.services = services;
+    public CustomerFrame(CustomerFrameController controller) {
+        this.controller = controller;
         initComponents();
         CompanyIcon.apply(this);
         configureWindow();
-        actionController = new CustomerFrameController(services, this, txtName, txtCedula, txtPaymentAmount, txtPaymentDate,
-                lblSelectedCustomer, tblCustomer, tblPayments);
-        actionController.initialize();
+        CustomerPaymentsView payments = new CustomerPaymentsView(tblCustomer, tblPayments,
+                lblSelectedCustomer, txtPaymentAmount, txtPaymentDate);
+        controller.initialize(this, payments);
+    }
+
+    public String customerName() {
+        return txtName.getText();
+    }
+
+    public String cedula() {
+        return txtCedula.getText();
+    }
+
+    public void focusCedula() {
+        txtCedula.requestFocusInWindow();
+    }
+
+    public void showCustomer(Customer customer) {
+        txtName.setText(customer.getName());
+        txtCedula.setText(customer.getCedula());
+    }
+
+    public void clearFields() {
+        txtName.setText("");
+        txtCedula.setText("");
+        txtPaymentAmount.setText("");
+        tblCustomer.clearSelection();
+        lblSelectedCustomer.setText("Cliente seleccionado: Ninguno");
+        txtName.requestFocus();
     }
 
     private void configureWindow() {
-        CalendarInput.install(txtPaymentDate);
         InputHints.install(txtName, "Ej. Ana Pérez", "Escribe el nombre completo del cliente.");
         InputHints.install(txtCedula, "10 dígitos", "Opcional. Ingresa los 10 dígitos de la cédula.");
         lblCedula.setLabelFor(txtCedula);
-        InputHints.install(txtPaymentAmount, "Ej. 12.50", "Ingresa el abono en dólares. Ejemplo 12.50.");
-        TableSorting.install(tblCustomer, 0, 3);
-        TableSorting.install(tblPayments, 0, 1, 4);
         InputHints.describe(btnRegisterButton, "Guarda el cliente con los datos del formulario.");
         InputHints.describe(btnUpdateButton, "Actualiza el registro de la fila seleccionada.");
         InputHints.describe(btnDeleteButton, "Elimina el registro seleccionado después de confirmar.");
@@ -44,7 +64,7 @@ public class CustomerFrame extends javax.swing.JFrame {
     }
 
     @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    //GEN-BEGIN:initComponents
     private void initComponents() {
 
         pnlMainPanel = new javax.swing.JPanel();
@@ -77,7 +97,7 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         pnlMainPanel.setBackground(new java.awt.Color(255, 255, 255));
 
-        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20)); // NOI18N
+        lblHeader.setFont(new java.awt.Font("Segoe UI", 1, 20));
         lblHeader.setForeground(new java.awt.Color(33, 37, 41));
         lblHeader.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
         lblHeader.setText("Gestión de Clientes y Cuentas por Cobrar");
@@ -85,16 +105,16 @@ public class CustomerFrame extends javax.swing.JFrame {
         pnlCustomer.setBackground(new java.awt.Color(255, 255, 255));
         pnlCustomer.setBorder(javax.swing.BorderFactory.createTitledBorder("Clientes Registrados"));
 
-        lblName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblName.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblName.setText("Nombre del Cliente:");
 
-        txtName.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtName.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        lblCedula.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblCedula.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblCedula.setText("Cédula");
-        txtCedula.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtCedula.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRegisterButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnRegisterButton.setText("Registrar");
         btnRegisterButton.setFocusPainted(false);
         btnRegisterButton.addActionListener(new java.awt.event.ActionListener() {
@@ -103,7 +123,7 @@ public class CustomerFrame extends javax.swing.JFrame {
             }
         });
 
-        btnUpdateButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnUpdateButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnUpdateButton.setText("Actualizar");
         btnUpdateButton.setFocusPainted(false);
         btnUpdateButton.addActionListener(new java.awt.event.ActionListener() {
@@ -112,7 +132,7 @@ public class CustomerFrame extends javax.swing.JFrame {
             }
         });
 
-        btnDeleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnDeleteButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnDeleteButton.setText("Eliminar");
         btnDeleteButton.setFocusPainted(false);
         btnDeleteButton.addActionListener(new java.awt.event.ActionListener() {
@@ -121,7 +141,7 @@ public class CustomerFrame extends javax.swing.JFrame {
             }
         });
 
-        btnClearButton.setFont(new java.awt.Font("Segoe UI", 0, 12)); // NOI18N
+        btnClearButton.setFont(new java.awt.Font("Segoe UI", 0, 12));
         btnClearButton.setText("Limpiar");
         btnClearButton.setFocusPainted(false);
         btnClearButton.addActionListener(new java.awt.event.ActionListener() {
@@ -195,20 +215,20 @@ public class CustomerFrame extends javax.swing.JFrame {
         pnlPayment.setBackground(new java.awt.Color(255, 255, 255));
         pnlPayment.setBorder(javax.swing.BorderFactory.createTitledBorder("Registro de Abonos a Crédito"));
 
-        lblSelectedCustomer.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        lblSelectedCustomer.setFont(new java.awt.Font("Segoe UI", 1, 12));
         lblSelectedCustomer.setText("Cliente seleccionado: Ninguno");
 
-        lblPaymentDate.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPaymentDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblPaymentDate.setText("Fecha Abono:");
 
-        txtPaymentDate.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtPaymentDate.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        lblPaymentAmount.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        lblPaymentAmount.setFont(new java.awt.Font("Segoe UI", 0, 13));
         lblPaymentAmount.setText("Monto (USD):");
 
-        txtPaymentAmount.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        txtPaymentAmount.setFont(new java.awt.Font("Segoe UI", 0, 13));
 
-        btnRegisterPaymentButton.setFont(new java.awt.Font("Segoe UI", 1, 12)); // NOI18N
+        btnRegisterPaymentButton.setFont(new java.awt.Font("Segoe UI", 1, 12));
         btnRegisterPaymentButton.setText("Registrar Abono");
         btnRegisterPaymentButton.setFocusPainted(false);
         btnRegisterPaymentButton.addActionListener(new java.awt.event.ActionListener() {
@@ -274,7 +294,7 @@ public class CustomerFrame extends javax.swing.JFrame {
                 .addContainerGap(10, Short.MAX_VALUE))
         );
 
-        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13)); // NOI18N
+        btnBackButton.setFont(new java.awt.Font("Segoe UI", 0, 13));
         btnBackButton.setText("Volver al Menú");
         btnBackButton.setFocusPainted(false);
         btnBackButton.addActionListener(new java.awt.event.ActionListener() {
@@ -325,37 +345,33 @@ public class CustomerFrame extends javax.swing.JFrame {
 
         pack();
         setLocationRelativeTo(null);
-    }// </editor-fold>//GEN-END:initComponents
+    }//GEN-END:initComponents
 
     private void registerButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerButtonActionPerformed
-        actionController.register();
+        controller.register();
     }//GEN-LAST:event_registerButtonActionPerformed
 
     private void updateButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_updateButtonActionPerformed
-        actionController.update();
+        controller.update();
     }//GEN-LAST:event_updateButtonActionPerformed
 
     private void deleteButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_deleteButtonActionPerformed
-        actionController.delete();
+        controller.delete();
     }//GEN-LAST:event_deleteButtonActionPerformed
 
     private void clearButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_clearButtonActionPerformed
-        actionController.clear();
+        controller.clear();
     }//GEN-LAST:event_clearButtonActionPerformed
 
     private void registerPaymentButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_registerPaymentButtonActionPerformed
-        actionController.registerPayment();
+        controller.registerPayment();
     }//GEN-LAST:event_registerPaymentButtonActionPerformed
 
-    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_backButtonActionPerformed
-        new ec.edu.espe.systemliquorstore.controller.MainMenuController(services).returnToMenu(this);
-    }//GEN-LAST:event_backButtonActionPerformed
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> new CustomerFrame().setVisible(true));
+    private void backButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        controller.returnToMenu();
     }
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
+    //GEN-BEGIN:variables
     private javax.swing.JLabel lblBack;
     private javax.swing.JButton btnBackButton;
     private javax.swing.JButton btnClearButton;
@@ -380,5 +396,5 @@ public class CustomerFrame extends javax.swing.JFrame {
     private javax.swing.JButton btnRegisterPaymentButton;
     private javax.swing.JLabel lblSelectedCustomer;
     private javax.swing.JButton btnUpdateButton;
-    // End of variables declaration//GEN-END:variables
+    //GEN-END:variables
 }
